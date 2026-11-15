@@ -241,7 +241,7 @@ pdm install -G dev
 pdm run pytest -v
 
 # Run with coverage
-pdm run pytest --cov=canvas_python_client --cov-report=html
+pdm run pytest --cov=canvas_lms_python_client --cov-report=html
 
 # Run only the custom (hand-written) tests
 pdm run pytest src/canvas_lms_python_client/test/custom -v
