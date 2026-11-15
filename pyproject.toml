@@ -43,13 +43,11 @@ dev = [
 ]
 
 [tool.setuptools.packages.find]
-where = ["."]
-include = ["canvas_python_client*"]
+where = ["src"]
+include = ["canvas_lms_python_client*"]
 exclude = [
-    "canvas_python_client.test*",
-    "canvas_python_client.docs*",
-    "canvas_python_client.*",
-    "canvas_python_client.*.*",
+    "canvas_lms_python_client.test*",
+    "canvas_lms_python_client.docs*",
 ]
 
 [tool.pytest.ini_options]
