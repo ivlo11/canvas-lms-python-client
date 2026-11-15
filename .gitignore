@@ -232,3 +232,4 @@ CLAUDE.local.md
 
 # Worktree directories (if using Claude worktrees)
 claude/worktrees/
+src/canvas_lms_python_client_README.md
