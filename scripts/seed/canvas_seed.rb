@@ -16,6 +16,18 @@
 #
 # You should have received a copy of the GNU Affero General Public License along
 # with this program. If not, see <http://www.gnu.org/licenses/>
+#
+# Seeds a canvas-lms instance with the data canvas-lms-python-client's
+# integration tests need. Started from canvas-lms's
+# spec/manual_seeding/large_gradebook_seeds.rb and kept under that file's
+# AGPL-3.0 license; this copy is the one maintained.
+#
+# Run it inside the canvas-lms web container:
+#   bundle exec rails runner path/to/canvas_seed.rb --help
+#
+# Only for disposable local or CI instances. Every login it creates uses the
+# password "password123", and its API tokens are fixed, guessable strings.
+# Never run it against an instance anyone else can reach.
 require "colorize"
 require "securerandom"
 
@@ -266,7 +278,7 @@ module CreateHelpers
 
   # Only the hash of a token is stored, so the raw string is fixed in advance
   # to find and reprint it on reruns. That makes it guessable, which is fine
-  # only for a local dummy-data instance and a script that's never committed
+  # only for a disposable instance nobody else can reach
   def self.ensure_dev_token(user, raw:, purpose:)
     unless user.access_tokens.where(crypted_token: AccessToken.hashed_token(raw)).exists?
       user.access_tokens.build(token: raw, purpose:, workflow_state: "active").save!
