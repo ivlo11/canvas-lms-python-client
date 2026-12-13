@@ -772,7 +772,7 @@ module CreateHelpers
     end
   end
 
-  def self.create_contract_data(account: ACCOUNT)
+  def self.create_contract_data(account: ACCOUNT, courses: [Course.find(2), Course.find(5)])
     admin = account.account_users.active.order(:id).first.user
     contract_step("course catalog setting") do
       unless account.settings[:enable_course_catalog]
@@ -793,7 +793,124 @@ module CreateHelpers
       batch.sis_batch_errors.create!(root_account: account, file: "seeded.csv", message: "Seeded") if batch.sis_batch_errors.empty?
       "sis import #{batch.id}"
     end
-    [Course.find(2), Course.find(5)].each { |course| create_contract_data_for(course) }
+    courses.each { |course| create_contract_data_for(course) }
+  end
+
+  # The default seed (a course, its teacher and students, five observers,
+  # assignments, polls, a quiz and an LTI tool). Each run adds a new course
+  def self.seed_course_data(generate_for: :speedgrader)
+    student_count = (generate_for == :speedgrader) ? 50 : 400
+    assignment_count = (generate_for == :speedgrader) ? 50 : 200
+
+    puts((generate_for == :speedgrader) ? "SpeedGrader".yellow : "Gradebook".yellow)
+    puts "Student Count = #{student_count}".red
+    puts "Assignment Count = #{assignment_count}".red
+
+    theme = Theme.new(generate_for == :speedgrader)
+
+    teacher = create_user(theme)
+    teacher.transaction do
+      teacher.workflow_state = "registered"
+      teacher.save!
+
+      course = create_course name: theme.course, teacher:, account: ACCOUNT
+      students = create_users theme:, count: student_count
+
+      enroll_students users: students, course:, section: course.course_sections.first
+      # Create a parent for the first few students
+      students.first(5).each_with_index do |stu, idx|
+        parent = User.create!(name: "Parent of #{stu.name}")
+        parent.register!
+        pseudonym = parent.pseudonyms.create!(
+          unique_id: SecureRandom.random_number(10**10).to_s.rjust(10, "0"),
+          account: ACCOUNT,
+          password: "password123",
+          password_confirmation: "password123"
+        )
+
+        UserObservationLink.create_or_restore(
+          observer: parent,
+          student: stu,
+          root_account: ACCOUNT
+        )
+
+        token = parent.access_tokens.build(
+          token: "canvas_parent_dev_token_#{pseudonym.unique_id}",
+          purpose: "Canvas Parent #{pseudonym.unique_id} API Dev Token",
+          workflow_state: "active"
+        )
+        token.save!
+
+        puts "Created Parent: '#{parent.name}' (observer for '#{stu.name}')".yellow
+        puts "  Email:    #{pseudonym.unique_id}".blue
+        puts "  Password: password123".blue
+        puts "  Token:    #{token.full_token}".cyan
+      end
+
+      due_ats = [1.year.ago, 8.months.ago, 2.months.ago, 1.month.from_now, 5.months.from_now]
+      assignment_count.times do
+        new_title = theme.assignment
+        course.assignments.create!(
+          title: new_title,
+          due_at: due_ats.sample,
+          description: theme.description,
+          submission_types: "online_text_entry",
+          grading_type: "points",
+          points_possible: 10
+        )
+        puts "creating assignment: '#{new_title}'".green
+      end
+
+      create_polls(course:, students: students.first(3))
+      create_quiz_with_submissions(course:, students: students.first(5))
+      create_lti(course:, admin: ACCOUNT.account_users.active.first.user)
+
+      puts "Done!"
+    end
+  end
+
+  # Runs one step of --all, naming it first so a failure says where it stopped
+  def self.all_step(name, transaction: true, &)
+    puts "== #{name}".yellow
+    transaction ? ActiveRecord::Base.transaction(&) : yield
+  end
+
+  # Every mode the integration tests depend on, in dependency order, against
+  # the seeded student's course, so it works on a database that has only had
+  # db:initial_setup. The default seed runs only while no observer link
+  # exists, so a rerun adds nothing. Returns the role tokens
+  def self.seed_all(student_id: nil, account: ACCOUNT)
+    if UserObservationLink.active.where(root_account: account).exists?
+      puts "== default seed: skipped, observers already seeded".yellow
+    else
+      all_step("default seed", transaction: false) { seed_course_data }
+    end
+    course = seeded_course(student_id:)
+    tokens = all_step("tokens") { ensure_role_tokens(student_id:, account:) }
+    all_step("grading scheme") { enable_grading_scheme(student_id:) }
+    all_step("audit data") do
+      create_grading_period_set(account:)
+      create_quiz_submission_events(quiz: course.quizzes.where(title: "Checkpoint Quiz").order(:id).first)
+    end
+    all_step("media objects") { create_media_object(course:) }
+    all_step("rubric locations") { create_rubric_location(course:) }
+    all_step("module progress") { create_module_progress(course:) }
+    all_step("course pacing") { create_course_pacing(course:) }
+    all_step("conversation batch") { create_conversation_batch(course:) }
+    all_step("discussion entries") { create_discussion_entries(course:) }
+    all_step("audit events") { create_audit_events(course:) }
+    all_step("todo items") { create_todo_items(student_id:) }
+    all_step("contract data", transaction: false) { create_contract_data(account:, courses: [course]) }
+    tokens
+  end
+
+  # Writes CANVAS_BASE_URL and the role tokens the integration tests read as
+  # plain NAME=value lines
+  def self.write_env_file(path, tokens:, base_url:)
+    names = %w[CANVAS_ADMIN_API_TOKEN CANVAS_TEACHER_API_TOKEN CANVAS_API_TOKEN CANVAS_STUDENT_API_TOKEN]
+    lines = ["CANVAS_BASE_URL=#{base_url}"] + names.map { |name| "#{name}=#{tokens.fetch(name)[:token]}" }
+    File.write(path, lines.join("\n") + "\n")
+    puts "wrote #{lines.size} variables to #{path}".green
   end
 end
 
@@ -844,6 +961,18 @@ end
 opts.on("--contract-data", "seed data for the client's GET contract test") do
   generate_for = :contract_data
 end
+run_all = false
+env_file = nil
+base_url = ENV.fetch("CANVAS_BASE_URL", "http://localhost:3000")
+opts.on("--all", "run every mode the integration tests need, in order (safe to rerun)") do
+  run_all = true
+end
+opts.on("--env-file PATH", "with --all: write CANVAS_BASE_URL and the role tokens to PATH") do |path|
+  env_file = path
+end
+opts.on("--base-url URL", "with --env-file: the CANVAS_BASE_URL to write (default: $CANVAS_BASE_URL or #{base_url})") do |url|
+  base_url = url
+end
 opts.on("--student-id ID", Integer, "student for --tokens/--grading-scheme/--todo-items (default: oldest observee)") do |id|
   student_id = id
 end
@@ -852,6 +981,14 @@ opts.on_tail("-h", "--help", "Show this message") do
   exit
 end
 opts.parse(ARGV)
+abort "--env-file needs --all".red if env_file && !run_all
+
+if run_all
+  tokens = CreateHelpers.seed_all(student_id:)
+  CreateHelpers.write_env_file(env_file, tokens:, base_url:) if env_file
+  puts "Done!"
+  exit
+end
 
 if generate_for == :observee_states
   ActiveRecord::Base.transaction { CreateHelpers.vary_observee_submission_states }
@@ -921,73 +1058,6 @@ if generate_for == :audit_events
   ActiveRecord::Base.transaction { CreateHelpers.create_audit_events }
   exit
 end
-student_count = (generate_for == :speedgrader) ? 50 : 400
-assignment_count = (generate_for == :speedgrader) ? 50 : 200
-
-puts((generate_for == :speedgrader) ? "SpeedGrader".yellow : "Gradebook".yellow)
-puts "Student Count = #{student_count}".red
-puts "Assignment Count = #{assignment_count}".red
-
-theme = Theme.new(generate_for == :speedgrader)
-
-teacher = CreateHelpers.create_user(theme)
-teacher.transaction do
-  teacher.workflow_state = "registered"
-  teacher.save!
-
-  course = CreateHelpers.create_course name: theme.course, teacher:, account: ACCOUNT
-  students = CreateHelpers.create_users theme:, count: student_count
-
-  CreateHelpers.enroll_students users: students, course:, section: course.course_sections.first
-  # Create a parent for the first few students
-  students.first(5).each_with_index do |stu, idx|
-    parent = User.create!(name: "Parent of #{stu.name}")
-    parent.register!
-    pseudonym = parent.pseudonyms.create!(
-      unique_id: SecureRandom.random_number(10**10).to_s.rjust(10, "0"),
-      account: ACCOUNT,
-      password: "password123",
-      password_confirmation: "password123"
-    )
-
-    UserObservationLink.create_or_restore(
-      observer: parent,
-      student: stu,
-      root_account: ACCOUNT
-    )
-
-    token = parent.access_tokens.build(
-      token: "canvas_parent_dev_token_#{pseudonym.unique_id}",
-      purpose: "Canvas Parent #{pseudonym.unique_id} API Dev Token",
-      workflow_state: "active"
-    )
-    token.save!
-
-    puts "Created Parent: '#{parent.name}' (observer for '#{stu.name}')".yellow
-    puts "  Email:    #{pseudonym.unique_id}".blue
-    puts "  Password: password123".blue
-    puts "  Token:    #{token.full_token}".cyan
-  end
-
-  due_ats = [1.year.ago, 8.months.ago, 2.months.ago, 1.month.from_now, 5.months.from_now]
-  assignment_count.times do
-    new_title = theme.assignment
-    course.assignments.create!(
-      title: new_title,
-      due_at: due_ats.sample,
-      description: theme.description,
-      submission_types: "online_text_entry",
-      grading_type: "points",
-      points_possible: 10
-    )
-    puts "creating assignment: '#{new_title}'".green
-  end
-
-  CreateHelpers.create_polls(course:, students: students.first(3))
-  CreateHelpers.create_quiz_with_submissions(course:, students: students.first(5))
-  CreateHelpers.create_lti(course:, admin: ACCOUNT.account_users.active.first.user)
-
-  puts "Done!"
-end
+CreateHelpers.seed_course_data(generate_for:)
 
 # rubocop:enable RSpec/Output
