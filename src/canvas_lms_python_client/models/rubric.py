@@ -17,6 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from canvas_lms_python_client.models.rubric_assessment import RubricAssessment
@@ -45,7 +46,7 @@ class Rubric(BaseModel):
     association_count: Optional[StrictInt] = None
     button_display: Optional[StrictStr] = None
     context_code: Optional[StrictStr] = None
-    created_at: Optional[StrictStr] = None
+    created_at: Optional[datetime] = None
     description: Optional[StrictStr] = None
     hide_points: Optional[StrictBool] = None
     migration_id: Optional[StrictStr] = None
@@ -54,10 +55,10 @@ class Rubric(BaseModel):
     root_account_id: Optional[StrictInt] = None
     rubric_id: Optional[StrictInt] = None
     rubric_imports_id: Optional[StrictInt] = None
-    updated_at: Optional[StrictStr] = None
+    updated_at: Optional[datetime] = None
     user_id: Optional[StrictInt] = None
     workflow_state: Optional[StrictStr] = None
-    criteria: Optional[List[Dict[str, Any]]] = None
+    criteria: Optional[List[RubricCriterion]] = None
     permissions: Optional[Dict[str, Any]] = None
     __properties: ClassVar[List[str]] = ["id", "title", "context_id", "context_type", "points_possible", "reusable", "read_only", "free_form_criterion_comments", "hide_score_total", "data", "assessments", "associations", "association_count", "button_display", "context_code", "created_at", "description", "hide_points", "migration_id", "public", "rating_order", "root_account_id", "rubric_id", "rubric_imports_id", "updated_at", "user_id", "workflow_state", "criteria", "permissions"]
 
@@ -118,6 +119,12 @@ class Rubric(BaseModel):
             for _item_associations in self.associations:
                 _items.append(_item_associations.to_dict() if _item_associations is not None else None)
             _dict['associations'] = _items
+        # override the default output from pydantic by calling `to_dict()` of each item in criteria (list)
+        _items = []
+        if self.criteria:
+            for _item_criteria in self.criteria:
+                _items.append(_item_criteria.to_dict() if _item_criteria is not None else None)
+            _dict['criteria'] = _items
         # set to None if points_possible (nullable) is None
         # and model_fields_set contains the field
         if self.points_possible is None and "points_possible" in self.model_fields_set:
@@ -207,7 +214,7 @@ class Rubric(BaseModel):
             "updated_at": obj.get("updated_at"),
             "user_id": obj.get("user_id"),
             "workflow_state": obj.get("workflow_state"),
-            "criteria": obj.get("criteria"),
+            "criteria": [RubricCriterion.from_dict(_item) for _item in obj["criteria"]] if obj.get("criteria") is not None else None,
             "permissions": obj.get("permissions")
         })
         return _obj

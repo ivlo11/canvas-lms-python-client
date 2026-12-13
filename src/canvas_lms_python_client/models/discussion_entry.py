@@ -20,6 +20,8 @@ import json
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from canvas_lms_python_client.models.file import File
+from canvas_lms_python_client.models.user_display import UserDisplay
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
@@ -41,9 +43,9 @@ class DiscussionEntry(BaseModel):
     rating_sum: Optional[StrictInt] = Field(default=None, description="The sum of the entry's ratings, or null if it has none.", json_schema_extra={"examples": [1]})
     read_state: Optional[StrictStr] = Field(default=None, description="The read state of the entry, \"read\" or \"unread\".", json_schema_extra={"examples": ["read"]})
     forced_read_state: Optional[StrictBool] = Field(default=None, description="Whether the read_state was forced (was set manually).")
-    user: Optional[Dict[str, Any]] = Field(default=None, description="The author's display information (id, display_name, avatar_image_url, html_url, pronouns, anonymous_id).")
-    attachment: Optional[Dict[str, Any]] = Field(default=None, description="The file attached to the entry, if any.")
-    attachments: Optional[List[Dict[str, Any]]] = Field(default=None, description="The files attached to the entry, if any.")
+    user: Optional[UserDisplay] = None
+    attachment: Optional[File] = None
+    attachments: Optional[List[File]] = Field(default=None, description="The files attached to the entry, if any.")
     recent_replies: Optional[List[DiscussionEntry]] = Field(default=None, description="The 10 most recent replies for a root entry, newest first. Present only if there is at least one reply.")
     has_more_replies: Optional[StrictBool] = Field(default=None, description="True if there are more than 10 replies for a root entry. Present only if there is at least one reply.")
     __properties: ClassVar[List[str]] = ["id", "user_id", "editor_id", "user_name", "message", "deleted", "parent_id", "created_at", "updated_at", "rating_count", "rating_sum", "read_state", "forced_read_state", "user", "attachment", "attachments", "recent_replies", "has_more_replies"]
@@ -87,6 +89,18 @@ class DiscussionEntry(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of user
+        if self.user:
+            _dict['user'] = self.user.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of attachment
+        if self.attachment:
+            _dict['attachment'] = self.attachment.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of each item in attachments (list)
+        _items = []
+        if self.attachments:
+            for _item_attachments in self.attachments:
+                _items.append(_item_attachments.to_dict() if _item_attachments is not None else None)
+            _dict['attachments'] = _items
         # override the default output from pydantic by calling `to_dict()` of each item in recent_replies (list)
         _items = []
         if self.recent_replies:
@@ -143,9 +157,9 @@ class DiscussionEntry(BaseModel):
             "rating_sum": obj.get("rating_sum"),
             "read_state": obj.get("read_state"),
             "forced_read_state": obj.get("forced_read_state"),
-            "user": obj.get("user"),
-            "attachment": obj.get("attachment"),
-            "attachments": obj.get("attachments"),
+            "user": UserDisplay.from_dict(obj["user"]) if obj.get("user") is not None else None,
+            "attachment": File.from_dict(obj["attachment"]) if obj.get("attachment") is not None else None,
+            "attachments": [File.from_dict(_item) for _item in obj["attachments"]] if obj.get("attachments") is not None else None,
             "recent_replies": [DiscussionEntry.from_dict(_item) for _item in obj["recent_replies"]] if obj.get("recent_replies") is not None else None,
             "has_more_replies": obj.get("has_more_replies")
         })

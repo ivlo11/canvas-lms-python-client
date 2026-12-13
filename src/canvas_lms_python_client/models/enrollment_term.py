@@ -37,7 +37,7 @@ class EnrollmentTerm(BaseModel):
     workflow_state: Optional[StrictStr] = Field(default=None, description="The state of the term. Can be 'active' or 'deleted'.", json_schema_extra={"examples": ["active"]})
     overrides: Optional[Dict[str, Any]] = Field(default=None, description="Term date overrides for specific enrollment types", json_schema_extra={"examples": [{"StudentEnrollment": {"start_at": "2014-01-07T08:00:00-05:00", "end_at": "2014-05-14T05:00:00-04:0"}}]})
     course_count: Optional[StrictInt] = Field(default=None, description="The number of courses in the term (available via include)", json_schema_extra={"examples": [80]})
-    created_at: Optional[StrictStr] = None
+    created_at: Optional[datetime] = None
     grading_period_group_id: Optional[StrictInt] = None
     __properties: ClassVar[List[str]] = ["id", "sis_term_id", "sis_import_id", "name", "start_at", "end_at", "workflow_state", "overrides", "course_count", "created_at", "grading_period_group_id"]
 

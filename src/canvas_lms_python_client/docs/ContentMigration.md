@@ -17,7 +17,7 @@ Name | Type | Description | Notes
 **started_at** | **datetime** | timestamp | [optional] 
 **finished_at** | **datetime** | timestamp | [optional] 
 **pre_attachment** | [**ContentMigrationPreAttachment**](ContentMigrationPreAttachment.md) |  | [optional] 
-**created_at** | **str** |  | [optional] 
+**created_at** | **datetime** |  | [optional] 
 **migration_issues_count** | **int** |  | [optional] 
 **audit_info** | **object** |  | [optional] 
 **settings** | **object** |  | [optional] 

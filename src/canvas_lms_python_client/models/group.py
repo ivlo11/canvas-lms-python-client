@@ -17,8 +17,10 @@ import pprint
 import re  # noqa: F401
 import json
 
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
+from canvas_lms_python_client.models.tab import Tab
 from canvas_lms_python_client.models.user import User
 from typing import Optional, Set
 from typing_extensions import Self
@@ -48,14 +50,14 @@ class Group(BaseModel):
     users: Optional[List[User]] = Field(default=None, description="optional: A list of users that are members in the group. Returned only if include[]=users. WARNING: this collection's size is capped (if there are an extremely large number of users in the group (thousands) not all of them will be returned). If you need to capture all the users in a group with certainty or experiencing slow response consider using the paginated /api/v1/groups/<group_id>/users endpoint.")
     non_collaborative: Optional[StrictBool] = Field(default=None, description="Indicates whether this group category is non-collaborative. A value of true means these group categories rely on the manage_tags permissions and do not have collaborative features")
     concluded: Optional[StrictBool] = None
-    created_at: Optional[StrictStr] = None
+    created_at: Optional[datetime] = None
     has_submission: Optional[StrictBool] = None
     leader: Optional[Any] = None
     max_membership: Optional[StrictInt] = None
     account_id: Optional[StrictInt] = None
     group_category: Optional[Dict[str, Any]] = None
     is_favorite: Optional[StrictBool] = None
-    tabs: Optional[List[Dict[str, Any]]] = None
+    tabs: Optional[List[Tab]] = None
     __properties: ClassVar[List[str]] = ["id", "name", "description", "is_public", "followed_by_user", "join_level", "members_count", "avatar_url", "context_type", "context_name", "course_id", "role", "group_category_id", "sis_group_id", "sis_import_id", "storage_quota_mb", "permissions", "users", "non_collaborative", "concluded", "created_at", "has_submission", "leader", "max_membership", "account_id", "group_category", "is_favorite", "tabs"]
 
     @field_validator('join_level')
@@ -123,6 +125,12 @@ class Group(BaseModel):
             for _item_users in self.users:
                 _items.append(_item_users.to_dict() if _item_users is not None else None)
             _dict['users'] = _items
+        # override the default output from pydantic by calling `to_dict()` of each item in tabs (list)
+        _items = []
+        if self.tabs:
+            for _item_tabs in self.tabs:
+                _items.append(_item_tabs.to_dict() if _item_tabs is not None else None)
+            _dict['tabs'] = _items
         # set to None if description (nullable) is None
         # and model_fields_set contains the field
         if self.description is None and "description" in self.model_fields_set:
@@ -207,7 +215,7 @@ class Group(BaseModel):
             "account_id": obj.get("account_id"),
             "group_category": obj.get("group_category"),
             "is_favorite": obj.get("is_favorite"),
-            "tabs": obj.get("tabs")
+            "tabs": [Tab.from_dict(_item) for _item in obj["tabs"]] if obj.get("tabs") is not None else None
         })
         return _obj
 

@@ -51,12 +51,12 @@ Name | Type | Description | Notes
 **type** | **str** |  | [optional] 
 **reserve_comments** | **str** |  | [optional] 
 **assignment** | **object** |  | [optional] 
-**assignment_overrides** | **List[object]** |  | [optional] 
+**assignment_overrides** | [**List[AssignmentOverride]**](AssignmentOverride.md) |  | [optional] 
 **lock_info** | **object** |  | [optional] 
 **sub_assignment** | **object** |  | [optional] 
-**sub_assignment_overrides** | **List[object]** |  | [optional] 
+**sub_assignment_overrides** | [**List[AssignmentOverride]**](AssignmentOverride.md) |  | [optional] 
 **submission_types** | **str** |  | [optional] 
-**web_conference** | **object** |  | [optional] 
+**web_conference** | [**Conference**](Conference.md) |  | [optional] 
 
 ## Example
 

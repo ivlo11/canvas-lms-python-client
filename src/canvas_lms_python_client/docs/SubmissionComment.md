@@ -21,7 +21,7 @@ Name | Type | Description | Notes
 **media_comment_id** | **str** |  | [optional] 
 **media_comment_type** | **str** |  | [optional] 
 **publishable** | **bool** |  | [optional] 
-**attachments** | **List[object]** |  | [optional] 
+**attachments** | [**List[File]**](File.md) |  | [optional] 
 
 ## Example
 

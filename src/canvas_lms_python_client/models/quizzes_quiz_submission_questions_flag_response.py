@@ -19,6 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict
 from typing import Any, ClassVar, Dict, List, Optional
+from canvas_lms_python_client.models.quiz_submission_question import QuizSubmissionQuestion
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
@@ -27,7 +28,7 @@ class QuizzesQuizSubmissionQuestionsFlagResponse(BaseModel):
     """
     QuizzesQuizSubmissionQuestionsFlagResponse
     """ # noqa: E501
-    quiz_submission_questions: Optional[List[Dict[str, Any]]] = None
+    quiz_submission_questions: Optional[List[QuizSubmissionQuestion]] = None
     __properties: ClassVar[List[str]] = ["quiz_submission_questions"]
 
     model_config = ConfigDict(
@@ -69,6 +70,12 @@ class QuizzesQuizSubmissionQuestionsFlagResponse(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of each item in quiz_submission_questions (list)
+        _items = []
+        if self.quiz_submission_questions:
+            for _item_quiz_submission_questions in self.quiz_submission_questions:
+                _items.append(_item_quiz_submission_questions.to_dict() if _item_quiz_submission_questions is not None else None)
+            _dict['quiz_submission_questions'] = _items
         return _dict
 
     @classmethod
@@ -81,7 +88,7 @@ class QuizzesQuizSubmissionQuestionsFlagResponse(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "quiz_submission_questions": obj.get("quiz_submission_questions")
+            "quiz_submission_questions": [QuizSubmissionQuestion.from_dict(_item) for _item in obj["quiz_submission_questions"]] if obj.get("quiz_submission_questions") is not None else None
         })
         return _obj
 

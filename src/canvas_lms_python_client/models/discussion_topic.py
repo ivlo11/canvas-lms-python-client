@@ -75,7 +75,7 @@ class DiscussionTopic(BaseModel):
     can_unpublish: Optional[StrictBool] = None
     comments_disabled: Optional[StrictBool] = None
     context_code: Optional[StrictStr] = None
-    created_at: Optional[StrictStr] = None
+    created_at: Optional[datetime] = None
     expanded: Optional[StrictBool] = None
     expanded_locked: Optional[StrictBool] = None
     is_announcement: Optional[StrictBool] = None
@@ -84,11 +84,11 @@ class DiscussionTopic(BaseModel):
     position: Optional[StrictInt] = None
     sections: Optional[List[Dict[str, Any]]] = None
     summary_enabled: Optional[StrictBool] = None
-    todo_date: Optional[StrictStr] = None
+    todo_date: Optional[datetime] = None
     ungraded_discussion_overrides: Optional[List[Dict[str, Any]]] = None
     url: Optional[StrictStr] = None
     new_positions: Optional[Dict[str, Any]] = None
-    assignment: Optional[Dict[str, Any]] = None
+    assignment: Optional[Assignment] = None
     in_paced_course: Optional[StrictBool] = None
     user_count: Optional[StrictInt] = None
     is_checkpointed: Optional[StrictBool] = None
@@ -98,7 +98,7 @@ class DiscussionTopic(BaseModel):
     context_id: Optional[StrictInt] = None
     context_type: Optional[StrictStr] = None
     could_be_locked: Optional[StrictBool] = None
-    deleted_at: Optional[StrictStr] = None
+    deleted_at: Optional[datetime] = None
     edited_at: Optional[Any] = None
     editor_id: Optional[StrictInt] = None
     external_feed_id: Optional[StrictInt] = None
@@ -110,9 +110,9 @@ class DiscussionTopic(BaseModel):
     ordered_pinned_posts: Optional[List[Dict[str, Any]]] = None
     podcast_enabled: Optional[StrictBool] = None
     root_account_id: Optional[StrictInt] = None
-    subtopics_refreshed_at: Optional[StrictStr] = None
+    subtopics_refreshed_at: Optional[datetime] = None
     unlock_at: Optional[Any] = None
-    updated_at: Optional[StrictStr] = None
+    updated_at: Optional[datetime] = None
     user: Optional[Dict[str, Any]] = None
     user_id: Optional[StrictInt] = None
     workflow_state: Optional[StrictStr] = None
@@ -206,6 +206,9 @@ class DiscussionTopic(BaseModel):
             for _item_attachments in self.attachments:
                 _items.append(_item_attachments.to_dict() if _item_attachments is not None else None)
             _dict['attachments'] = _items
+        # override the default output from pydantic by calling `to_dict()` of assignment
+        if self.assignment:
+            _dict['assignment'] = self.assignment.to_dict()
         # set to None if message (nullable) is None
         # and model_fields_set contains the field
         if self.message is None and "message" in self.model_fields_set:
@@ -396,7 +399,7 @@ class DiscussionTopic(BaseModel):
             "ungraded_discussion_overrides": obj.get("ungraded_discussion_overrides"),
             "url": obj.get("url"),
             "new_positions": obj.get("new_positions"),
-            "assignment": obj.get("assignment"),
+            "assignment": Assignment.from_dict(obj["assignment"]) if obj.get("assignment") is not None else None,
             "in_paced_course": obj.get("in_paced_course"),
             "user_count": obj.get("user_count"),
             "is_checkpointed": obj.get("is_checkpointed"),
@@ -427,4 +430,7 @@ class DiscussionTopic(BaseModel):
         })
         return _obj
 
+from canvas_lms_python_client.models.assignment import Assignment
+# TODO: Rewrite to not use raise_errors
+DiscussionTopic.model_rebuild(raise_errors=False)
 

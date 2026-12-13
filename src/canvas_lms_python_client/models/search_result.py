@@ -19,6 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
+from canvas_lms_python_client.models.module import Module
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
@@ -34,7 +35,7 @@ class SearchResult(BaseModel):
     html_url: Optional[StrictStr] = Field(default=None, description="The Canvas URL of the matching object.", json_schema_extra={"examples": ["https://canvas.example.com/courses/123/pages/nicolaus-copernicus"]})
     distance: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="The distance between the search query and the result. Smaller numbers indicate closer matches.", json_schema_extra={"examples": [0.212]})
     due_date: Optional[StrictStr] = None
-    modules: Optional[List[Dict[str, Any]]] = None
+    modules: Optional[List[Module]] = None
     published: Optional[StrictBool] = None
     readable_type: Optional[StrictStr] = None
     relevance: Optional[StrictInt] = None
@@ -79,6 +80,12 @@ class SearchResult(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of each item in modules (list)
+        _items = []
+        if self.modules:
+            for _item_modules in self.modules:
+                _items.append(_item_modules.to_dict() if _item_modules is not None else None)
+            _dict['modules'] = _items
         return _dict
 
     @classmethod
@@ -98,7 +105,7 @@ class SearchResult(BaseModel):
             "html_url": obj.get("html_url"),
             "distance": obj.get("distance"),
             "due_date": obj.get("due_date"),
-            "modules": obj.get("modules"),
+            "modules": [Module.from_dict(_item) for _item in obj["modules"]] if obj.get("modules") is not None else None,
             "published": obj.get("published"),
             "readable_type": obj.get("readable_type"),
             "relevance": obj.get("relevance")

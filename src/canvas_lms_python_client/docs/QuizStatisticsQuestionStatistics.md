@@ -23,7 +23,7 @@ Name | Type | Description | Notes
 **incorrect_student_count** | **int** |  | [optional] 
 **incorrect_student_ratio** | **float** |  | [optional] 
 **middle_student_count** | **int** |  | [optional] 
-**point_biserials** | **List[object]** |  | [optional] 
+**point_biserials** | [**List[QuizStatisticsAnswerPointBiserial]**](QuizStatisticsAnswerPointBiserial.md) |  | [optional] 
 **point_distribution** | **List[object]** |  | [optional] 
 **position** | **int** |  | [optional] 
 **question_text** | **str** |  | [optional] 

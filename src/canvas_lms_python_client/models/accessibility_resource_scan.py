@@ -17,6 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
@@ -35,7 +36,7 @@ class AccessibilityResourceScan(BaseModel):
     resource_name: Optional[StrictStr] = None
     resource_scan_path: Optional[StrictStr] = None
     resource_type: Optional[Any] = None
-    resource_updated_at: Optional[StrictStr] = None
+    resource_updated_at: Optional[datetime] = None
     resource_url: Optional[StrictStr] = None
     resource_workflow_state: Optional[StrictStr] = None
     workflow_state: Optional[StrictStr] = None

@@ -17,7 +17,8 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
+from datetime import datetime
+from pydantic import BaseModel, ConfigDict, Field, StrictInt
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
@@ -28,9 +29,9 @@ class EstimatedDuration(BaseModel):
     An estimated duration for completing a learning activity
     """ # noqa: E501
     id: Optional[StrictInt] = Field(default=None, description="The unique identifier for the estimated duration", json_schema_extra={"examples": [123]})
-    duration: Optional[StrictStr] = Field(default=None, description="The estimated duration in ISO 8601 format", json_schema_extra={"examples": ["PT30M"]})
-    created_at: Optional[StrictStr] = Field(default=None, description="Timestamp of when the estimated duration was created", json_schema_extra={"examples": ["2024-01-01T00:00:00Z"]})
-    updated_at: Optional[StrictStr] = Field(default=None, description="Timestamp of when the estimated duration was last updated", json_schema_extra={"examples": ["2024-01-01T00:00:00Z"]})
+    duration: Optional[StrictInt] = Field(default=None, description="The estimated duration in seconds", json_schema_extra={"examples": [1800]})
+    created_at: Optional[datetime] = Field(default=None, description="Timestamp of when the estimated duration was created", json_schema_extra={"examples": ["2024-01-01T00:00:00Z"]})
+    updated_at: Optional[datetime] = Field(default=None, description="Timestamp of when the estimated duration was last updated", json_schema_extra={"examples": ["2024-01-01T00:00:00Z"]})
     __properties: ClassVar[List[str]] = ["id", "duration", "created_at", "updated_at"]
 
     model_config = ConfigDict(

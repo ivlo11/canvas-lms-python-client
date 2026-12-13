@@ -19,6 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from canvas_lms_python_client.models.progress import Progress
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
@@ -28,7 +29,7 @@ class SubmissionsCreateFileResponse(BaseModel):
     SubmissionsCreateFileResponse
     """ # noqa: E501
     file_param: Optional[StrictStr] = None
-    progress: Optional[Dict[str, Any]] = None
+    progress: Optional[Progress] = None
     upload_params: Optional[Dict[str, Any]] = None
     upload_url: Optional[StrictStr] = None
     __properties: ClassVar[List[str]] = ["file_param", "progress", "upload_params", "upload_url"]
@@ -72,6 +73,9 @@ class SubmissionsCreateFileResponse(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of progress
+        if self.progress:
+            _dict['progress'] = self.progress.to_dict()
         # set to None if file_param (nullable) is None
         # and model_fields_set contains the field
         if self.file_param is None and "file_param" in self.model_fields_set:
@@ -90,7 +94,7 @@ class SubmissionsCreateFileResponse(BaseModel):
 
         _obj = cls.model_validate({
             "file_param": obj.get("file_param"),
-            "progress": obj.get("progress"),
+            "progress": Progress.from_dict(obj["progress"]) if obj.get("progress") is not None else None,
             "upload_params": obj.get("upload_params"),
             "upload_url": obj.get("upload_url")
         })

@@ -17,8 +17,10 @@ import pprint
 import re  # noqa: F401
 import json
 
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from canvas_lms_python_client.models.user import User
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
@@ -30,14 +32,14 @@ class RubricImport(BaseModel):
     account_id: Optional[StrictInt] = None
     attachment_id: Optional[Any] = None
     course_id: Optional[StrictInt] = None
-    created_at: Optional[StrictStr] = None
+    created_at: Optional[datetime] = None
     error_count: Optional[StrictInt] = None
     error_data: Optional[Any] = None
     id: Optional[StrictInt] = None
     progress: Optional[StrictInt] = None
     root_account_id: Optional[StrictInt] = None
-    updated_at: Optional[StrictStr] = None
-    user: Optional[Dict[str, Any]] = None
+    updated_at: Optional[datetime] = None
+    user: Optional[User] = None
     user_id: Optional[StrictInt] = None
     workflow_state: Optional[StrictStr] = None
     __properties: ClassVar[List[str]] = ["account_id", "attachment_id", "course_id", "created_at", "error_count", "error_data", "id", "progress", "root_account_id", "updated_at", "user", "user_id", "workflow_state"]
@@ -81,6 +83,9 @@ class RubricImport(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of user
+        if self.user:
+            _dict['user'] = self.user.to_dict()
         # set to None if account_id (nullable) is None
         # and model_fields_set contains the field
         if self.account_id is None and "account_id" in self.model_fields_set:
@@ -123,7 +128,7 @@ class RubricImport(BaseModel):
             "progress": obj.get("progress"),
             "root_account_id": obj.get("root_account_id"),
             "updated_at": obj.get("updated_at"),
-            "user": obj.get("user"),
+            "user": User.from_dict(obj["user"]) if obj.get("user") is not None else None,
             "user_id": obj.get("user_id"),
             "workflow_state": obj.get("workflow_state")
         })

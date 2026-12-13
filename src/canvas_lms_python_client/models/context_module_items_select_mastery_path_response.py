@@ -19,6 +19,8 @@ import json
 
 from pydantic import BaseModel, ConfigDict
 from typing import Any, ClassVar, Dict, List, Optional
+from canvas_lms_python_client.models.assignment import Assignment
+from canvas_lms_python_client.models.module_item import ModuleItem
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
@@ -27,8 +29,8 @@ class ContextModuleItemsSelectMasteryPathResponse(BaseModel):
     """
     ContextModuleItemsSelectMasteryPathResponse
     """ # noqa: E501
-    assignments: Optional[List[Dict[str, Any]]] = None
-    items: Optional[List[Dict[str, Any]]] = None
+    assignments: Optional[List[Assignment]] = None
+    items: Optional[List[ModuleItem]] = None
     meta: Optional[Dict[str, Any]] = None
     __properties: ClassVar[List[str]] = ["assignments", "items", "meta"]
 
@@ -71,6 +73,18 @@ class ContextModuleItemsSelectMasteryPathResponse(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of each item in assignments (list)
+        _items = []
+        if self.assignments:
+            for _item_assignments in self.assignments:
+                _items.append(_item_assignments.to_dict() if _item_assignments is not None else None)
+            _dict['assignments'] = _items
+        # override the default output from pydantic by calling `to_dict()` of each item in items (list)
+        _items = []
+        if self.items:
+            for _item_items in self.items:
+                _items.append(_item_items.to_dict() if _item_items is not None else None)
+            _dict['items'] = _items
         return _dict
 
     @classmethod
@@ -83,8 +97,8 @@ class ContextModuleItemsSelectMasteryPathResponse(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "assignments": obj.get("assignments"),
-            "items": obj.get("items"),
+            "assignments": [Assignment.from_dict(_item) for _item in obj["assignments"]] if obj.get("assignments") is not None else None,
+            "items": [ModuleItem.from_dict(_item) for _item in obj["items"]] if obj.get("items") is not None else None,
             "meta": obj.get("meta")
         })
         return _obj

@@ -61,10 +61,10 @@ class SisImport(BaseModel):
     csv_attachments: Optional[List[SisImportCsvAttachmentsInner]] = Field(default=None, description="An array of CSV files for processing", json_schema_extra={"examples": [[]]})
     change_threshold: Optional[StrictInt] = None
     diff_row_count_threshold: Optional[StrictInt] = None
-    diffed_csv_attachments: Optional[List[Dict[str, Any]]] = None
+    diffed_csv_attachments: Optional[List[File]] = None
     diffing_drop_status: Optional[StrictStr] = None
     diffing_user_remove_status: Optional[Any] = None
-    started_at: Optional[StrictStr] = None
+    started_at: Optional[datetime] = None
     update_sis_id_if_login_claimed: Optional[StrictBool] = None
     pre_attachment: Optional[Dict[str, Any]] = None
     __properties: ClassVar[List[str]] = ["id", "created_at", "ended_at", "updated_at", "workflow_state", "data", "statistics", "progress", "errors_attachment", "user", "processing_warnings", "processing_errors", "batch_mode", "batch_mode_term_id", "multi_term_batch_mode", "skip_deletes", "override_sis_stickiness", "add_sis_stickiness", "clear_sis_stickiness", "diffing_threshold_exceeded", "diffing_data_set_identifier", "diffing_remaster", "diffed_against_import_id", "csv_attachments", "change_threshold", "diff_row_count_threshold", "diffed_csv_attachments", "diffing_drop_status", "diffing_user_remove_status", "started_at", "update_sis_id_if_login_claimed", "pre_attachment"]
@@ -142,6 +142,12 @@ class SisImport(BaseModel):
             for _item_csv_attachments in self.csv_attachments:
                 _items.append(_item_csv_attachments.to_dict() if _item_csv_attachments is not None else None)
             _dict['csv_attachments'] = _items
+        # override the default output from pydantic by calling `to_dict()` of each item in diffed_csv_attachments (list)
+        _items = []
+        if self.diffed_csv_attachments:
+            for _item_diffed_csv_attachments in self.diffed_csv_attachments:
+                _items.append(_item_diffed_csv_attachments.to_dict() if _item_diffed_csv_attachments is not None else None)
+            _dict['diffed_csv_attachments'] = _items
         # set to None if ended_at (nullable) is None
         # and model_fields_set contains the field
         if self.ended_at is None and "ended_at" in self.model_fields_set:
@@ -270,7 +276,7 @@ class SisImport(BaseModel):
             "csv_attachments": [SisImportCsvAttachmentsInner.from_dict(_item) for _item in obj["csv_attachments"]] if obj.get("csv_attachments") is not None else None,
             "change_threshold": obj.get("change_threshold"),
             "diff_row_count_threshold": obj.get("diff_row_count_threshold"),
-            "diffed_csv_attachments": obj.get("diffed_csv_attachments"),
+            "diffed_csv_attachments": [File.from_dict(_item) for _item in obj["diffed_csv_attachments"]] if obj.get("diffed_csv_attachments") is not None else None,
             "diffing_drop_status": obj.get("diffing_drop_status"),
             "diffing_user_remove_status": obj.get("diffing_user_remove_status"),
             "started_at": obj.get("started_at"),

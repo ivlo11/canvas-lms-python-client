@@ -17,8 +17,10 @@ import pprint
 import re  # noqa: F401
 import json
 
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from canvas_lms_python_client.models.user import User
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
@@ -27,13 +29,13 @@ class AiExperiencesAiConversationShowResponse(BaseModel):
     """
     AiExperiencesAiConversationShowResponse
     """ # noqa: E501
-    created_at: Optional[StrictStr] = None
+    created_at: Optional[datetime] = None
     id: Optional[StrictInt] = None
     llm_conversation_id: Optional[StrictStr] = None
     messages: Optional[List[Dict[str, Any]]] = None
     progress: Optional[Dict[str, Any]] = None
-    student: Optional[Dict[str, Any]] = None
-    updated_at: Optional[StrictStr] = None
+    student: Optional[User] = None
+    updated_at: Optional[datetime] = None
     user_id: Optional[StrictInt] = None
     workflow_state: Optional[StrictStr] = None
     __properties: ClassVar[List[str]] = ["created_at", "id", "llm_conversation_id", "messages", "progress", "student", "updated_at", "user_id", "workflow_state"]
@@ -77,6 +79,9 @@ class AiExperiencesAiConversationShowResponse(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of student
+        if self.student:
+            _dict['student'] = self.student.to_dict()
         return _dict
 
     @classmethod
@@ -94,7 +99,7 @@ class AiExperiencesAiConversationShowResponse(BaseModel):
             "llm_conversation_id": obj.get("llm_conversation_id"),
             "messages": obj.get("messages"),
             "progress": obj.get("progress"),
-            "student": obj.get("student"),
+            "student": User.from_dict(obj["student"]) if obj.get("student") is not None else None,
             "updated_at": obj.get("updated_at"),
             "user_id": obj.get("user_id"),
             "workflow_state": obj.get("workflow_state")

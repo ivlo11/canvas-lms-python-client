@@ -19,6 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
+from canvas_lms_python_client.models.quiz_statistics_answer_point_biserial import QuizStatisticsAnswerPointBiserial
 from canvas_lms_python_client.models.quiz_statistics_answer_statistics import QuizStatisticsAnswerStatistics
 from typing import Optional, Set
 from typing_extensions import Self
@@ -45,7 +46,7 @@ class QuizStatisticsQuestionStatistics(BaseModel):
     incorrect_student_count: Optional[StrictInt] = None
     incorrect_student_ratio: Optional[Union[StrictFloat, StrictInt]] = None
     middle_student_count: Optional[StrictInt] = None
-    point_biserials: Optional[List[Dict[str, Any]]] = None
+    point_biserials: Optional[List[QuizStatisticsAnswerPointBiserial]] = None
     point_distribution: Optional[List[Dict[str, Any]]] = None
     position: Optional[StrictInt] = None
     question_text: Optional[StrictStr] = None
@@ -100,6 +101,12 @@ class QuizStatisticsQuestionStatistics(BaseModel):
             for _item_answers in self.answers:
                 _items.append(_item_answers.to_dict() if _item_answers is not None else None)
             _dict['answers'] = _items
+        # override the default output from pydantic by calling `to_dict()` of each item in point_biserials (list)
+        _items = []
+        if self.point_biserials:
+            for _item_point_biserials in self.point_biserials:
+                _items.append(_item_point_biserials.to_dict() if _item_point_biserials is not None else None)
+            _dict['point_biserials'] = _items
         return _dict
 
     @classmethod
@@ -129,7 +136,7 @@ class QuizStatisticsQuestionStatistics(BaseModel):
             "incorrect_student_count": obj.get("incorrect_student_count"),
             "incorrect_student_ratio": obj.get("incorrect_student_ratio"),
             "middle_student_count": obj.get("middle_student_count"),
-            "point_biserials": obj.get("point_biserials"),
+            "point_biserials": [QuizStatisticsAnswerPointBiserial.from_dict(_item) for _item in obj["point_biserials"]] if obj.get("point_biserials") is not None else None,
             "point_distribution": obj.get("point_distribution"),
             "position": obj.get("position"),
             "question_text": obj.get("question_text"),

@@ -42,7 +42,7 @@ class Token(BaseModel):
     app_name: Optional[StrictStr] = Field(default=None, description="If the token was created by an OAuth application, this is the name of that application. Otherwise, null.")
     can_manually_regenerate: Optional[StrictBool] = Field(default=None, description="Whether the current user can manually regenerate this token.")
     last_used_at: Optional[Any] = None
-    updated_at: Optional[StrictStr] = None
+    updated_at: Optional[datetime] = None
     visible_token: Optional[StrictStr] = None
     __properties: ClassVar[List[str]] = ["id", "created_at", "expires_at", "workflow_state", "remember_access", "scopes", "real_user_id", "token", "token_hint", "user_id", "purpose", "app_name", "can_manually_regenerate", "last_used_at", "updated_at", "visible_token"]
 

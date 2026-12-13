@@ -17,7 +17,8 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
+from datetime import datetime
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt
 from typing import Any, ClassVar, Dict, List, Optional
 from canvas_lms_python_client.models.lti_registration_created_by import LtiRegistrationCreatedBy
 from typing import Optional, Set
@@ -29,8 +30,8 @@ class LtiOverlayVersion(BaseModel):
     A single version of a tool's configuration overlay
     """ # noqa: E501
     root_account_id: Optional[StrictInt] = Field(default=None, description="The Canvas id of the root account", json_schema_extra={"examples": [1]})
-    created_at: Optional[StrictStr] = Field(default=None, description="Timestamp of the version's creation", json_schema_extra={"examples": ["2024-01-01T00:00:00Z"]})
-    updated_at: Optional[StrictStr] = Field(default=None, description="Timestamp of the version's last update", json_schema_extra={"examples": ["2024-01-01T00:00:00Z"]})
+    created_at: Optional[datetime] = Field(default=None, description="Timestamp of the version's creation", json_schema_extra={"examples": ["2024-01-01T00:00:00Z"]})
+    updated_at: Optional[datetime] = Field(default=None, description="Timestamp of the version's last update", json_schema_extra={"examples": ["2024-01-01T00:00:00Z"]})
     caused_by_reset: Optional[StrictBool] = Field(default=None, description="Whether or not this change was caused by a reset of the tool's configuration")
     created_by: Optional[LtiRegistrationCreatedBy] = None
     diff: Optional[List[List[Any]]] = Field(default=None, description="A list of changes made in this version compared to the previous version", json_schema_extra={"examples": [[["+", "disabled_placements[0]", "top_navigation"]]]})

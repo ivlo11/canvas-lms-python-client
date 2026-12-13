@@ -17,6 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from canvas_lms_python_client.models.outcome_rollup_score_links import OutcomeRollupScoreLinks
@@ -32,7 +33,7 @@ class OutcomeRollupScore(BaseModel):
     count: Optional[StrictInt] = Field(default=None, description="The number of alignment scores included in this rollup.", json_schema_extra={"examples": [6]})
     links: Optional[OutcomeRollupScoreLinks] = None
     hide_points: Optional[StrictBool] = None
-    submitted_at: Optional[StrictStr] = None
+    submitted_at: Optional[datetime] = None
     title: Optional[StrictStr] = None
     __properties: ClassVar[List[str]] = ["score", "count", "links", "hide_points", "submitted_at", "title"]
 

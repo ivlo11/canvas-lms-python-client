@@ -6,7 +6,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **accepted** | **bool** |  | [optional] 
-**timestamp** | **str** |  | [optional] 
+**timestamp** | **datetime** |  | [optional] 
 **user_id** | **str** |  | [optional] 
 
 ## Example

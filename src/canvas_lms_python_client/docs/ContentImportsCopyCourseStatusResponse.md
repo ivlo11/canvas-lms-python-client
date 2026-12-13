@@ -5,7 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**created_at** | **str** |  | [optional] 
+**created_at** | **datetime** |  | [optional] 
 **id** | **int** |  | [optional] 
 **progress** | **float** |  | [optional] 
 **status_url** | **str** |  | [optional] 

@@ -5,7 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**rubric** | **object** |  | [optional] 
+**rubric** | [**Rubric**](Rubric.md) |  | [optional] 
 **rubric_association** | **object** |  | [optional] 
 
 ## Example

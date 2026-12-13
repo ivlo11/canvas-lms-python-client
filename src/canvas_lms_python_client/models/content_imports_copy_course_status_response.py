@@ -17,6 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from typing import Optional, Set
@@ -27,7 +28,7 @@ class ContentImportsCopyCourseStatusResponse(BaseModel):
     """
     ContentImportsCopyCourseStatusResponse
     """ # noqa: E501
-    created_at: Optional[StrictStr] = None
+    created_at: Optional[datetime] = None
     id: Optional[StrictInt] = None
     progress: Optional[Union[StrictFloat, StrictInt]] = None
     status_url: Optional[StrictStr] = None

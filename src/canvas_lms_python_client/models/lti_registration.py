@@ -17,8 +17,10 @@ import pprint
 import re  # noqa: F401
 import json
 
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
+from canvas_lms_python_client.models.lti_legacy_configuration import LtiLegacyConfiguration
 from canvas_lms_python_client.models.lti_registration_account_binding import LtiRegistrationAccountBinding
 from canvas_lms_python_client.models.lti_registration_created_by import LtiRegistrationCreatedBy
 from canvas_lms_python_client.models.lti_tool_configuration import LtiToolConfiguration
@@ -43,8 +45,8 @@ class LtiRegistration(BaseModel):
     lti_version: Optional[StrictStr] = Field(default=None, description="LTI version of the registration, either 1.1 or 1.3", json_schema_extra={"examples": ["1.3"]})
     dynamic_registration: Optional[StrictBool] = Field(default=None, description="Flag indicating if registration was created using LTI Dynamic Registration. Only present if lti_version is 1.3")
     workflow_state: Optional[StrictStr] = Field(default=None, description="The state of the registration", json_schema_extra={"examples": ["active"]})
-    created_at: Optional[StrictStr] = Field(default=None, description="Timestamp of the registration's creation", json_schema_extra={"examples": ["2024-01-01T00:00:00Z"]})
-    updated_at: Optional[StrictStr] = Field(default=None, description="Timestamp of the registration's last update", json_schema_extra={"examples": ["2024-01-01T00:00:00Z"]})
+    created_at: Optional[datetime] = Field(default=None, description="Timestamp of the registration's creation", json_schema_extra={"examples": ["2024-01-01T00:00:00Z"]})
+    updated_at: Optional[datetime] = Field(default=None, description="Timestamp of the registration's last update", json_schema_extra={"examples": ["2024-01-01T00:00:00Z"]})
     created_by: Optional[LtiRegistrationCreatedBy] = None
     updated_by: Optional[LtiRegistrationCreatedBy] = None
     root_account_id: Optional[StrictInt] = Field(default=None, description="The Canvas id of the root account", json_schema_extra={"examples": [1]})
@@ -58,8 +60,8 @@ class LtiRegistration(BaseModel):
     overlay: Optional[Dict[str, Any]] = None
     pending_update: Optional[StrictStr] = None
     reinstall_disabled: Optional[StrictBool] = None
-    overlaid_configuration: Optional[Dict[str, Any]] = None
-    overlaid_legacy_configuration: Optional[Dict[str, Any]] = None
+    overlaid_configuration: Optional[LtiToolConfiguration] = None
+    overlaid_legacy_configuration: Optional[LtiLegacyConfiguration] = None
     __properties: ClassVar[List[str]] = ["id", "name", "admin_nickname", "icon_url", "vendor", "account_id", "internal_service", "lock_deploying", "inherited", "template_registration_id", "lti_version", "dynamic_registration", "workflow_state", "created_at", "updated_at", "created_by", "updated_by", "root_account_id", "account_binding", "configuration", "description", "developer_key_id", "dynamic_registration_url", "ims_registration_id", "manual_configuration_id", "overlay", "pending_update", "reinstall_disabled", "overlaid_configuration", "overlaid_legacy_configuration"]
 
     @field_validator('workflow_state')
@@ -123,6 +125,12 @@ class LtiRegistration(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of configuration
         if self.configuration:
             _dict['configuration'] = self.configuration.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of overlaid_configuration
+        if self.overlaid_configuration:
+            _dict['overlaid_configuration'] = self.overlaid_configuration.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of overlaid_legacy_configuration
+        if self.overlaid_legacy_configuration:
+            _dict['overlaid_legacy_configuration'] = self.overlaid_legacy_configuration.to_dict()
         # set to None if admin_nickname (nullable) is None
         # and model_fields_set contains the field
         if self.admin_nickname is None and "admin_nickname" in self.model_fields_set:
@@ -218,8 +226,8 @@ class LtiRegistration(BaseModel):
             "overlay": obj.get("overlay"),
             "pending_update": obj.get("pending_update"),
             "reinstall_disabled": obj.get("reinstall_disabled"),
-            "overlaid_configuration": obj.get("overlaid_configuration"),
-            "overlaid_legacy_configuration": obj.get("overlaid_legacy_configuration")
+            "overlaid_configuration": LtiToolConfiguration.from_dict(obj["overlaid_configuration"]) if obj.get("overlaid_configuration") is not None else None,
+            "overlaid_legacy_configuration": LtiLegacyConfiguration.from_dict(obj["overlaid_legacy_configuration"]) if obj.get("overlaid_legacy_configuration") is not None else None
         })
         return _obj
 

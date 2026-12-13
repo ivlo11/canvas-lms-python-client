@@ -13,7 +13,7 @@ Name | Type | Description | Notes
 **resource_name** | **str** |  | [optional] 
 **resource_scan_path** | **str** |  | [optional] 
 **resource_type** | **object** |  | [optional] 
-**resource_updated_at** | **str** |  | [optional] 
+**resource_updated_at** | **datetime** |  | [optional] 
 **resource_url** | **str** |  | [optional] 
 **resource_workflow_state** | **str** |  | [optional] 
 **workflow_state** | **str** |  | [optional] 

@@ -13,7 +13,7 @@ Name | Type | Description | Notes
 **updated_at** | **datetime** | The datetime the content was updated. | [optional] 
 **user_id** | **int** | The id of the user who sent or received the content share. | [optional] 
 **sender** | **object** | The user who shared the content. This field is provided only to receivers; it is not populated in the sender&#39;s list of sent content shares. | [optional] 
-**receivers** | **List[object]** | An Array of users the content is shared with.  This field is provided only to senders; an empty array will be returned for the receiving users. | [optional] 
+**receivers** | [**List[UserDisplay]**](UserDisplay.md) | An Array of users the content is shared with.  This field is provided only to senders; an empty array will be returned for the receiving users. | [optional] 
 **source_course** | **object** | The course the content was originally shared from. | [optional] 
 **read_state** | **str** | Whether the recipient has viewed the content share. | [optional] 
 **content_export** | [**ContentExport**](ContentExport.md) |  | [optional] 

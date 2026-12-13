@@ -9,7 +9,7 @@ Name | Type | Description | Notes
 **priority** | **int** |  | [optional] 
 **processing_progress** | **str** |  | [optional] 
 **result** | **str** |  | [optional] 
-**timestamp** | **str** |  | [optional] 
+**timestamp** | **datetime** |  | [optional] 
 **title** | **str** |  | [optional] 
 **type** | **str** |  | [optional] 
 **visible_to_owner** | **bool** |  | [optional] 

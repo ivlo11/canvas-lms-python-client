@@ -21,6 +21,8 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from canvas_lms_python_client.models.course import Course
+from canvas_lms_python_client.models.discussion_entry import DiscussionEntry
+from canvas_lms_python_client.models.media_comment import MediaComment
 from canvas_lms_python_client.models.submission_comment import SubmissionComment
 from canvas_lms_python_client.models.user import User
 from typing import Optional, Set
@@ -63,7 +65,7 @@ class Submission(BaseModel):
     posted_at: Optional[datetime] = Field(default=None, description="The date this submission was posted to the student, or nil if it has not been posted.", json_schema_extra={"examples": ["2020-01-02T11:10:30Z"]})
     read_status: Optional[StrictStr] = Field(default=None, description="The read status of this submission for the given user (optional). Including read_status will mark submission(s) as read.", json_schema_extra={"examples": ["read"]})
     redo_request: Optional[StrictBool] = Field(default=None, description="This indicates whether the submission has been reassigned by the instructor.", json_schema_extra={"examples": [True]})
-    cached_due_date: Optional[StrictStr] = None
+    cached_due_date: Optional[datetime] = None
     custom_grade_status_id: Optional[StrictInt] = None
     entered_grade: Optional[StrictStr] = None
     entered_score: Optional[Union[StrictFloat, StrictInt]] = None
@@ -73,7 +75,7 @@ class Submission(BaseModel):
     external_tool_url: Optional[StrictStr] = None
     grading_status: Optional[StrictStr] = None
     group: Optional[Dict[str, Any]] = None
-    media_comment: Optional[Dict[str, Any]] = None
+    media_comment: Optional[MediaComment] = None
     provisional_grades: Optional[List[Dict[str, Any]]] = None
     rubric_assessment: Optional[Dict[str, Any]] = None
     student_entered_score: Optional[Union[StrictFloat, StrictInt]] = None
@@ -81,7 +83,7 @@ class Submission(BaseModel):
     submission_status: Optional[StrictStr] = None
     computed_current_score: Optional[Union[StrictFloat, StrictInt]] = None
     computed_final_score: Optional[Union[StrictFloat, StrictInt]] = None
-    discussion_entries: Optional[List[Dict[str, Any]]] = None
+    discussion_entries: Optional[List[DiscussionEntry]] = None
     has_originality_report: Optional[StrictBool] = None
     has_peer_review_submission: Optional[StrictBool] = None
     integration_id: Optional[StrictStr] = None
@@ -95,7 +97,7 @@ class Submission(BaseModel):
     context_type: Optional[StrictStr] = None
     conversation_id: Optional[StrictInt] = None
     course_id: Optional[StrictInt] = None
-    created_at: Optional[StrictStr] = None
+    created_at: Optional[datetime] = None
     discussion_topic_id: Optional[StrictInt] = None
     latest_messages: Optional[List[Dict[str, Any]]] = None
     message: Optional[StrictStr] = None
@@ -110,13 +112,13 @@ class Submission(BaseModel):
     title: Optional[StrictStr] = None
     total_root_discussion_entries: Optional[StrictInt] = None
     type: Optional[StrictStr] = None
-    updated_at: Optional[StrictStr] = None
+    updated_at: Optional[datetime] = None
     user_has_posted: Optional[Any] = None
     full_rubric_assessment: Optional[Dict[str, Any]] = None
     has_sub_assignment_submissions: Optional[StrictBool] = None
     sub_assignment_submissions: Optional[List[Dict[str, Any]]] = None
     vericite_data: Optional[Dict[str, Any]] = None
-    all_submissions: Optional[List[Dict[str, Any]]] = None
+    all_submissions: Optional[List[Submission]] = None
     __properties: ClassVar[List[str]] = ["id", "assignment_id", "assignment", "course", "attempt", "body", "grade", "grade_matches_current_submission", "html_url", "preview_url", "score", "submission_comments", "submission_type", "submitted_at", "url", "user_id", "grader_id", "graded_at", "user", "late", "assignment_visible", "excused", "missing", "late_policy_status", "points_deducted", "seconds_late", "workflow_state", "extra_attempts", "anonymous_id", "posted_at", "read_status", "redo_request", "cached_due_date", "custom_grade_status_id", "entered_grade", "entered_score", "grading_period_id", "sticker", "attachments", "external_tool_url", "grading_status", "group", "media_comment", "provisional_grades", "rubric_assessment", "student_entered_score", "submission_history", "submission_status", "computed_current_score", "computed_final_score", "discussion_entries", "has_originality_report", "has_peer_review_submission", "integration_id", "peer_review_submission", "section_id", "sis_user_id", "submissions", "turnitin_data", "unposted_current_score", "unposted_final_score", "context_type", "conversation_id", "course_id", "created_at", "discussion_topic_id", "latest_messages", "message", "message_id", "notification_category", "participant_count", "private", "read_state", "require_initial_post", "root_discussion_entries", "submission_id", "title", "total_root_discussion_entries", "type", "updated_at", "user_has_posted", "full_rubric_assessment", "has_sub_assignment_submissions", "sub_assignment_submissions", "vericite_data", "all_submissions"]
 
     @field_validator('submission_type')
@@ -203,6 +205,21 @@ class Submission(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of user
         if self.user:
             _dict['user'] = self.user.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of media_comment
+        if self.media_comment:
+            _dict['media_comment'] = self.media_comment.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of each item in discussion_entries (list)
+        _items = []
+        if self.discussion_entries:
+            for _item_discussion_entries in self.discussion_entries:
+                _items.append(_item_discussion_entries.to_dict() if _item_discussion_entries is not None else None)
+            _dict['discussion_entries'] = _items
+        # override the default output from pydantic by calling `to_dict()` of each item in all_submissions (list)
+        _items = []
+        if self.all_submissions:
+            for _item_all_submissions in self.all_submissions:
+                _items.append(_item_all_submissions.to_dict() if _item_all_submissions is not None else None)
+            _dict['all_submissions'] = _items
         # set to None if attempt (nullable) is None
         # and model_fields_set contains the field
         if self.attempt is None and "attempt" in self.model_fields_set:
@@ -387,7 +404,7 @@ class Submission(BaseModel):
             "external_tool_url": obj.get("external_tool_url"),
             "grading_status": obj.get("grading_status"),
             "group": obj.get("group"),
-            "media_comment": obj.get("media_comment"),
+            "media_comment": MediaComment.from_dict(obj["media_comment"]) if obj.get("media_comment") is not None else None,
             "provisional_grades": obj.get("provisional_grades"),
             "rubric_assessment": obj.get("rubric_assessment"),
             "student_entered_score": obj.get("student_entered_score"),
@@ -395,7 +412,7 @@ class Submission(BaseModel):
             "submission_status": obj.get("submission_status"),
             "computed_current_score": obj.get("computed_current_score"),
             "computed_final_score": obj.get("computed_final_score"),
-            "discussion_entries": obj.get("discussion_entries"),
+            "discussion_entries": [DiscussionEntry.from_dict(_item) for _item in obj["discussion_entries"]] if obj.get("discussion_entries") is not None else None,
             "has_originality_report": obj.get("has_originality_report"),
             "has_peer_review_submission": obj.get("has_peer_review_submission"),
             "integration_id": obj.get("integration_id"),
@@ -430,7 +447,7 @@ class Submission(BaseModel):
             "has_sub_assignment_submissions": obj.get("has_sub_assignment_submissions"),
             "sub_assignment_submissions": obj.get("sub_assignment_submissions"),
             "vericite_data": obj.get("vericite_data"),
-            "all_submissions": obj.get("all_submissions")
+            "all_submissions": [Submission.from_dict(_item) for _item in obj["all_submissions"]] if obj.get("all_submissions") is not None else None
         })
         return _obj
 

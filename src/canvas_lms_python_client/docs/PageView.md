@@ -27,7 +27,7 @@ Name | Type | Description | Notes
 **asset_user_access_id** | **float** | The ID of the asset (e.g. an assignment) associated with this page view, if applicable | [optional] 
 **links** | [**PageViewLinks**](PageViewLinks.md) |  | [optional] 
 **summarized** | **bool** |  | [optional] 
-**updated_at** | **str** |  | [optional] 
+**updated_at** | **datetime** |  | [optional] 
 
 ## Example
 

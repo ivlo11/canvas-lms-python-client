@@ -20,6 +20,7 @@ import json
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from canvas_lms_python_client.models.user_display import UserDisplay
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
@@ -38,7 +39,7 @@ class BlueprintMigration(BaseModel):
     imports_queued_at: Optional[datetime] = Field(default=None, description="Time when the exports were completed and imports were queued", json_schema_extra={"examples": ["2013-08-28T23:59:00-06:00"]})
     imports_completed_at: Optional[datetime] = Field(default=None, description="Time when the imports were completed", json_schema_extra={"examples": ["2013-08-28T23:59:00-06:00"]})
     comment: Optional[StrictStr] = Field(default=None, description="User-specified comment describing changes made in this operation", json_schema_extra={"examples": ["Fixed spelling in question 3 of midterm exam"]})
-    user: Optional[Dict[str, Any]] = None
+    user: Optional[UserDisplay] = None
     __properties: ClassVar[List[str]] = ["id", "template_id", "subscription_id", "user_id", "workflow_state", "created_at", "exports_started_at", "imports_queued_at", "imports_completed_at", "comment", "user"]
 
     model_config = ConfigDict(
@@ -80,6 +81,9 @@ class BlueprintMigration(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of user
+        if self.user:
+            _dict['user'] = self.user.to_dict()
         # set to None if user_id (nullable) is None
         # and model_fields_set contains the field
         if self.user_id is None and "user_id" in self.model_fields_set:
@@ -127,7 +131,7 @@ class BlueprintMigration(BaseModel):
             "imports_queued_at": obj.get("imports_queued_at"),
             "imports_completed_at": obj.get("imports_completed_at"),
             "comment": obj.get("comment"),
-            "user": obj.get("user")
+            "user": UserDisplay.from_dict(obj["user"]) if obj.get("user") is not None else None
         })
         return _obj
 

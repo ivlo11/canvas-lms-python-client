@@ -17,6 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
@@ -28,7 +29,7 @@ class LtiImsAssetProcessorEulaCreateAcceptanceResponse(BaseModel):
     LtiImsAssetProcessorEulaCreateAcceptanceResponse
     """ # noqa: E501
     accepted: Optional[StrictBool] = None
-    timestamp: Optional[StrictStr] = None
+    timestamp: Optional[datetime] = None
     user_id: Optional[StrictStr] = Field(default=None, alias="userId")
     __properties: ClassVar[List[str]] = ["accepted", "timestamp", "userId"]
 

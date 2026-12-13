@@ -17,7 +17,8 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, StrictInt, StrictStr
+from datetime import datetime
+from pydantic import BaseModel, ConfigDict, StrictInt
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
@@ -27,7 +28,7 @@ class QuizzesQuizSubmissionsTimeResponse(BaseModel):
     """
     QuizzesQuizSubmissionsTimeResponse
     """ # noqa: E501
-    end_at: Optional[StrictStr] = None
+    end_at: Optional[datetime] = None
     time_left: Optional[StrictInt] = None
     __properties: ClassVar[List[str]] = ["end_at", "time_left"]
 

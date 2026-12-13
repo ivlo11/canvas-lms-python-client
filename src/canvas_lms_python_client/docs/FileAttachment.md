@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 **filename** | **str** |  | [optional] 
 **display_name** | **str** |  | [optional] 
 **category** | **str** |  | [optional] 
-**created_at** | **str** |  | [optional] 
+**created_at** | **datetime** |  | [optional] 
 **folder_id** | **int** |  | [optional] 
 **hidden** | **bool** |  | [optional] 
 **hidden_for_user** | **bool** |  | [optional] 
@@ -21,15 +21,15 @@ Name | Type | Description | Notes
 **locked_for_user** | **bool** |  | [optional] 
 **media_entry_id** | **object** |  | [optional] 
 **mime_class** | **str** |  | [optional] 
-**modified_at** | **str** |  | [optional] 
+**modified_at** | **datetime** |  | [optional] 
 **size** | **int** |  | [optional] 
 **thumbnail_url** | **object** |  | [optional] 
 **unlock_at** | **object** |  | [optional] 
-**updated_at** | **str** |  | [optional] 
+**updated_at** | **datetime** |  | [optional] 
 **upload_status** | **str** |  | [optional] 
 **uuid** | **str** |  | [optional] 
 **visibility_level** | **str** |  | [optional] 
-**usage_rights** | **object** |  | [optional] 
+**usage_rights** | [**UsageRights**](UsageRights.md) |  | [optional] 
 
 ## Example
 

@@ -39,9 +39,9 @@ class PlannerNote(BaseModel):
     linked_object_id: Optional[StrictInt] = Field(default=None, description="the id of the linked learning object", json_schema_extra={"examples": [131072]})
     linked_object_html_url: Optional[StrictStr] = Field(default=None, description="the Canvas web URL of the linked learning object", json_schema_extra={"examples": ["https://canvas.example.com/courses/1578941/assignments/131072"]})
     linked_object_url: Optional[StrictStr] = Field(default=None, description="the API URL of the linked learning object", json_schema_extra={"examples": ["https://canvas.example.com/api/v1/courses/1578941/assignments/131072"]})
-    created_at: Optional[StrictStr] = None
+    created_at: Optional[datetime] = None
     details: Optional[StrictStr] = None
-    updated_at: Optional[StrictStr] = None
+    updated_at: Optional[datetime] = None
     __properties: ClassVar[List[str]] = ["id", "title", "description", "user_id", "workflow_state", "course_id", "todo_date", "linked_object_type", "linked_object_id", "linked_object_html_url", "linked_object_url", "created_at", "details", "updated_at"]
 
     model_config = ConfigDict(

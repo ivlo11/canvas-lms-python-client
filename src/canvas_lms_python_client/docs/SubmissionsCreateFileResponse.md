@@ -6,7 +6,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **file_param** | **str** |  | [optional] 
-**progress** | **object** |  | [optional] 
+**progress** | [**Progress**](Progress.md) |  | [optional] 
 **upload_params** | **object** |  | [optional] 
 **upload_url** | **str** |  | [optional] 
 

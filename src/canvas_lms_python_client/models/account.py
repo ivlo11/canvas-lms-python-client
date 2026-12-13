@@ -104,6 +104,21 @@ class Account(BaseModel):
         if self.root_account_id is None and "root_account_id" in self.model_fields_set:
             _dict['root_account_id'] = None
 
+        # set to None if sis_account_id (nullable) is None
+        # and model_fields_set contains the field
+        if self.sis_account_id is None and "sis_account_id" in self.model_fields_set:
+            _dict['sis_account_id'] = None
+
+        # set to None if integration_id (nullable) is None
+        # and model_fields_set contains the field
+        if self.integration_id is None and "integration_id" in self.model_fields_set:
+            _dict['integration_id'] = None
+
+        # set to None if sis_import_id (nullable) is None
+        # and model_fields_set contains the field
+        if self.sis_import_id is None and "sis_import_id" in self.model_fields_set:
+            _dict['sis_import_id'] = None
+
         # set to None if course_template_id (nullable) is None
         # and model_fields_set contains the field
         if self.course_template_id is None and "course_template_id" in self.model_fields_set:

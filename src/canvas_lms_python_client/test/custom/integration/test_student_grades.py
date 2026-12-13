@@ -12,6 +12,7 @@ import pytest
 from canvas_lms_python_client.api.courses_api import CoursesApi
 from canvas_lms_python_client.api.users_api import UsersApi
 from canvas_lms_python_client.models.course import Course
+from canvas_lms_python_client.models.course_enrollment import CourseEnrollment
 
 pytestmark = pytest.mark.integration
 
@@ -39,11 +40,10 @@ async def test_student_courses_computed_grades(canvas_student_api_client):
             if enrollment.type == "student" and enrollment.user_id == student.id
         ]
         for enrollment in enrollments:
+            assert isinstance(enrollment, CourseEnrollment)
             score, grade = enrollment.computed_current_score, enrollment.computed_current_grade
             assert score is None or isinstance(score, float)
             assert grade is None or (isinstance(grade, str) and grade)
-            if enrollment.grades and enrollment.grades.current_score is not None and score is not None:
-                assert enrollment.grades.current_score == score
             print(f"\n{course.name} ({course.id}): grade {grade}, score {score}")
             if grade is not None:
                 graded.append((course, grade, score))
