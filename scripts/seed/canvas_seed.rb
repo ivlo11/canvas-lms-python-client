@@ -318,21 +318,49 @@ module CreateHelpers
       abort("no active observer link on account #{account.id}; pass --student-id".red)
   end
 
-  def self.seed_role_tokens(student_id: nil)
+  # The first available course the seeded student is enrolled in
+  def self.seeded_course(student_id: nil)
     student = find_seeded_student(student_id:)
-    student_token = ensure_dev_token(student,
-                                     raw: "canvas_student_dev_token_#{student.id}",
-                                     purpose: "Canvas Student #{student.id} API Dev Token")
-    admin = ensure_second_admin
-    admin_token = ensure_dev_token(admin,
-                                   raw: "canvas_admin2_dev_token_#{admin.id}",
-                                   purpose: "Canvas Second Admin #{admin.id} API Dev Token")
+    student.student_enrollments.active.preload(:course).map(&:course).find(&:available?) ||
+      abort("student #{student.id} has no available course".red)
+  end
 
-    puts "Student:        #{student.name} (id #{student.id})   Token: #{student_token}".cyan
-    puts "Second admin:   #{admin.name} (id #{admin.id})  Login: seeded_admin_2 / password123   " \
-         "Token: #{admin_token}".cyan
-    puts "export CANVAS_STUDENT_API_TOKEN=\"#{student_token}\""
-    puts "export CANVAS_SECOND_ADMIN_API_TOKEN=\"#{admin_token}\""
+  # One fixed token per role the integration tests act as, keyed by the
+  # environment variable each is read from. The observer and student are the
+  # oldest observer link's pair, and the teacher teaches the student's course,
+  # so every role sees the same data. The admin is the account's first admin
+  def self.ensure_role_tokens(student_id: nil, account: ACCOUNT)
+    student = find_seeded_student(student_id:)
+    link = UserObservationLink.active.where(root_account: account, student:).order(:id).first
+    observer = link&.observer || abort("student #{student.id} has no observer".red)
+    teacher = seeded_course(student_id: student.id).teacher_enrollments.active.order(:id).first&.user ||
+              abort("student #{student.id}'s course has no teacher".red)
+    admin = account.account_users.active.order(:id).first&.user ||
+            abort("account #{account.id} has no admin".red)
+    second_admin = ensure_second_admin(account:)
+
+    users = {
+      "CANVAS_ADMIN_API_TOKEN" => [admin, "admin"],
+      "CANVAS_TEACHER_API_TOKEN" => [teacher, "teacher"],
+      "CANVAS_API_TOKEN" => [observer, "observer"],
+      "CANVAS_STUDENT_API_TOKEN" => [student, "student"],
+      "CANVAS_SECOND_ADMIN_API_TOKEN" => [second_admin, "admin2"],
+    }
+    users.to_h do |name, (user, role)|
+      token = ensure_dev_token(user,
+                               raw: "canvas_#{role}_dev_token_#{user.id}",
+                               purpose: "Canvas #{role.capitalize} #{user.id} API Dev Token")
+      [name, { user:, role:, token: }]
+    end
+  end
+
+  def self.seed_role_tokens(student_id: nil)
+    tokens = ensure_role_tokens(student_id:)
+    tokens.each_value do |entry|
+      puts "#{entry[:role].ljust(9)} #{entry[:user].name} (id #{entry[:user].id})".cyan
+    end
+    puts "Second admin login: seeded_admin_2 / password123".cyan
+    tokens.each { |name, entry| puts "export #{name}=\"#{entry[:token]}\"" }
   end
 
   # A weighted grading period set on the default term, with one fractional
@@ -779,7 +807,7 @@ end
 opts.on("--observee-states", "vary existing observees' submission states") do
   generate_for = :observee_states
 end
-opts.on("--tokens", "create or reprint student and second admin tokens") do
+opts.on("--tokens", "create or reprint a token for each role (admin, teacher, observer, student, second admin)") do
   generate_for = :tokens
 end
 student_id = nil
@@ -816,7 +844,7 @@ end
 opts.on("--contract-data", "seed data for the client's GET contract test") do
   generate_for = :contract_data
 end
-opts.on("--student-id ID", Integer, "student for --tokens/--grading-scheme (default: oldest observee)") do |id|
+opts.on("--student-id ID", Integer, "student for --tokens/--grading-scheme/--todo-items (default: oldest observee)") do |id|
   student_id = id
 end
 opts.on_tail("-h", "--help", "Show this message") do
