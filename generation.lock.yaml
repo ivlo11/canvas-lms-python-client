@@ -1,0 +1,17 @@
+# Every input that produces the generated client. CI and local regeneration
+# read this file through scripts/ci/read_lock.py and nothing else.
+#
+# canvas_lms.ref is either a full 40-character commit SHA or a tag that
+# already exists in canvas_lms.repository. Never a branch: a branch moves, so
+# the same client commit could pass one day and fail the next.
+# Day to day it is a SHA on ivlo11/canvas-lms master. Changing the repository
+# or the ref bumps the client's minor version (docs/ci/releasing.md).
+
+canvas_lms:
+  repository: https://github.com/ivlo11/canvas-lms.git
+  ref: b4c31b0df7b5852dd82dea8ea32a35796216a839
+
+generator:
+  image: openapitools/openapi-generator-cli
+  version: v7.28.0
+  digest: sha256:249e571fca62e542534772bbc20a9f9f76bccedd3632c865a9c12a0450cbfb30
