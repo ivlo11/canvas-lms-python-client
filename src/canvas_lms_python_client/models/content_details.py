@@ -18,8 +18,8 @@ import re  # noqa: F401
 import json
 
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
-from typing import Any, ClassVar, Dict, List, Optional
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
+from typing import Any, ClassVar, Dict, List, Optional, Union
 from canvas_lms_python_client.models.lock_info import LockInfo
 from typing import Optional, Set
 from typing_extensions import Self
@@ -29,7 +29,7 @@ class ContentDetails(BaseModel):
     """
     
     """ # noqa: E501
-    points_possible: Optional[StrictInt] = Field(default=None, json_schema_extra={"examples": [20]})
+    points_possible: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, json_schema_extra={"examples": [20]})
     due_at: Optional[datetime] = Field(default=None, json_schema_extra={"examples": ["2012-12-31T06:00:00-06:00"]})
     unlock_at: Optional[datetime] = Field(default=None, json_schema_extra={"examples": ["2012-12-31T06:00:00-06:00"]})
     lock_at: Optional[datetime] = Field(default=None, json_schema_extra={"examples": ["2012-12-31T06:00:00-06:00"]})

@@ -18,7 +18,7 @@ Name | Type | Description | Notes
 **preview_url** | **str** | URL to the submission preview. This will require the user to log in. | [optional] 
 **score** | **float** | The raw score | [optional] 
 **submission_comments** | [**List[SubmissionComment]**](SubmissionComment.md) | Associated comments for a submission (optional) | [optional] 
-**submission_type** | **str** | The types of submission ex: (&#39;online_text_entry&#39;|&#39;online_url&#39;|&#39;online_upload&#39;|&#39;online_quiz&#39;|&#39;media_recording&#39;|&#39;student_annotation&#39;) | [optional] 
+**submission_type** | **str** | The types of submission ex: (&#39;online_text_entry&#39;|&#39;online_url&#39;|&#39;online_upload&#39;|&#39;online_quiz&#39;|&#39;media_recording&#39;|&#39;student_annotation&#39;|&#39;basic_lti_launch&#39;|&#39;discussion_topic&#39;|&#39;external_tool&#39;|&#39;peer_review&#39;) | [optional] 
 **submitted_at** | **datetime** | The timestamp when the assignment was submitted | [optional] 
 **url** | **str** | The URL of the submission (for &#39;online_url&#39; submissions). | [optional] 
 **user_id** | **int** | The id of the user who created the submission | [optional] 

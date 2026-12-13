@@ -41,6 +41,16 @@ class NamesAndRoleMembership(BaseModel):
     lti11_legacy_user_id: Optional[StrictStr] = None
     __properties: ClassVar[List[str]] = ["status", "name", "picture", "given_name", "family_name", "email", "lis_person_sourcedid", "user_id", "roles", "message", "lti11_legacy_user_id"]
 
+    @field_validator('status')
+    def status_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['Active']):
+            raise ValueError("must be one of enum values ('Active')")
+        return value
+
     @field_validator('roles')
     def roles_validate_enum(cls, value):
         """Validates the enum"""

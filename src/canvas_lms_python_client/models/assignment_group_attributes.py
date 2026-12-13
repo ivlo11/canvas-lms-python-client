@@ -17,8 +17,8 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
-from typing import Any, ClassVar, Dict, List, Optional
+from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
+from typing import Any, ClassVar, Dict, List, Optional, Union
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
@@ -29,7 +29,7 @@ class AssignmentGroupAttributes(BaseModel):
     """ # noqa: E501
     id: Optional[StrictInt] = Field(default=None, description="the id of the Assignment Group", json_schema_extra={"examples": [1]})
     name: Optional[StrictStr] = Field(default=None, description="the name of the Assignment Group", json_schema_extra={"examples": ["group2"]})
-    group_weight: Optional[StrictInt] = Field(default=None, description="the weight of the Assignment Group", json_schema_extra={"examples": [20]})
+    group_weight: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="the weight of the Assignment Group", json_schema_extra={"examples": [20]})
     sis_source_id: Optional[StrictStr] = Field(default=None, description="the sis source id of the Assignment Group", json_schema_extra={"examples": ["1234"]})
     integration_data: Optional[Dict[str, Any]] = Field(default=None, description="the integration data of the Assignment Group", json_schema_extra={"examples": [{"5678": "0954"}]})
     __properties: ClassVar[List[str]] = ["id", "name", "group_weight", "sis_source_id", "integration_data"]

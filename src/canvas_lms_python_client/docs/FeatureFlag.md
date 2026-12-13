@@ -1,18 +1,17 @@
 # FeatureFlag
 
-A canvas feature flag.
+
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**state** | **str** | The current state of the feature flag | [optional] 
-**name** | **str** | The name of the feature flag | [optional] 
-**context_id** | **int** |  | [optional] 
-**context_type** | **str** |  | [optional] 
-**feature** | **str** |  | [optional] 
+**context_type** | **str** | The type of object to which this flag applies (Account, Course, or User). (This field is not present if this FeatureFlag represents the global Canvas default) | [optional] 
+**context_id** | **int** | The id of the object to which this flag applies (This field is not present if this FeatureFlag represents the global Canvas default) | [optional] 
+**feature** | **str** | The feature this flag controls | [optional] 
+**state** | **str** | The policy for the feature at this context.  can be &#39;off&#39;, &#39;allowed&#39;, &#39;allowed_on&#39;, or &#39;on&#39;. | [optional] 
+**locked** | **bool** | If set, this feature flag cannot be changed in the caller&#39;s context because the flag is set &#39;off&#39; or &#39;on&#39; in a higher context | [optional] 
 **hidden** | **bool** |  | [optional] 
-**locked** | **bool** |  | [optional] 
 **locking_account_id** | **object** |  | [optional] 
 **parent_state** | **str** |  | [optional] 
 **transitions** | **object** |  | [optional] 

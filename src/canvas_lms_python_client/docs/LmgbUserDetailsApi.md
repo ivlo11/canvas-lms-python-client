@@ -8,7 +8,7 @@ Method | HTTP request | Description
 
 
 # **lmgb_user_details_show**
-> OutcomeRollupLinks lmgb_user_details_show(course_id, id)
+> LmgbUserDetails lmgb_user_details_show(course_id, id)
 
 Get LMGB user details
 
@@ -20,7 +20,7 @@ Returns details about a user in the context of a course for LMGB
 
 ```python
 import canvas_lms_python_client
-from canvas_lms_python_client.models.outcome_rollup_links import OutcomeRollupLinks
+from canvas_lms_python_client.models.lmgb_user_details import LmgbUserDetails
 from canvas_lms_python_client.rest import ApiException
 from pprint import pprint
 
@@ -68,7 +68,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**OutcomeRollupLinks**](OutcomeRollupLinks.md)
+[**LmgbUserDetails**](LmgbUserDetails.md)
 
 ### Authorization
 
@@ -83,7 +83,7 @@ Name | Type | Description  | Notes
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-**0** | OutcomeRollupLinks |  -  |
+**0** | LmgbUserDetails |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

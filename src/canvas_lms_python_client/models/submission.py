@@ -43,7 +43,7 @@ class Submission(BaseModel):
     preview_url: Optional[StrictStr] = Field(default=None, description="URL to the submission preview. This will require the user to log in.", json_schema_extra={"examples": ["http://example.com/courses/255/assignments/543/submissions/134?preview=1"]})
     score: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="The raw score", json_schema_extra={"examples": [13.5]})
     submission_comments: Optional[List[SubmissionComment]] = Field(default=None, description="Associated comments for a submission (optional)")
-    submission_type: Optional[StrictStr] = Field(default=None, description="The types of submission ex: ('online_text_entry'|'online_url'|'online_upload'|'online_quiz'|'media_recording'|'student_annotation')", json_schema_extra={"examples": ["online_text_entry"]})
+    submission_type: Optional[StrictStr] = Field(default=None, description="The types of submission ex: ('online_text_entry'|'online_url'|'online_upload'|'online_quiz'|'media_recording'|'student_annotation'|'basic_lti_launch'|'discussion_topic'|'external_tool'|'peer_review')", json_schema_extra={"examples": ["online_text_entry"]})
     submitted_at: Optional[datetime] = Field(default=None, description="The timestamp when the assignment was submitted", json_schema_extra={"examples": ["2012-01-01T01:00:00Z"]})
     url: Optional[StrictStr] = Field(default=None, description="The URL of the submission (for 'online_url' submissions).")
     user_id: Optional[StrictInt] = Field(default=None, description="The id of the user who created the submission", json_schema_extra={"examples": [134]})
@@ -125,8 +125,8 @@ class Submission(BaseModel):
         if value is None:
             return value
 
-        if value not in set(['online_text_entry', 'online_url', 'online_upload', 'online_quiz', 'media_recording', 'student_annotation']):
-            raise ValueError("must be one of enum values ('online_text_entry', 'online_url', 'online_upload', 'online_quiz', 'media_recording', 'student_annotation')")
+        if value not in set(['online_text_entry', 'online_url', 'online_upload', 'online_quiz', 'media_recording', 'student_annotation', 'basic_lti_launch', 'discussion_topic', 'external_tool', 'peer_review']):
+            raise ValueError("must be one of enum values ('online_text_entry', 'online_url', 'online_upload', 'online_quiz', 'media_recording', 'student_annotation', 'basic_lti_launch', 'discussion_topic', 'external_tool', 'peer_review')")
         return value
 
     @field_validator('workflow_state')
@@ -135,8 +135,8 @@ class Submission(BaseModel):
         if value is None:
             return value
 
-        if value not in set(['graded', 'submitted', 'unsubmitted', 'pending_review']):
-            raise ValueError("must be one of enum values ('graded', 'submitted', 'unsubmitted', 'pending_review')")
+        if value not in set(['graded', 'submitted', 'unsubmitted', 'pending_review', 'deleted']):
+            raise ValueError("must be one of enum values ('graded', 'submitted', 'unsubmitted', 'pending_review', 'deleted')")
         return value
 
     @field_validator('read_status')

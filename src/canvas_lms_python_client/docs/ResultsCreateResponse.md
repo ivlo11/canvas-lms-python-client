@@ -6,7 +6,7 @@ Paginated `results` list response (from the Canvas example response).
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**results** | [**List[Result]**](Result.md) |  | [optional] 
+**results** | [**List[LiveAssessmentResult]**](LiveAssessmentResult.md) |  | [optional] 
 
 ## Example
 

@@ -7,8 +7,8 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **type** | **str** | one of &#39;must_view&#39;, &#39;must_submit&#39;, &#39;must_contribute&#39;, &#39;min_score&#39;, &#39;min_percentage&#39;, &#39;must_mark_done&#39; | [optional] 
-**min_score** | **int** | minimum score required to complete (only present when type &#x3D;&#x3D; &#39;min_score&#39;) | [optional] 
-**min_percentage** | **int** | minimum percentage required to complete (only present when type &#x3D;&#x3D; &#39;min_percentage&#39;) | [optional] 
+**min_score** | **float** | minimum score required to complete (only present when type &#x3D;&#x3D; &#39;min_score&#39;) | [optional] 
+**min_percentage** | **float** | minimum percentage required to complete (only present when type &#x3D;&#x3D; &#39;min_percentage&#39;) | [optional] 
 **completed** | **bool** | whether the calling user has met this requirement (Optional; present only if the caller is a student or if the optional parameter &#39;student_id&#39; is included) | [optional] 
 
 ## Example

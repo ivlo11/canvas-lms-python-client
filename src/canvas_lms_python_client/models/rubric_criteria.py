@@ -17,10 +17,10 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
-from typing import Any, ClassVar, Dict, List, Optional
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
+from typing import Any, ClassVar, Dict, List, Optional, Union
+from canvas_lms_python_client.models.assignment_rubric_rating import AssignmentRubricRating
 from canvas_lms_python_client.models.rubric_criteria_id import RubricCriteriaId
-from canvas_lms_python_client.models.rubric_rating import RubricRating
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
@@ -29,14 +29,14 @@ class RubricCriteria(BaseModel):
     """
     
     """ # noqa: E501
-    points: Optional[StrictInt] = Field(default=None, json_schema_extra={"examples": [10]})
+    points: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, json_schema_extra={"examples": [10]})
     id: Optional[RubricCriteriaId] = None
     learning_outcome_id: Optional[StrictStr] = Field(default=None, description="(Optional) The id of the learning outcome this criteria uses, if any.", json_schema_extra={"examples": ["1234"]})
     vendor_guid: Optional[StrictStr] = Field(default=None, description="(Optional) The 3rd party vendor's GUID for the outcome this criteria references, if any.", json_schema_extra={"examples": ["abdsfjasdfne3jsdfn2"]})
     description: Optional[StrictStr] = Field(default=None, json_schema_extra={"examples": ["Criterion 1"]})
     long_description: Optional[StrictStr] = Field(default=None, json_schema_extra={"examples": ["Criterion 1 more details"]})
     criterion_use_range: Optional[StrictBool] = Field(default=None, json_schema_extra={"examples": [True]})
-    ratings: Optional[List[RubricRating]] = None
+    ratings: Optional[List[AssignmentRubricRating]] = None
     ignore_for_scoring: Optional[StrictBool] = Field(default=None, json_schema_extra={"examples": [True]})
     outcome_id: Optional[StrictInt] = None
     __properties: ClassVar[List[str]] = ["points", "id", "learning_outcome_id", "vendor_guid", "description", "long_description", "criterion_use_range", "ratings", "ignore_for_scoring", "outcome_id"]
@@ -108,7 +108,7 @@ class RubricCriteria(BaseModel):
             "description": obj.get("description"),
             "long_description": obj.get("long_description"),
             "criterion_use_range": obj.get("criterion_use_range"),
-            "ratings": [RubricRating.from_dict(_item) for _item in obj["ratings"]] if obj.get("ratings") is not None else None,
+            "ratings": [AssignmentRubricRating.from_dict(_item) for _item in obj["ratings"]] if obj.get("ratings") is not None else None,
             "ignore_for_scoring": obj.get("ignore_for_scoring"),
             "outcome_id": obj.get("outcome_id")
         })

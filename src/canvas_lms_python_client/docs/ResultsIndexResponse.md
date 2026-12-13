@@ -6,7 +6,7 @@ Object response with `results`, `meta` (from the Canvas `@returns`).
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**results** | [**List[Result]**](Result.md) |  | [optional] 
+**results** | [**List[LiveAssessmentResult]**](LiveAssessmentResult.md) |  | [optional] 
 **meta** | **object** |  | [optional] 
 
 ## Example

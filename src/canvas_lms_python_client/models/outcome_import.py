@@ -50,8 +50,8 @@ class OutcomeImport(BaseModel):
         if value is None:
             return value
 
-        if value not in set(['created', 'importing', 'succeeded', 'failed']):
-            raise ValueError("must be one of enum values ('created', 'importing', 'succeeded', 'failed')")
+        if value not in set(['created', 'importing', 'succeeded', 'failed', 'initializing']):
+            raise ValueError("must be one of enum values ('created', 'importing', 'succeeded', 'failed', 'initializing')")
         return value
 
     model_config = ConfigDict(

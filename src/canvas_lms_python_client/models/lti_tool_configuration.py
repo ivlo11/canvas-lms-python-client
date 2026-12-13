@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from canvas_lms_python_client.models.lti_launch_settings import LtiLaunchSettings
 from canvas_lms_python_client.models.lti_placement import LtiPlacement
@@ -46,6 +46,16 @@ class LtiToolConfiguration(BaseModel):
     placements: Optional[List[LtiPlacement]] = Field(default=None, description="List of placements configured by the tool", json_schema_extra={"examples": [[{"type": "Lti_Placement"}]]})
     extensions: Optional[List[Dict[str, Any]]] = None
     __properties: ClassVar[List[str]] = ["title", "description", "custom_fields", "target_link_uri", "domain", "tool_id", "privacy_level", "oidc_initiation_url", "oidc_initiation_urls", "public_jwk", "public_jwk_url", "scopes", "redirect_uris", "launch_settings", "placements", "extensions"]
+
+    @field_validator('privacy_level')
+    def privacy_level_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['public', 'anonymous', 'name_only', 'email_only']):
+            raise ValueError("must be one of enum values ('public', 'anonymous', 'name_only', 'email_only')")
+        return value
 
     model_config = ConfigDict(
         validate_by_name=True,

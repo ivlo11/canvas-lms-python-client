@@ -30,7 +30,7 @@ class GroupMembership(BaseModel):
     id: Optional[StrictInt] = Field(default=None, description="The id of the membership object", json_schema_extra={"examples": [92]})
     group_id: Optional[StrictInt] = Field(default=None, description="The id of the group object to which the membership belongs", json_schema_extra={"examples": [17]})
     user_id: Optional[StrictInt] = Field(default=None, description="The id of the user object to which the membership belongs", json_schema_extra={"examples": [3]})
-    workflow_state: Optional[StrictStr] = Field(default=None, description="The current state of the membership. Current possible values are 'accepted', 'invited', and 'requested'", json_schema_extra={"examples": ["accepted"]})
+    workflow_state: Optional[StrictStr] = Field(default=None, description="The current state of the membership. Current possible values are 'accepted', 'invited', 'requested', 'deleted', and 'rejected'", json_schema_extra={"examples": ["accepted"]})
     moderator: Optional[StrictBool] = Field(default=None, description="Whether or not the user is a moderator of the group (the must also be an active member of the group to moderate)", json_schema_extra={"examples": [True]})
     just_created: Optional[StrictBool] = Field(default=None, description="optional: whether or not the record was just created on a create call (POST), i.e. was the user just added to the group, or was the user already a member", json_schema_extra={"examples": [True]})
     sis_import_id: Optional[StrictInt] = Field(default=None, description="The id of the SIS import if created through SIS. Only included if the user has permission to manage SIS information.", json_schema_extra={"examples": [4]})
@@ -47,8 +47,8 @@ class GroupMembership(BaseModel):
         if value is None:
             return value
 
-        if value not in set(['accepted', 'invited', 'requested']):
-            raise ValueError("must be one of enum values ('accepted', 'invited', 'requested')")
+        if value not in set(['accepted', 'invited', 'requested', 'deleted', 'rejected']):
+            raise ValueError("must be one of enum values ('accepted', 'invited', 'requested', 'deleted', 'rejected')")
         return value
 
     model_config = ConfigDict(

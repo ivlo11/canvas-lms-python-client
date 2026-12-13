@@ -8,7 +8,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **id** | [**QuizStatisticsAnswerStatisticsId**](QuizStatisticsAnswerStatisticsId.md) |  | [optional] 
 **text** | **str** | The text attached to the answer. | [optional] 
-**weight** | **int** | An integer to determine correctness of the answer. Incorrect answers should be 0, correct answers should 100 | [optional] 
+**weight** | **float** | An integer to determine correctness of the answer. Incorrect answers should be 0, correct answers should 100 | [optional] 
 **responses** | **int** | Number of students who have chosen this answer. | [optional] 
 **correct** | **bool** |  | [optional] 
 **full_credit** | **bool** |  | [optional] 

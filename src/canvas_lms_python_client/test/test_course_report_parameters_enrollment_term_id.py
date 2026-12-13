@@ -14,10 +14,10 @@
 
 import unittest
 
-from canvas_lms_python_client.models.report_parameters_enrollment_term_id import ReportParametersEnrollmentTermId
+from canvas_lms_python_client.models.course_report_parameters_enrollment_term_id import CourseReportParametersEnrollmentTermId
 
-class TestReportParametersEnrollmentTermId(unittest.TestCase):
-    """ReportParametersEnrollmentTermId unit test stubs"""
+class TestCourseReportParametersEnrollmentTermId(unittest.TestCase):
+    """CourseReportParametersEnrollmentTermId unit test stubs"""
 
     def setUp(self):
         pass
@@ -25,24 +25,24 @@ class TestReportParametersEnrollmentTermId(unittest.TestCase):
     def tearDown(self):
         pass
 
-    def make_instance(self, include_optional) -> ReportParametersEnrollmentTermId:
-        """Test ReportParametersEnrollmentTermId
+    def make_instance(self, include_optional) -> CourseReportParametersEnrollmentTermId:
+        """Test CourseReportParametersEnrollmentTermId
             include_optional is a boolean, when False only required
             params are included, when True both required and
             optional params are included """
-        # uncomment below to create an instance of `ReportParametersEnrollmentTermId`
+        # uncomment below to create an instance of `CourseReportParametersEnrollmentTermId`
         """
-        model = ReportParametersEnrollmentTermId()
+        model = CourseReportParametersEnrollmentTermId()
         if include_optional:
-            return ReportParametersEnrollmentTermId(
+            return CourseReportParametersEnrollmentTermId(
             )
         else:
-            return ReportParametersEnrollmentTermId(
+            return CourseReportParametersEnrollmentTermId(
         )
         """
 
-    def testReportParametersEnrollmentTermId(self):
-        """Test ReportParametersEnrollmentTermId"""
+    def testCourseReportParametersEnrollmentTermId(self):
+        """Test CourseReportParametersEnrollmentTermId"""
         # inst_req_only = self.make_instance(include_optional=False)
         # inst_req_and_optional = self.make_instance(include_optional=True)
 

@@ -17,8 +17,8 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
-from typing import Any, ClassVar, Dict, List, Optional
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
+from typing import Any, ClassVar, Dict, List, Optional, Union
 from canvas_lms_python_client.models.rubric_rating import RubricRating
 from typing import Optional, Set
 from typing_extensions import Self
@@ -31,7 +31,7 @@ class RubricCriterion(BaseModel):
     id: Optional[StrictStr] = Field(default=None, description="the ID of the criterion", json_schema_extra={"examples": ["_10"]})
     description: Optional[StrictStr] = None
     long_description: Optional[StrictStr] = None
-    points: Optional[StrictInt] = Field(default=None, json_schema_extra={"examples": [5]})
+    points: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, json_schema_extra={"examples": [5]})
     criterion_use_range: Optional[StrictBool] = Field(default=None, json_schema_extra={"examples": [False]})
     ratings: Optional[List[RubricRating]] = Field(default=None, description="the possible ratings for this Criterion")
     __properties: ClassVar[List[str]] = ["id", "description", "long_description", "points", "criterion_use_range", "ratings"]

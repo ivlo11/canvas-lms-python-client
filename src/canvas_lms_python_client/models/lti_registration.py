@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from canvas_lms_python_client.models.lti_registration_account_binding import LtiRegistrationAccountBinding
 from canvas_lms_python_client.models.lti_registration_created_by import LtiRegistrationCreatedBy
@@ -61,6 +61,16 @@ class LtiRegistration(BaseModel):
     overlaid_configuration: Optional[Dict[str, Any]] = None
     overlaid_legacy_configuration: Optional[Dict[str, Any]] = None
     __properties: ClassVar[List[str]] = ["id", "name", "admin_nickname", "icon_url", "vendor", "account_id", "internal_service", "lock_deploying", "inherited", "template_registration_id", "lti_version", "dynamic_registration", "workflow_state", "created_at", "updated_at", "created_by", "updated_by", "root_account_id", "account_binding", "configuration", "description", "developer_key_id", "dynamic_registration_url", "ims_registration_id", "manual_configuration_id", "overlay", "pending_update", "reinstall_disabled", "overlaid_configuration", "overlaid_legacy_configuration"]
+
+    @field_validator('workflow_state')
+    def workflow_state_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['active', 'deleted', 'inactive']):
+            raise ValueError("must be one of enum values ('active', 'deleted', 'inactive')")
+        return value
 
     model_config = ConfigDict(
         validate_by_name=True,

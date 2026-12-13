@@ -8,7 +8,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **id** | **int** | the unique identifier for the export | [optional] 
 **created_at** | **datetime** | the date and time this export was requested | [optional] 
-**export_type** | **str** | the type of content migration: &#39;common_cartridge&#39; or &#39;qti&#39; | [optional] 
+**export_type** | **str** | the type of content migration: &#39;common_cartridge&#39;, &#39;qti&#39;, &#39;zip&#39;, &#39;user_data&#39;, &#39;quizzes2&#39; or &#39;web_zip&#39; | [optional] 
 **attachment** | [**File**](File.md) |  | [optional] 
 **progress_url** | **str** | The api endpoint for polling the current progress | [optional] 
 **user_id** | **int** | The ID of the user who started the export | [optional] 

@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from canvas_lms_python_client.models.discovery_page_entry_authentication_provider_id import DiscoveryPageEntryAuthenticationProviderId
 from typing import Optional, Set
@@ -32,6 +32,16 @@ class DiscoveryPageEntry(BaseModel):
     label: Optional[StrictStr] = Field(default=None, description="The display label for this provider button", json_schema_extra={"examples": ["Students"]})
     icon: Optional[StrictStr] = Field(default=None, description="Icon key for this provider button", json_schema_extra={"examples": ["google"]})
     __properties: ClassVar[List[str]] = ["authentication_provider_id", "label", "icon"]
+
+    @field_validator('icon')
+    def icon_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['apple', 'auth0', 'classlink', 'default', 'facebook', 'github', 'google', 'linkedin', 'microsoft', 'okta', 'onelogin', 'ping', 'canvas', 'clever']):
+            raise ValueError("must be one of enum values ('apple', 'auth0', 'classlink', 'default', 'facebook', 'github', 'google', 'linkedin', 'microsoft', 'okta', 'onelogin', 'ping', 'canvas', 'clever')")
+        return value
 
     model_config = ConfigDict(
         validate_by_name=True,

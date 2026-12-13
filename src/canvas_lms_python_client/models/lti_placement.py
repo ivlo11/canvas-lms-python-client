@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from typing import Optional, Set
 from typing_extensions import Self
@@ -53,6 +53,46 @@ class LtiPlacement(BaseModel):
     use_tray: Optional[StrictBool] = Field(default=None, description="If true, the tool will be launched in the tray. Only used by the editor_button placement.", json_schema_extra={"examples": [True]})
     title: Optional[StrictStr] = None
     __properties: ClassVar[List[str]] = ["placement", "enabled", "message_type", "text", "labels", "custom_fields", "selection_height", "selection_width", "launch_height", "launch_width", "icon_url", "canvas_icon_class", "required_permissions", "windowTarget", "display_type", "url", "target_link_uri", "visibility", "prefer_sis_email", "oauth_compliant", "icon_svg_path_64", "default", "accept_media_types", "use_tray", "title"]
+
+    @field_validator('placement')
+    def placement_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['account_navigation', 'analytics_hub', 'assignment_edit', 'assignment_group_menu', 'assignment_index_menu', 'assignment_menu', 'assignment_selection', 'assignment_view', 'collaboration', 'conference_selection', 'course_assignments_menu', 'course_home_sub_navigation', 'course_navigation', 'course_settings_sub_navigation', 'discussion_topic_index_menu', 'discussion_topic_menu', 'file_index_menu', 'file_menu', 'global_navigation', 'homework_submission', 'link_selection', 'migration_selection', 'module_group_menu', 'module_index_menu', 'module_index_menu_modal', 'module_menu_modal', 'module_menu', 'post_grades', 'quiz_index_menu', 'quiz_menu', 'resource_selection', 'similarity_detection', 'student_context_card', 'submission_type_selection', 'tool_configuration', 'top_navigation', 'user_navigation', 'wiki_index_menu', 'wiki_page_menu', 'editor_button', 'ActivityAssetProcessor', 'ActivityAssetProcessorContribution']):
+            raise ValueError("must be one of enum values ('account_navigation', 'analytics_hub', 'assignment_edit', 'assignment_group_menu', 'assignment_index_menu', 'assignment_menu', 'assignment_selection', 'assignment_view', 'collaboration', 'conference_selection', 'course_assignments_menu', 'course_home_sub_navigation', 'course_navigation', 'course_settings_sub_navigation', 'discussion_topic_index_menu', 'discussion_topic_menu', 'file_index_menu', 'file_menu', 'global_navigation', 'homework_submission', 'link_selection', 'migration_selection', 'module_group_menu', 'module_index_menu', 'module_index_menu_modal', 'module_menu_modal', 'module_menu', 'post_grades', 'quiz_index_menu', 'quiz_menu', 'resource_selection', 'similarity_detection', 'student_context_card', 'submission_type_selection', 'tool_configuration', 'top_navigation', 'user_navigation', 'wiki_index_menu', 'wiki_page_menu', 'editor_button', 'ActivityAssetProcessor', 'ActivityAssetProcessorContribution')")
+        return value
+
+    @field_validator('message_type')
+    def message_type_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['LtiResourceLinkRequest', 'LtiDeepLinkingRequest']):
+            raise ValueError("must be one of enum values ('LtiResourceLinkRequest', 'LtiDeepLinkingRequest')")
+        return value
+
+    @field_validator('display_type')
+    def display_type_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['default', 'full_width', 'full_width_in_context', 'full_width_with_nav', 'in_nav_context', 'borderless']):
+            raise ValueError("must be one of enum values ('default', 'full_width', 'full_width_in_context', 'full_width_with_nav', 'in_nav_context', 'borderless')")
+        return value
+
+    @field_validator('visibility')
+    def visibility_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['admins', 'members', 'public']):
+            raise ValueError("must be one of enum values ('admins', 'members', 'public')")
+        return value
 
     model_config = ConfigDict(
         validate_by_name=True,

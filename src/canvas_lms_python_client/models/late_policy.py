@@ -18,7 +18,7 @@ import re  # noqa: F401
 import json
 
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from canvas_lms_python_client.models.late_policy_id import LatePolicyId
 from typing import Optional, Set
@@ -41,6 +41,16 @@ class LatePolicy(BaseModel):
     created_at: Optional[datetime] = Field(default=None, description="the time at which this late policy was originally created", json_schema_extra={"examples": ["2012-07-01T23:59:00-06:00"]})
     updated_at: Optional[datetime] = Field(default=None, description="the time at which this late policy was last modified in any way", json_schema_extra={"examples": ["2012-07-01T23:59:00-06:00"]})
     __properties: ClassVar[List[str]] = ["id", "course_id", "missing_submission_deduction_enabled", "missing_submission_deduction", "late_submission_deduction_enabled", "late_submission_deduction", "late_submission_interval", "late_submission_minimum_percent_enabled", "late_submission_minimum_percent", "created_at", "updated_at"]
+
+    @field_validator('late_submission_interval')
+    def late_submission_interval_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['hour', 'day']):
+            raise ValueError("must be one of enum values ('hour', 'day')")
+        return value
 
     model_config = ConfigDict(
         validate_by_name=True,

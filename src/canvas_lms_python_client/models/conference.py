@@ -18,8 +18,8 @@ import re  # noqa: F401
 import json
 
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
-from typing import Any, ClassVar, Dict, List, Optional
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
+from typing import Any, ClassVar, Dict, List, Optional, Union
 from canvas_lms_python_client.models.conference_recording import ConferenceRecording
 from typing import Optional, Set
 from typing_extensions import Self
@@ -33,7 +33,7 @@ class Conference(BaseModel):
     conference_type: Optional[StrictStr] = Field(default=None, description="The type of conference", json_schema_extra={"examples": ["AdobeConnect"]})
     conference_key: Optional[StrictStr] = Field(default=None, description="The 3rd party's ID for the conference", json_schema_extra={"examples": ["abcdjoelisgreatxyz"]})
     description: Optional[StrictStr] = Field(default=None, description="The description for the conference", json_schema_extra={"examples": ["Conference Description"]})
-    duration: Optional[StrictInt] = Field(default=None, description="The expected duration the conference is supposed to last", json_schema_extra={"examples": [60]})
+    duration: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="The expected duration the conference is supposed to last", json_schema_extra={"examples": [60]})
     ended_at: Optional[datetime] = Field(default=None, description="The date that the conference ended at, null if it hasn't ended", json_schema_extra={"examples": ["2013-12-13T17:23:26Z"]})
     started_at: Optional[datetime] = Field(default=None, description="The date the conference started at, null if it hasn't started", json_schema_extra={"examples": ["2013-12-12T23:02:17Z"]})
     title: Optional[StrictStr] = Field(default=None, description="The title of the conference", json_schema_extra={"examples": ["Test conference"]})

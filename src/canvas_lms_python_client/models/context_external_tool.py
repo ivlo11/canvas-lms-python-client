@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from canvas_lms_python_client.models.context_external_tool_message_settings import ContextExternalToolMessageSettings
 from canvas_lms_python_client.models.context_external_tool_placement import ContextExternalToolPlacement
@@ -104,6 +104,36 @@ class ContextExternalTool(BaseModel):
     context_id: Optional[StrictInt] = None
     context_name: Optional[StrictStr] = None
     __properties: ClassVar[List[str]] = ["id", "name", "description", "url", "domain", "consumer_key", "created_at", "updated_at", "privacy_level", "custom_fields", "workflow_state", "is_rce_favorite", "is_top_nav_favorite", "selection_width", "selection_height", "icon_url", "not_selectable", "version", "unified_tool_id", "developer_key_id", "lti_registration_id", "deployment_id", "allow_membership_service_access", "prefer_sis_email", "estimated_duration", "account_navigation", "analytics_hub", "assignment_edit", "assignment_group_menu", "assignment_index_menu", "assignment_menu", "assignment_selection", "assignment_view", "collaboration", "conference_selection", "course_assignments_menu", "course_home_sub_navigation", "course_navigation", "course_settings_sub_navigation", "discussion_topic_index_menu", "discussion_topic_menu", "editor_button", "file_index_menu", "file_menu", "global_navigation", "homework_submission", "link_selection", "migration_selection", "module_group_menu", "module_index_menu", "module_index_menu_modal", "module_menu_modal", "module_menu", "page_index_menu", "page_menu", "post_grades", "quiz_index_menu", "quiz_menu", "resource_selection", "similarity_detection", "student_context_card", "submission_type_selection", "tool_configuration", "top_navigation", "user_navigation", "wiki_index_menu", "wiki_page_menu", "ActivityAssetProcessor", "ActivityAssetProcessorContribution", "message_settings", "context_id", "context_name"]
+
+    @field_validator('privacy_level')
+    def privacy_level_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['anonymous', 'name_only', 'email_only', 'public', 'deleted']):
+            raise ValueError("must be one of enum values ('anonymous', 'name_only', 'email_only', 'public', 'deleted')")
+        return value
+
+    @field_validator('workflow_state')
+    def workflow_state_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['public', 'anonymous', 'deleted', 'email_only', 'name_only']):
+            raise ValueError("must be one of enum values ('public', 'anonymous', 'deleted', 'email_only', 'name_only')")
+        return value
+
+    @field_validator('version')
+    def version_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['1.1', '1.3']):
+            raise ValueError("must be one of enum values ('1.1', '1.3')")
+        return value
 
     model_config = ConfigDict(
         validate_by_name=True,

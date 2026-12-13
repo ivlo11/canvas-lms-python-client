@@ -37,7 +37,7 @@ class ContentMigration(BaseModel):
     attachment: Optional[ContentMigrationAttachment] = None
     progress_url: Optional[StrictStr] = Field(default=None, description="The api endpoint for polling the current progress", json_schema_extra={"examples": ["https://example.com/api/v1/progress/4"]})
     user_id: Optional[StrictInt] = Field(default=None, description="The user who started the migration", json_schema_extra={"examples": [4]})
-    workflow_state: Optional[StrictStr] = Field(default=None, description="Current state of the content migration: pre_processing, pre_processed, running, waiting_for_select, completed, failed", json_schema_extra={"examples": ["running"]})
+    workflow_state: Optional[StrictStr] = Field(default=None, description="Current state of the content migration: pre_processing, pre_processed, running, waiting_for_select, completed, failed, queued", json_schema_extra={"examples": ["running"]})
     started_at: Optional[datetime] = Field(default=None, description="timestamp", json_schema_extra={"examples": ["2012-06-01T00:00:00-06:00"]})
     finished_at: Optional[datetime] = Field(default=None, description="timestamp", json_schema_extra={"examples": ["2012-06-01T00:00:00-06:00"]})
     pre_attachment: Optional[ContentMigrationPreAttachment] = None
@@ -53,8 +53,8 @@ class ContentMigration(BaseModel):
         if value is None:
             return value
 
-        if value not in set(['pre_processing', 'pre_processed', 'running', 'waiting_for_select', 'completed', 'failed']):
-            raise ValueError("must be one of enum values ('pre_processing', 'pre_processed', 'running', 'waiting_for_select', 'completed', 'failed')")
+        if value not in set(['pre_processing', 'pre_processed', 'running', 'waiting_for_select', 'completed', 'failed', 'queued']):
+            raise ValueError("must be one of enum values ('pre_processing', 'pre_processed', 'running', 'waiting_for_select', 'completed', 'failed', 'queued')")
         return value
 
     model_config = ConfigDict(

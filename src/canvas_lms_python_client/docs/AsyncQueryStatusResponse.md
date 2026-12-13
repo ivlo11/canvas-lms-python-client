@@ -7,7 +7,7 @@ Response containing the current status of a page views query
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **query_id** | **UUID** | The UUID of the query being polled | 
-**status** | **str** | Current processing status of the query | 
+**status** | **str** | Current processing status of the query, as the page views service reports it, such as &#39;queued&#39;, &#39;processing&#39;, &#39;running&#39;, &#39;finished&#39; or &#39;failed&#39; | 
 **format** | **str** | The format that results will be returned in | 
 **results_url** | **str** | URL to retrieve query results. Only present when status is &#39;finished&#39; | [optional] 
 **error_code** | **str** | Error code indicating the reason for query failure, if applicable | [optional] 

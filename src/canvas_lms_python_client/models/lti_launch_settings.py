@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from typing import Optional, Set
 from typing_extensions import Self
@@ -50,6 +50,26 @@ class LtiLaunchSettings(BaseModel):
     accept_media_types: Optional[StrictStr] = Field(default=None, description="Comma-separated list of media types that the tool can accept. Only valid for file_item.", json_schema_extra={"examples": ["image/*,video/*"]})
     use_tray: Optional[StrictBool] = Field(default=None, description="If true, the tool will be launched in the tray. Only used by the editor_button placement.", json_schema_extra={"examples": [True]})
     __properties: ClassVar[List[str]] = ["message_type", "text", "labels", "custom_fields", "selection_height", "selection_width", "launch_height", "launch_width", "icon_url", "canvas_icon_class", "required_permissions", "windowTarget", "display_type", "url", "target_link_uri", "visibility", "prefer_sis_email", "oauth_compliant", "icon_svg_path_64", "default", "accept_media_types", "use_tray"]
+
+    @field_validator('message_type')
+    def message_type_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['LtiResourceLinkRequest', 'LtiDeepLinkingRequest']):
+            raise ValueError("must be one of enum values ('LtiResourceLinkRequest', 'LtiDeepLinkingRequest')")
+        return value
+
+    @field_validator('display_type')
+    def display_type_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['default', 'full_width', 'full_width_in_context', 'full_width_with_nav', 'in_nav_context', 'borderless']):
+            raise ValueError("must be one of enum values ('default', 'full_width', 'full_width_in_context', 'full_width_with_nav', 'in_nav_context', 'borderless')")
+        return value
 
     model_config = ConfigDict(
         validate_by_name=True,

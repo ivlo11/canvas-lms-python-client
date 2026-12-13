@@ -18,8 +18,8 @@ from typing_extensions import Annotated
 from pydantic import Field, StrictStr
 from typing import Optional
 from typing_extensions import Annotated
+from canvas_lms_python_client.models.course_report import CourseReport
 from canvas_lms_python_client.models.course_reports_create_request import CourseReportsCreateRequest
-from canvas_lms_python_client.models.report import Report
 
 from canvas_lms_python_client.api_client import ApiClient, RequestSerialized
 from canvas_lms_python_client.api_response import ApiResponse
@@ -58,7 +58,7 @@ class CourseReportsApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> Report:
+    ) -> CourseReport:
         """Start a Report
 
         Generates a report instance for the account. Note that \"report\" in the request must match one of the available report names.
@@ -103,7 +103,7 @@ class CourseReportsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            'default': "Report",
+            'default': "CourseReport",
         }
         response_data = await self.api_client.call_api(
             *_param,
@@ -133,7 +133,7 @@ class CourseReportsApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[Report]:
+    ) -> ApiResponse[CourseReport]:
         """Start a Report
 
         Generates a report instance for the account. Note that \"report\" in the request must match one of the available report names.
@@ -178,7 +178,7 @@ class CourseReportsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            'default': "Report",
+            'default': "CourseReport",
         }
         response_data = await self.api_client.call_api(
             *_param,
@@ -254,7 +254,7 @@ class CourseReportsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            'default': "Report",
+            'default': "CourseReport",
         }
         response_data = await self.api_client.call_api(
             *_param,
@@ -363,7 +363,7 @@ class CourseReportsApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> Report:
+    ) -> CourseReport:
         """Status of last Report
 
         Returns the status of the last report initiated by the current user.
@@ -405,7 +405,7 @@ class CourseReportsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            'default': "Report",
+            'default': "CourseReport",
         }
         response_data = await self.api_client.call_api(
             *_param,
@@ -434,7 +434,7 @@ class CourseReportsApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[Report]:
+    ) -> ApiResponse[CourseReport]:
         """Status of last Report
 
         Returns the status of the last report initiated by the current user.
@@ -476,7 +476,7 @@ class CourseReportsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            'default': "Report",
+            'default': "CourseReport",
         }
         response_data = await self.api_client.call_api(
             *_param,
@@ -548,7 +548,7 @@ class CourseReportsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            'default': "Report",
+            'default': "CourseReport",
         }
         response_data = await self.api_client.call_api(
             *_param,
@@ -642,7 +642,7 @@ class CourseReportsApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> Report:
+    ) -> CourseReport:
         """Status of a Report
 
         Returns the status of a report.
@@ -687,7 +687,7 @@ class CourseReportsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            'default': "Report",
+            'default': "CourseReport",
         }
         response_data = await self.api_client.call_api(
             *_param,
@@ -717,7 +717,7 @@ class CourseReportsApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[Report]:
+    ) -> ApiResponse[CourseReport]:
         """Status of a Report
 
         Returns the status of a report.
@@ -762,7 +762,7 @@ class CourseReportsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            'default': "Report",
+            'default': "CourseReport",
         }
         response_data = await self.api_client.call_api(
             *_param,
@@ -838,7 +838,7 @@ class CourseReportsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            'default': "Report",
+            'default': "CourseReport",
         }
         response_data = await self.api_client.call_api(
             *_param,

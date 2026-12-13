@@ -23,11 +23,11 @@ from typing import Union, Any, List, Set, TYPE_CHECKING, Optional, Dict
 from typing_extensions import Literal, Self
 from pydantic import Field
 
-REPORTPARAMETERSENROLLMENTTERMID_ANY_OF_SCHEMAS = ["int", "str"]
+COURSEREPORTPARAMETERSENROLLMENTTERMID_ANY_OF_SCHEMAS = ["int", "str"]
 
-class ReportParametersEnrollmentTermId(BaseModel):
+class CourseReportParametersEnrollmentTermId(BaseModel):
     """
-    ReportParametersEnrollmentTermId
+    CourseReportParametersEnrollmentTermId
     """
 
     # data type: int
@@ -57,7 +57,7 @@ class ReportParametersEnrollmentTermId(BaseModel):
 
     @field_validator('actual_instance')
     def actual_instance_must_validate_anyof(cls, v):
-        instance = ReportParametersEnrollmentTermId.model_construct()
+        instance = CourseReportParametersEnrollmentTermId.model_construct()
         error_messages = []
         # validate data type: int
         try:
@@ -73,7 +73,7 @@ class ReportParametersEnrollmentTermId(BaseModel):
             error_messages.append(str(e))
         if error_messages:
             # no match
-            raise ValueError("No match found when setting the actual_instance in ReportParametersEnrollmentTermId with anyOf schemas: int, str. Details: " + ", ".join(error_messages))
+            raise ValueError("No match found when setting the actual_instance in CourseReportParametersEnrollmentTermId with anyOf schemas: int, str. Details: " + ", ".join(error_messages))
         else:
             return v
 
@@ -107,7 +107,7 @@ class ReportParametersEnrollmentTermId(BaseModel):
 
         if error_messages:
             # no match
-            raise ValueError("No match found when deserializing the JSON string into ReportParametersEnrollmentTermId with anyOf schemas: int, str. Details: " + ", ".join(error_messages))
+            raise ValueError("No match found when deserializing the JSON string into CourseReportParametersEnrollmentTermId with anyOf schemas: int, str. Details: " + ", ".join(error_messages))
         else:
             return instance
 

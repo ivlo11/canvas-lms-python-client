@@ -17,7 +17,8 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
+from datetime import datetime
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from canvas_lms_python_client.models.module_item import ModuleItem
 from typing import Optional, Set
@@ -28,29 +29,48 @@ class Module(BaseModel):
     """
     
     """ # noqa: E501
-    id: Optional[StrictInt] = Field(default=None, description="the ID of the module", json_schema_extra={"examples": [5]})
-    name: Optional[StrictStr] = Field(default=None, description="the name of the module", json_schema_extra={"examples": ["Module 1"]})
-    position: Optional[StrictInt] = Field(default=None, description="the position of the module", json_schema_extra={"examples": [5]})
-    items: Optional[List[ModuleItem]] = Field(default=None, description="list of module items")
-    context_id: Optional[StrictInt] = Field(default=None, description="the ID of the context for this course pace", json_schema_extra={"examples": [10]})
-    context_type: Optional[StrictStr] = Field(default=None, description="The given context for the course pace", json_schema_extra={"examples": ["Course"]})
-    items_count: Optional[StrictInt] = None
-    items_url: Optional[StrictStr] = None
-    prerequisite_module_ids: Optional[List[StrictInt]] = None
-    publish_final_grade: Optional[StrictBool] = None
-    published: Optional[StrictBool] = None
-    require_sequential_progress: Optional[StrictBool] = None
-    requirement_type: Optional[StrictStr] = None
-    unlock_at: Optional[StrictStr] = None
-    completed_at: Optional[StrictStr] = None
+    id: Optional[StrictInt] = Field(default=None, description="the unique identifier for the module", json_schema_extra={"examples": [123]})
+    workflow_state: Optional[StrictStr] = Field(default=None, description="the state of the module: 'active', 'deleted'", json_schema_extra={"examples": ["active"]})
+    position: Optional[StrictInt] = Field(default=None, description="the position of this module in the course (1-based)", json_schema_extra={"examples": [2]})
+    name: Optional[StrictStr] = Field(default=None, description="the name of this module", json_schema_extra={"examples": ["Imaginary Numbers and You"]})
+    unlock_at: Optional[datetime] = Field(default=None, description="(Optional) the date this module will unlock", json_schema_extra={"examples": ["2012-12-31T06:00:00-06:00"]})
+    require_sequential_progress: Optional[StrictBool] = Field(default=None, description="Whether module items must be unlocked in order", json_schema_extra={"examples": [True]})
+    requirement_type: Optional[StrictStr] = Field(default=None, description="Whether module requires all required items or one required item to be considered complete (one of 'all' or 'one')", json_schema_extra={"examples": ["all"]})
+    prerequisite_module_ids: Optional[List[StrictInt]] = Field(default=None, description="IDs of Modules that must be completed before this one is unlocked", json_schema_extra={"examples": [[121, 122]]})
+    items_count: Optional[StrictInt] = Field(default=None, description="The number of items in the module", json_schema_extra={"examples": [10]})
+    items_url: Optional[StrictStr] = Field(default=None, description="The API URL to retrive this module's items", json_schema_extra={"examples": ["https://canvas.example.com/api/v1/modules/123/items"]})
+    items: Optional[List[ModuleItem]] = Field(default=None, description="The contents of this module, as an array of Module Items. (Present only if requested via include[]=items AND the module is not deemed too large by Canvas.)")
+    state: Optional[StrictStr] = Field(default=None, description="The state of this Module for the calling user one of 'locked', 'unlocked', 'started', 'completed' (Optional; present only if the caller is a student or if the optional parameter 'student_id' is included)", json_schema_extra={"examples": ["started"]})
+    completed_at: Optional[datetime] = Field(default=None, description="the date the calling user completed the module (Optional; present only if the caller is a student or if the optional parameter 'student_id' is included)")
+    publish_final_grade: Optional[StrictBool] = Field(default=None, description="if the student's final grade for the course should be published to the SIS upon completion of this module")
+    published: Optional[StrictBool] = Field(default=None, description="(Optional) Whether this module is published. This field is present only if the caller has permission to view unpublished modules.", json_schema_extra={"examples": [True]})
     estimated_duration: Optional[StrictStr] = None
     requirement_count: Optional[StrictInt] = None
-    state: Optional[StrictStr] = None
     publish_warning: Optional[StrictBool] = None
     publish_warning_items: Optional[List[Dict[str, Any]]] = None
     relock_warning: Optional[StrictBool] = None
     unpublish_warning: Optional[StrictBool] = None
-    __properties: ClassVar[List[str]] = ["id", "name", "position", "items", "context_id", "context_type", "items_count", "items_url", "prerequisite_module_ids", "publish_final_grade", "published", "require_sequential_progress", "requirement_type", "unlock_at", "completed_at", "estimated_duration", "requirement_count", "state", "publish_warning", "publish_warning_items", "relock_warning", "unpublish_warning"]
+    __properties: ClassVar[List[str]] = ["id", "workflow_state", "position", "name", "unlock_at", "require_sequential_progress", "requirement_type", "prerequisite_module_ids", "items_count", "items_url", "items", "state", "completed_at", "publish_final_grade", "published", "estimated_duration", "requirement_count", "publish_warning", "publish_warning_items", "relock_warning", "unpublish_warning"]
+
+    @field_validator('workflow_state')
+    def workflow_state_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['active', 'deleted']):
+            raise ValueError("must be one of enum values ('active', 'deleted')")
+        return value
+
+    @field_validator('state')
+    def state_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['locked', 'unlocked', 'started', 'completed']):
+            raise ValueError("must be one of enum values ('locked', 'unlocked', 'started', 'completed')")
+        return value
 
     model_config = ConfigDict(
         validate_by_name=True,
@@ -102,16 +122,6 @@ class Module(BaseModel):
         if self.name is None and "name" in self.model_fields_set:
             _dict['name'] = None
 
-        # set to None if unlock_at (nullable) is None
-        # and model_fields_set contains the field
-        if self.unlock_at is None and "unlock_at" in self.model_fields_set:
-            _dict['unlock_at'] = None
-
-        # set to None if completed_at (nullable) is None
-        # and model_fields_set contains the field
-        if self.completed_at is None and "completed_at" in self.model_fields_set:
-            _dict['completed_at'] = None
-
         # set to None if estimated_duration (nullable) is None
         # and model_fields_set contains the field
         if self.estimated_duration is None and "estimated_duration" in self.model_fields_set:
@@ -135,23 +145,22 @@ class Module(BaseModel):
 
         _obj = cls.model_validate({
             "id": obj.get("id"),
-            "name": obj.get("name"),
+            "workflow_state": obj.get("workflow_state"),
             "position": obj.get("position"),
-            "items": [ModuleItem.from_dict(_item) for _item in obj["items"]] if obj.get("items") is not None else None,
-            "context_id": obj.get("context_id"),
-            "context_type": obj.get("context_type"),
-            "items_count": obj.get("items_count"),
-            "items_url": obj.get("items_url"),
-            "prerequisite_module_ids": obj.get("prerequisite_module_ids"),
-            "publish_final_grade": obj.get("publish_final_grade"),
-            "published": obj.get("published"),
+            "name": obj.get("name"),
+            "unlock_at": obj.get("unlock_at"),
             "require_sequential_progress": obj.get("require_sequential_progress"),
             "requirement_type": obj.get("requirement_type"),
-            "unlock_at": obj.get("unlock_at"),
+            "prerequisite_module_ids": obj.get("prerequisite_module_ids"),
+            "items_count": obj.get("items_count"),
+            "items_url": obj.get("items_url"),
+            "items": [ModuleItem.from_dict(_item) for _item in obj["items"]] if obj.get("items") is not None else None,
+            "state": obj.get("state"),
             "completed_at": obj.get("completed_at"),
+            "publish_final_grade": obj.get("publish_final_grade"),
+            "published": obj.get("published"),
             "estimated_duration": obj.get("estimated_duration"),
             "requirement_count": obj.get("requirement_count"),
-            "state": obj.get("state"),
             "publish_warning": obj.get("publish_warning"),
             "publish_warning_items": obj.get("publish_warning_items"),
             "relock_warning": obj.get("relock_warning"),

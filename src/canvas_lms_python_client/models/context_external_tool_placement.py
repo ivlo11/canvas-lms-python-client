@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from canvas_lms_python_client.models.context_external_tool_placement_prefer_sis_email import ContextExternalToolPlacementPreferSisEmail
 from typing import Optional, Set
@@ -34,7 +34,7 @@ class ContextExternalToolPlacement(BaseModel):
     text: Optional[StrictStr] = Field(default=None, description="The text/label to display for this placement. Overridable by 'labels' in placement configuration.", json_schema_extra={"examples": ["Course Navigation Tool"]})
     label: Optional[StrictStr] = Field(default=None, description="The localized label for this placement. This is the resolved text after applying internationalization.", json_schema_extra={"examples": ["Course Navigation Tool"]})
     labels: Optional[Dict[str, Any]] = Field(default=None, description="Internationalization labels for this placement. Keys are locale codes, values are localized text.", json_schema_extra={"examples": [{"en": "Course Navigation", "es": "Navegación del Curso"}]})
-    message_type: Optional[StrictStr] = Field(default=None, description="The LTI message type for this placement. Not all placements support all message types.", json_schema_extra={"examples": ["LtiResourceLinkRequest"]})
+    message_type: Optional[StrictStr] = Field(default=None, description="The LTI message type for this placement, as the tool's configuration gives it, such as 'basic-lti-launch-request', 'resource_selection' or 'ContentItemSelectionRequest' for LTI 1.1, and 'LtiResourceLinkRequest' or 'LtiDeepLinkingRequest' for LTI 1.3. Not all placements support all message types.", json_schema_extra={"examples": ["LtiResourceLinkRequest"]})
     selection_width: Optional[StrictInt] = Field(default=None, description="The width of the iframe or popup for this placement", json_schema_extra={"examples": [500]})
     selection_height: Optional[StrictInt] = Field(default=None, description="The height of the iframe or popup for this placement", json_schema_extra={"examples": [500]})
     launch_width: Optional[StrictInt] = Field(default=None, description="The width of the launch window. Not standard everywhere yet.", json_schema_extra={"examples": [800]})
@@ -58,6 +58,46 @@ class ContextExternalToolPlacement(BaseModel):
     oauth_compliant: Optional[StrictBool] = Field(default=None, description="If true, query parameters from the launch URL will not be copied to the POST body. LTI 1.1 only.", json_schema_extra={"examples": [True]})
     placement: Optional[StrictStr] = None
     __properties: ClassVar[List[str]] = ["enabled", "url", "target_link_uri", "text", "label", "labels", "message_type", "selection_width", "selection_height", "launch_width", "launch_height", "icon_url", "canvas_icon_class", "allow_fullscreen", "custom_fields", "visibility", "required_permissions", "default", "display_type", "windowTarget", "accept_media_types", "use_tray", "icon_svg_path_64", "root_account_only", "description", "require_resource_selection", "prefer_sis_email", "oauth_compliant", "placement"]
+
+    @field_validator('visibility')
+    def visibility_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['public', 'members', 'admins']):
+            raise ValueError("must be one of enum values ('public', 'members', 'admins')")
+        return value
+
+    @field_validator('default')
+    def default_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['enabled', 'disabled']):
+            raise ValueError("must be one of enum values ('enabled', 'disabled')")
+        return value
+
+    @field_validator('display_type')
+    def display_type_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['default', 'full_width', 'full_width_in_context', 'full_width_with_nav', 'in_nav_context', 'borderless']):
+            raise ValueError("must be one of enum values ('default', 'full_width', 'full_width_in_context', 'full_width_with_nav', 'in_nav_context', 'borderless')")
+        return value
+
+    @field_validator('window_target')
+    def window_target_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['_blank']):
+            raise ValueError("must be one of enum values ('_blank')")
+        return value
 
     model_config = ConfigDict(
         validate_by_name=True,

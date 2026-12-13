@@ -10,7 +10,7 @@ Method | HTTP request | Description
 
 
 # **course_reports_create**
-> Report course_reports_create(course_id, report_type, course_reports_create_request=course_reports_create_request)
+> CourseReport course_reports_create(course_id, report_type, course_reports_create_request=course_reports_create_request)
 
 Start a Report
 
@@ -23,8 +23,8 @@ request must match one of the available report names.
 
 ```python
 import canvas_lms_python_client
+from canvas_lms_python_client.models.course_report import CourseReport
 from canvas_lms_python_client.models.course_reports_create_request import CourseReportsCreateRequest
-from canvas_lms_python_client.models.report import Report
 from canvas_lms_python_client.rest import ApiException
 from pprint import pprint
 
@@ -74,7 +74,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**Report**](Report.md)
+[**CourseReport**](CourseReport.md)
 
 ### Authorization
 
@@ -89,12 +89,12 @@ Name | Type | Description  | Notes
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-**0** | Report |  -  |
+**0** | CourseReport |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **course_reports_last**
-> Report course_reports_last(course_id, report_type)
+> CourseReport course_reports_last(course_id, report_type)
 
 Status of last Report
 
@@ -106,7 +106,7 @@ Returns the status of the last report initiated by the current user.
 
 ```python
 import canvas_lms_python_client
-from canvas_lms_python_client.models.report import Report
+from canvas_lms_python_client.models.course_report import CourseReport
 from canvas_lms_python_client.rest import ApiException
 from pprint import pprint
 
@@ -154,7 +154,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**Report**](Report.md)
+[**CourseReport**](CourseReport.md)
 
 ### Authorization
 
@@ -169,12 +169,12 @@ Name | Type | Description  | Notes
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-**0** | Report |  -  |
+**0** | CourseReport |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **course_reports_show**
-> Report course_reports_show(course_id, id, report_type)
+> CourseReport course_reports_show(course_id, id, report_type)
 
 Status of a Report
 
@@ -186,7 +186,7 @@ Returns the status of a report.
 
 ```python
 import canvas_lms_python_client
-from canvas_lms_python_client.models.report import Report
+from canvas_lms_python_client.models.course_report import CourseReport
 from canvas_lms_python_client.rest import ApiException
 from pprint import pprint
 
@@ -236,7 +236,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**Report**](Report.md)
+[**CourseReport**](CourseReport.md)
 
 ### Authorization
 
@@ -251,7 +251,7 @@ Name | Type | Description  | Notes
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-**0** | Report |  -  |
+**0** | CourseReport |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

@@ -19,7 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict
 from typing import Any, ClassVar, Dict, List, Optional
-from canvas_lms_python_client.models.result import Result
+from canvas_lms_python_client.models.live_assessment_result import LiveAssessmentResult
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
@@ -28,7 +28,7 @@ class ResultsIndexResponse(BaseModel):
     """
     Object response with `results`, `meta` (from the Canvas `@returns`).
     """ # noqa: E501
-    results: Optional[List[Result]] = None
+    results: Optional[List[LiveAssessmentResult]] = None
     meta: Optional[Dict[str, Any]] = None
     __properties: ClassVar[List[str]] = ["results", "meta"]
 
@@ -89,7 +89,7 @@ class ResultsIndexResponse(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "results": [Result.from_dict(_item) for _item in obj["results"]] if obj.get("results") is not None else None,
+            "results": [LiveAssessmentResult.from_dict(_item) for _item in obj["results"]] if obj.get("results") is not None else None,
             "meta": obj.get("meta")
         })
         return _obj

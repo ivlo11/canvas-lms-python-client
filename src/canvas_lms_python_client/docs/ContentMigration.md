@@ -13,7 +13,7 @@ Name | Type | Description | Notes
 **attachment** | [**ContentMigrationAttachment**](ContentMigrationAttachment.md) |  | [optional] 
 **progress_url** | **str** | The api endpoint for polling the current progress | [optional] 
 **user_id** | **int** | The user who started the migration | [optional] 
-**workflow_state** | **str** | Current state of the content migration: pre_processing, pre_processed, running, waiting_for_select, completed, failed | [optional] 
+**workflow_state** | **str** | Current state of the content migration: pre_processing, pre_processed, running, waiting_for_select, completed, failed, queued | [optional] 
 **started_at** | **datetime** | timestamp | [optional] 
 **finished_at** | **datetime** | timestamp | [optional] 
 **pre_attachment** | [**ContentMigrationPreAttachment**](ContentMigrationPreAttachment.md) |  | [optional] 

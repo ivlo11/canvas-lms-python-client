@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBytes, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBytes, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional, Tuple, Union
 from typing import Optional, Set
 from typing_extensions import Self
@@ -32,6 +32,16 @@ class AsyncQueryResultsResponse(BaseModel):
     content_type: Optional[StrictStr] = Field(default=None, description="MIME type of the response content", json_schema_extra={"examples": ["text/csv"]})
     content_encoding: Optional[StrictStr] = Field(default=None, description="Content encoding if the response is compressed", json_schema_extra={"examples": ["gzip"]})
     __properties: ClassVar[List[str]] = ["content", "filename", "content_type", "content_encoding"]
+
+    @field_validator('content_type')
+    def content_type_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['text/csv', 'application/jsonl']):
+            raise ValueError("must be one of enum values ('text/csv', 'application/jsonl')")
+        return value
 
     model_config = ConfigDict(
         validate_by_name=True,

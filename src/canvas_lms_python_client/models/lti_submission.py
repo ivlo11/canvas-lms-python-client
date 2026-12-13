@@ -20,8 +20,8 @@ import json
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
-from canvas_lms_python_client.models.file import File
 from canvas_lms_python_client.models.lti_submission_eula_agreement_timestamp import LtiSubmissionEulaAgreementTimestamp
+from canvas_lms_python_client.models.lti_submission_file import LtiSubmissionFile
 from canvas_lms_python_client.models.lti_submission_user_id import LtiSubmissionUserId
 from typing import Optional, Set
 from typing_extensions import Self
@@ -42,7 +42,7 @@ class LtiSubmission(BaseModel):
     user_id: Optional[LtiSubmissionUserId] = None
     eula_agreement_timestamp: Optional[LtiSubmissionEulaAgreementTimestamp] = None
     workflow_state: Optional[StrictStr] = Field(default=None, description="The current state of the submission", json_schema_extra={"examples": ["submitted"]})
-    attachments: Optional[List[File]] = Field(default=None, description="Files that are attached to the submission")
+    attachments: Optional[List[LtiSubmissionFile]] = Field(default=None, description="Files that are attached to the submission")
     id: Optional[StrictInt] = None
     __properties: ClassVar[List[str]] = ["lti_course_id", "course_id", "assignment_id", "attempt", "body", "submission_type", "submitted_at", "url", "user_id", "eula_agreement_timestamp", "workflow_state", "attachments", "id"]
 
@@ -150,7 +150,7 @@ class LtiSubmission(BaseModel):
             "user_id": LtiSubmissionUserId.from_dict(obj["user_id"]) if obj.get("user_id") is not None else None,
             "eula_agreement_timestamp": LtiSubmissionEulaAgreementTimestamp.from_dict(obj["eula_agreement_timestamp"]) if obj.get("eula_agreement_timestamp") is not None else None,
             "workflow_state": obj.get("workflow_state"),
-            "attachments": [File.from_dict(_item) for _item in obj["attachments"]] if obj.get("attachments") is not None else None,
+            "attachments": [LtiSubmissionFile.from_dict(_item) for _item in obj["attachments"]] if obj.get("attachments") is not None else None,
             "id": obj.get("id")
         })
         return _obj

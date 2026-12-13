@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from canvas_lms_python_client.models.lti_registration_created_by import LtiRegistrationCreatedBy
 from typing import Optional, Set
@@ -38,6 +38,16 @@ class LtiRegistrationAccountBinding(BaseModel):
     created_by: Optional[LtiRegistrationCreatedBy] = None
     updated_by: Optional[LtiRegistrationCreatedBy] = None
     __properties: ClassVar[List[str]] = ["id", "account_id", "root_account_id", "registration_id", "workflow_state", "created_at", "updated_at", "created_by", "updated_by"]
+
+    @field_validator('workflow_state')
+    def workflow_state_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['on', 'off', 'allow', 'deleted']):
+            raise ValueError("must be one of enum values ('on', 'off', 'allow', 'deleted')")
+        return value
 
     model_config = ConfigDict(
         validate_by_name=True,

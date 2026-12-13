@@ -17,8 +17,8 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
-from typing import Any, ClassVar, Dict, List, Optional
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
+from typing import Any, ClassVar, Dict, List, Optional, Union
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
@@ -30,7 +30,7 @@ class RubricAssessment(BaseModel):
     id: Optional[StrictInt] = Field(default=None, description="the ID of the rubric", json_schema_extra={"examples": [1]})
     rubric_id: Optional[StrictInt] = Field(default=None, description="the rubric the assessment belongs to", json_schema_extra={"examples": [1]})
     rubric_association_id: Optional[StrictInt] = Field(default=None, json_schema_extra={"examples": [2]})
-    score: Optional[StrictInt] = None
+    score: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, json_schema_extra={"examples": [5.0]})
     artifact_type: Optional[StrictStr] = Field(default=None, description="the object of the assessment", json_schema_extra={"examples": ["Submission"]})
     artifact_id: Optional[StrictInt] = Field(default=None, description="the id of the object of the assessment", json_schema_extra={"examples": [3]})
     artifact_attempt: Optional[StrictInt] = Field(default=None, description="the current number of attempts made on the object of the assessment", json_schema_extra={"examples": [2]})

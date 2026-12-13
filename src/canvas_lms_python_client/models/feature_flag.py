@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
@@ -25,15 +25,14 @@ from pydantic_core import to_jsonable_python
 
 class FeatureFlag(BaseModel):
     """
-    A canvas feature flag.
+    
     """ # noqa: E501
-    state: Optional[StrictStr] = Field(default=None, description="The current state of the feature flag", json_schema_extra={"examples": ["on"]})
-    name: Optional[StrictStr] = Field(default=None, description="The name of the feature flag", json_schema_extra={"examples": ["New Feature"]})
-    context_id: Optional[StrictInt] = None
-    context_type: Optional[StrictStr] = None
-    feature: Optional[StrictStr] = None
+    context_type: Optional[StrictStr] = Field(default=None, description="The type of object to which this flag applies (Account, Course, or User). (This field is not present if this FeatureFlag represents the global Canvas default)", json_schema_extra={"examples": ["Account"]})
+    context_id: Optional[StrictInt] = Field(default=None, description="The id of the object to which this flag applies (This field is not present if this FeatureFlag represents the global Canvas default)", json_schema_extra={"examples": [1038]})
+    feature: Optional[StrictStr] = Field(default=None, description="The feature this flag controls", json_schema_extra={"examples": ["fancy_wickets"]})
+    state: Optional[StrictStr] = Field(default=None, description="The policy for the feature at this context.  can be 'off', 'allowed', 'allowed_on', or 'on'.", json_schema_extra={"examples": ["allowed"]})
+    locked: Optional[StrictBool] = Field(default=None, description="If set, this feature flag cannot be changed in the caller's context because the flag is set 'off' or 'on' in a higher context")
     hidden: Optional[StrictBool] = None
-    locked: Optional[StrictBool] = None
     locking_account_id: Optional[Any] = None
     parent_state: Optional[StrictStr] = None
     transitions: Optional[Dict[str, Any]] = None
@@ -42,7 +41,27 @@ class FeatureFlag(BaseModel):
     beta: Optional[StrictBool] = None
     description: Optional[Dict[str, Any]] = None
     display_name: Optional[Dict[str, Any]] = None
-    __properties: ClassVar[List[str]] = ["state", "name", "context_id", "context_type", "feature", "hidden", "locked", "locking_account_id", "parent_state", "transitions", "applies_to", "autoexpand", "beta", "description", "display_name"]
+    __properties: ClassVar[List[str]] = ["context_type", "context_id", "feature", "state", "locked", "hidden", "locking_account_id", "parent_state", "transitions", "applies_to", "autoexpand", "beta", "description", "display_name"]
+
+    @field_validator('context_type')
+    def context_type_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['Course', 'Account', 'User']):
+            raise ValueError("must be one of enum values ('Course', 'Account', 'User')")
+        return value
+
+    @field_validator('state')
+    def state_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['off', 'allowed', 'allowed_on', 'on']):
+            raise ValueError("must be one of enum values ('off', 'allowed', 'allowed_on', 'on')")
+        return value
 
     model_config = ConfigDict(
         validate_by_name=True,
@@ -105,13 +124,12 @@ class FeatureFlag(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "state": obj.get("state"),
-            "name": obj.get("name"),
-            "context_id": obj.get("context_id"),
             "context_type": obj.get("context_type"),
+            "context_id": obj.get("context_id"),
             "feature": obj.get("feature"),
-            "hidden": obj.get("hidden"),
+            "state": obj.get("state"),
             "locked": obj.get("locked"),
+            "hidden": obj.get("hidden"),
             "locking_account_id": obj.get("locking_account_id"),
             "parent_state": obj.get("parent_state"),
             "transitions": obj.get("transitions"),

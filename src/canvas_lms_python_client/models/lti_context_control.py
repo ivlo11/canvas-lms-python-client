@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from canvas_lms_python_client.models.user import User
 from typing import Optional, Set
@@ -47,6 +47,16 @@ class LtiContextControl(BaseModel):
     updated_by: Optional[User] = None
     registration_id: Optional[StrictInt] = None
     __properties: ClassVar[List[str]] = ["id", "course_id", "account_id", "deployment_id", "available", "path", "display_path", "context_name", "depth", "course_count", "child_control_count", "subaccount_count", "workflow_state", "created_at", "updated_at", "created_by", "updated_by", "registration_id"]
+
+    @field_validator('workflow_state')
+    def workflow_state_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['active', 'deleted', 'deleted_with_context']):
+            raise ValueError("must be one of enum values ('active', 'deleted', 'deleted_with_context')")
+        return value
 
     model_config = ConfigDict(
         validate_by_name=True,

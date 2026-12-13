@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
@@ -33,6 +33,16 @@ class NamesAndRoleMessage(BaseModel):
     https___www_instructure_com_canvas_user_login_id: Optional[StrictStr] = Field(default=None, description="The member's primary login username", alias="https://www.instructure.com/canvas_user_login_id", json_schema_extra={"examples": ["showell@school.edu"]})
     https___purl_imsglobal_org_spec_lti_claim_custom: Optional[Dict[str, Any]] = Field(default=None, description="Expanded LTI custom parameters that pertain to the member (as opposed to the Context)", alias="https://purl.imsglobal.org/spec/lti/claim/custom", json_schema_extra={"examples": [{"message_locale": "en", "person_address_timezone": "America/Denver"}]})
     __properties: ClassVar[List[str]] = ["https://purl.imsglobal.org/spec/lti/claim/message_type", "locale", "https://www.instructure.com/canvas_user_id", "https://www.instructure.com/canvas_user_login_id", "https://purl.imsglobal.org/spec/lti/claim/custom"]
+
+    @field_validator('https___purl_imsglobal_org_spec_lti_claim_message_type')
+    def https___purl_imsglobal_org_spec_lti_claim_message_type_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['LtiResourceLinkRequest']):
+            raise ValueError("must be one of enum values ('LtiResourceLinkRequest')")
+        return value
 
     model_config = ConfigDict(
         validate_by_name=True,
