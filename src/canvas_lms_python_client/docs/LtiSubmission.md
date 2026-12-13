@@ -17,7 +17,7 @@ Name | Type | Description | Notes
 **user_id** | [**LtiSubmissionUserId**](LtiSubmissionUserId.md) |  | [optional] 
 **eula_agreement_timestamp** | [**LtiSubmissionEulaAgreementTimestamp**](LtiSubmissionEulaAgreementTimestamp.md) |  | [optional] 
 **workflow_state** | **str** | The current state of the submission | [optional] 
-**attachments** | [**List[File]**](File.md) | Files that are attached to the submission | [optional] 
+**attachments** | [**List[LtiSubmissionFile]**](LtiSubmissionFile.md) | Files that are attached to the submission | [optional] 
 **id** | **int** |  | [optional] 
 
 ## Example

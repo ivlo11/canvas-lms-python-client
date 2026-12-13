@@ -17,8 +17,8 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, field_validator
-from typing import Any, ClassVar, Dict, List, Optional
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr, field_validator
+from typing import Any, ClassVar, Dict, List, Optional, Union
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
@@ -28,8 +28,8 @@ class CompletionRequirement(BaseModel):
     
     """ # noqa: E501
     type: Optional[StrictStr] = Field(default=None, description="one of 'must_view', 'must_submit', 'must_contribute', 'min_score', 'min_percentage', 'must_mark_done'", json_schema_extra={"examples": ["min_score"]})
-    min_score: Optional[StrictInt] = Field(default=None, description="minimum score required to complete (only present when type == 'min_score')", json_schema_extra={"examples": [10]})
-    min_percentage: Optional[StrictInt] = Field(default=None, description="minimum percentage required to complete (only present when type == 'min_percentage')", json_schema_extra={"examples": [70]})
+    min_score: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="minimum score required to complete (only present when type == 'min_score')", json_schema_extra={"examples": [10]})
+    min_percentage: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="minimum percentage required to complete (only present when type == 'min_percentage')", json_schema_extra={"examples": [70]})
     completed: Optional[StrictBool] = Field(default=None, description="whether the calling user has met this requirement (Optional; present only if the caller is a student or if the optional parameter 'student_id' is included)", json_schema_extra={"examples": [True]})
     __properties: ClassVar[List[str]] = ["type", "min_score", "min_percentage", "completed"]
 

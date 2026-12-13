@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from uuid import UUID
 from typing import Optional, Set
@@ -29,12 +29,22 @@ class AsyncQueryStatusResponse(BaseModel):
     Response containing the current status of a page views query
     """ # noqa: E501
     query_id: UUID = Field(description="The UUID of the query being polled", json_schema_extra={"examples": ["550e8400-e29b-41d4-a716-446655440000"]})
-    status: StrictStr = Field(description="Current processing status of the query", json_schema_extra={"examples": ["finished"]})
+    status: StrictStr = Field(description="Current processing status of the query, as the page views service reports it, such as 'queued', 'processing', 'running', 'finished' or 'failed'", json_schema_extra={"examples": ["finished"]})
     format: Optional[StrictStr] = Field(description="The format that results will be returned in", json_schema_extra={"examples": ["csv"]})
     results_url: Optional[StrictStr] = Field(default=None, description="URL to retrieve query results. Only present when status is 'finished'", json_schema_extra={"examples": ["/api/v1/users/123/page_views/query/550e8400-e29b-41d4-a716-446655440000/results"]})
     error_code: Optional[StrictStr] = Field(default=None, description="Error code indicating the reason for query failure, if applicable", json_schema_extra={"examples": ["RESULT_SIZE_LIMIT_EXCEEDED"]})
     warnings: Optional[List[Dict[str, Any]]] = None
     __properties: ClassVar[List[str]] = ["query_id", "status", "format", "results_url", "error_code", "warnings"]
+
+    @field_validator('format')
+    def format_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['csv', 'json', 'jsonl']):
+            raise ValueError("must be one of enum values ('csv', 'json', 'jsonl')")
+        return value
 
     model_config = ConfigDict(
         validate_by_name=True,

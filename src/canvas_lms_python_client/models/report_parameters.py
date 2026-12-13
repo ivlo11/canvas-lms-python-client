@@ -17,9 +17,9 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, StrictStr
+from datetime import datetime
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
-from canvas_lms_python_client.models.report_parameters_enrollment_term_id import ReportParametersEnrollmentTermId
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
@@ -28,12 +28,39 @@ class ReportParameters(BaseModel):
     """
     The parameters returned will vary for each report.
     """ # noqa: E501
-    enrollment_term_id: Optional[ReportParametersEnrollmentTermId] = None
+    enrollment_term_id: Optional[StrictInt] = Field(default=None, description="The canvas id of the term to get grades from", json_schema_extra={"examples": [2]})
+    include_deleted: Optional[StrictBool] = Field(default=None, description="If true, deleted objects will be included. If false, deleted objects will be omitted.")
+    course_id: Optional[StrictInt] = Field(default=None, description="The id of the course to report on", json_schema_extra={"examples": [2]})
+    order: Optional[StrictStr] = Field(default=None, description="The sort order for the csv, Options: 'users', 'courses', 'outcomes'.", json_schema_extra={"examples": ["users"]})
+    users: Optional[StrictBool] = Field(default=None, description="If true, user data will be included. If false, user data will be omitted.")
+    accounts: Optional[StrictBool] = Field(default=None, description="If true, account data will be included. If false, account data will be omitted.")
+    terms: Optional[StrictBool] = Field(default=None, description="If true, term data will be included. If false, term data will be omitted.")
+    courses: Optional[StrictBool] = Field(default=None, description="If true, course data will be included. If false, course data will be omitted.")
+    sections: Optional[StrictBool] = Field(default=None, description="If true, section data will be included. If false, section data will be omitted.")
+    enrollments: Optional[StrictBool] = Field(default=None, description="If true, enrollment data will be included. If false, enrollment data will be omitted.")
+    groups: Optional[StrictBool] = Field(default=None, description="If true, group data will be included. If false, group data will be omitted.")
+    xlist: Optional[StrictBool] = Field(default=None, description="If true, data for crosslisted courses will be included. If false, data for crosslisted courses will be omitted.")
+    sis_terms_csv: Optional[StrictInt] = Field(default=None, json_schema_extra={"examples": [1]})
+    sis_accounts_csv: Optional[StrictInt] = Field(default=None, json_schema_extra={"examples": [1]})
+    include_enrollment_state: Optional[StrictBool] = Field(default=None, description="If true, enrollment state will be included. If false, enrollment state will be omitted. Defaults to false.")
+    enrollment_state: Optional[List[StrictStr]] = Field(default=None, description="Include enrollment state. Defaults to 'all' Options: ['active'| 'invited'| 'creation_pending'| 'deleted'| 'rejected'| 'completed'| 'inactive'| 'all']", json_schema_extra={"examples": [["all"]]})
+    start_at: Optional[datetime] = Field(default=None, description="The beginning date for submissions. Max time range is 2 weeks.", json_schema_extra={"examples": ["2012-07-13T10:55:20-06:00"]})
+    end_at: Optional[datetime] = Field(default=None, description="The end date for submissions. Max time range is 2 weeks.", json_schema_extra={"examples": ["2012-07-13T10:55:20-06:00"]})
     error: Optional[StrictStr] = None
     param: Optional[StrictStr] = None
     enrollment_ids: Optional[List[Dict[str, Any]]] = None
     section_ids: Optional[List[Dict[str, Any]]] = None
-    __properties: ClassVar[List[str]] = ["enrollment_term_id", "error", "param", "enrollment_ids", "section_ids"]
+    __properties: ClassVar[List[str]] = ["enrollment_term_id", "include_deleted", "course_id", "order", "users", "accounts", "terms", "courses", "sections", "enrollments", "groups", "xlist", "sis_terms_csv", "sis_accounts_csv", "include_enrollment_state", "enrollment_state", "start_at", "end_at", "error", "param", "enrollment_ids", "section_ids"]
+
+    @field_validator('order')
+    def order_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['users', 'courses', 'outcomes']):
+            raise ValueError("must be one of enum values ('users', 'courses', 'outcomes')")
+        return value
 
     model_config = ConfigDict(
         validate_by_name=True,
@@ -74,9 +101,6 @@ class ReportParameters(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
-        # override the default output from pydantic by calling `to_dict()` of enrollment_term_id
-        if self.enrollment_term_id:
-            _dict['enrollment_term_id'] = self.enrollment_term_id.to_dict()
         return _dict
 
     @classmethod
@@ -89,7 +113,24 @@ class ReportParameters(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "enrollment_term_id": ReportParametersEnrollmentTermId.from_dict(obj["enrollment_term_id"]) if obj.get("enrollment_term_id") is not None else None,
+            "enrollment_term_id": obj.get("enrollment_term_id"),
+            "include_deleted": obj.get("include_deleted"),
+            "course_id": obj.get("course_id"),
+            "order": obj.get("order"),
+            "users": obj.get("users"),
+            "accounts": obj.get("accounts"),
+            "terms": obj.get("terms"),
+            "courses": obj.get("courses"),
+            "sections": obj.get("sections"),
+            "enrollments": obj.get("enrollments"),
+            "groups": obj.get("groups"),
+            "xlist": obj.get("xlist"),
+            "sis_terms_csv": obj.get("sis_terms_csv"),
+            "sis_accounts_csv": obj.get("sis_accounts_csv"),
+            "include_enrollment_state": obj.get("include_enrollment_state"),
+            "enrollment_state": obj.get("enrollment_state"),
+            "start_at": obj.get("start_at"),
+            "end_at": obj.get("end_at"),
             "error": obj.get("error"),
             "param": obj.get("param"),
             "enrollment_ids": obj.get("enrollment_ids"),

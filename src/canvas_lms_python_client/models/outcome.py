@@ -56,8 +56,8 @@ class Outcome(BaseModel):
         if value is None:
             return value
 
-        if value not in set(['weighted_average', 'decaying_average', 'n_mastery', 'latest', 'highest', 'average']):
-            raise ValueError("must be one of enum values ('weighted_average', 'decaying_average', 'n_mastery', 'latest', 'highest', 'average')")
+        if value not in set(['weighted_average', 'decaying_average', 'n_mastery', 'latest', 'highest', 'average', 'standard_decaying_average']):
+            raise ValueError("must be one of enum values ('weighted_average', 'decaying_average', 'n_mastery', 'latest', 'highest', 'average', 'standard_decaying_average')")
         return value
 
     model_config = ConfigDict(

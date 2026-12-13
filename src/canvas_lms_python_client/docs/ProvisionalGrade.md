@@ -7,7 +7,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **provisional_grade_id** | **int** | The identifier for the provisional grade | [optional] 
-**score** | **int** | The numeric score | [optional] 
+**score** | **float** | The numeric score | [optional] 
 **grade** | **str** | The grade | [optional] 
 **grade_matches_current_submission** | **bool** | Whether the grade was applied to the most current submission (false if the student resubmitted after grading) | [optional] 
 **graded_at** | **datetime** | When the grade was given | [optional] 

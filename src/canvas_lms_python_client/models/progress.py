@@ -34,7 +34,7 @@ class Progress(BaseModel):
     user_id: Optional[StrictInt] = Field(default=None, description="the id of the user who started the job", json_schema_extra={"examples": [123]})
     tag: Optional[StrictStr] = Field(default=None, description="the type of operation", json_schema_extra={"examples": ["course_batch_update"]})
     completion: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="percent completed", json_schema_extra={"examples": [100]})
-    workflow_state: Optional[StrictStr] = Field(default=None, description="the state of the job one of 'queued', 'running', 'completed', 'failed'", json_schema_extra={"examples": ["completed"]})
+    workflow_state: Optional[StrictStr] = Field(default=None, description="the state of the job one of 'queued', 'running', 'completed', 'failed', 'canceled', 'waiting_for_external_tool'", json_schema_extra={"examples": ["completed"]})
     created_at: Optional[datetime] = Field(default=None, description="the time the job was created", json_schema_extra={"examples": ["2013-01-15T15:00:00Z"]})
     updated_at: Optional[datetime] = Field(default=None, description="the time the job was last updated", json_schema_extra={"examples": ["2013-01-15T15:04:00Z"]})
     message: Optional[StrictStr] = Field(default=None, description="optional details about the job", json_schema_extra={"examples": ["17 courses processed"]})
@@ -48,8 +48,8 @@ class Progress(BaseModel):
         if value is None:
             return value
 
-        if value not in set(['queued', 'running', 'completed', 'failed']):
-            raise ValueError("must be one of enum values ('queued', 'running', 'completed', 'failed')")
+        if value not in set(['queued', 'running', 'completed', 'failed', 'canceled', 'waiting_for_external_tool']):
+            raise ValueError("must be one of enum values ('queued', 'running', 'completed', 'failed', 'canceled', 'waiting_for_external_tool')")
         return value
 
     model_config = ConfigDict(

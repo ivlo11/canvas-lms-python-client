@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
@@ -38,6 +38,16 @@ class LtiOverlay(BaseModel):
     disabled_placements: Optional[List[StrictStr]] = Field(default=None, description="List of placements that the tool has requested but an admin has disabled", json_schema_extra={"examples": [["course_navigation"]]})
     placements: Optional[Dict[str, Any]] = Field(default=None, description="Placement-specific settings changed by an admin", json_schema_extra={"examples": [{"course_navigation": {"$ref": "#/components/schemas/Lti_Placement"}}]})
     __properties: ClassVar[List[str]] = ["title", "description", "custom_fields", "target_link_uri", "domain", "privacy_level", "oidc_initiation_url", "disabled_scopes", "disabled_placements", "placements"]
+
+    @field_validator('privacy_level')
+    def privacy_level_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['public', 'anonymous', 'name_only', 'email_only']):
+            raise ValueError("must be one of enum values ('public', 'anonymous', 'name_only', 'email_only')")
+        return value
 
     model_config = ConfigDict(
         validate_by_name=True,

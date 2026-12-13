@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
@@ -34,6 +34,16 @@ class TermsOfService(BaseModel):
     content: Optional[StrictStr] = Field(default=None, description="Content of the Terms of Service", json_schema_extra={"examples": ["To be or not to be that is the question"]})
     self_registration_type: Optional[StrictStr] = Field(default=None, description="The type of self registration allowed", json_schema_extra={"examples": ["[\"none\",\"observer\",\"all\"]"]})
     __properties: ClassVar[List[str]] = ["id", "terms_type", "passive", "account_id", "content", "self_registration_type"]
+
+    @field_validator('terms_type')
+    def terms_type_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['default', 'custom', 'no_terms']):
+            raise ValueError("must be one of enum values ('default', 'custom', 'no_terms')")
+        return value
 
     model_config = ConfigDict(
         validate_by_name=True,

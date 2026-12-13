@@ -18,7 +18,7 @@ import re  # noqa: F401
 import json
 
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from canvas_lms_python_client.models.developer_key_redirect_uris import DeveloperKeyRedirectUris
 from canvas_lms_python_client.models.lti_tool_configuration import LtiToolConfiguration
@@ -65,6 +65,16 @@ class DeveloperKey(BaseModel):
     lti_registration_id: Optional[StrictInt] = None
     lti_registration_workflow_state: Optional[StrictStr] = None
     __properties: ClassVar[List[str]] = ["id", "name", "created_at", "updated_at", "workflow_state", "is_lti_key", "email", "icon_url", "notes", "vendor_code", "account_name", "visible", "scopes", "redirect_uri", "redirect_uris", "access_token_count", "last_used_at", "test_cluster_only", "allow_includes", "require_scopes", "client_credentials_audience", "api_key", "tool_configuration", "public_jwk", "public_jwk_url", "lti_registration", "is_lti_registration", "user_name", "user_id", "unified_tool_id", "developer_key_account_binding", "inherited_from", "lti_registration_id", "lti_registration_workflow_state"]
+
+    @field_validator('workflow_state')
+    def workflow_state_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['active', 'deleted', 'inactive']):
+            raise ValueError("must be one of enum values ('active', 'deleted', 'inactive')")
+        return value
 
     model_config = ConfigDict(
         validate_by_name=True,

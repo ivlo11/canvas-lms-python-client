@@ -18,8 +18,8 @@ import re  # noqa: F401
 import json
 
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
-from typing import Any, ClassVar, Dict, List, Optional
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
+from typing import Any, ClassVar, Dict, List, Optional, Union
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
@@ -29,7 +29,7 @@ class ProvisionalGrade(BaseModel):
     
     """ # noqa: E501
     provisional_grade_id: Optional[StrictInt] = Field(default=None, description="The identifier for the provisional grade", json_schema_extra={"examples": [23]})
-    score: Optional[StrictInt] = Field(default=None, description="The numeric score", json_schema_extra={"examples": [90]})
+    score: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="The numeric score", json_schema_extra={"examples": [90]})
     grade: Optional[StrictStr] = Field(default=None, description="The grade", json_schema_extra={"examples": ["A-"]})
     grade_matches_current_submission: Optional[StrictBool] = Field(default=None, description="Whether the grade was applied to the most current submission (false if the student resubmitted after grading)", json_schema_extra={"examples": [True]})
     graded_at: Optional[datetime] = Field(default=None, description="When the grade was given", json_schema_extra={"examples": ["2015-11-01T00:03:21-06:00"]})

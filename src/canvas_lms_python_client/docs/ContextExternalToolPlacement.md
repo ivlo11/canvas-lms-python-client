@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 **text** | **str** | The text/label to display for this placement. Overridable by &#39;labels&#39; in placement configuration. | [optional] 
 **label** | **str** | The localized label for this placement. This is the resolved text after applying internationalization. | [optional] 
 **labels** | **object** | Internationalization labels for this placement. Keys are locale codes, values are localized text. | [optional] 
-**message_type** | **str** | The LTI message type for this placement. Not all placements support all message types. | [optional] 
+**message_type** | **str** | The LTI message type for this placement, as the tool&#39;s configuration gives it, such as &#39;basic-lti-launch-request&#39;, &#39;resource_selection&#39; or &#39;ContentItemSelectionRequest&#39; for LTI 1.1, and &#39;LtiResourceLinkRequest&#39; or &#39;LtiDeepLinkingRequest&#39; for LTI 1.3. Not all placements support all message types. | [optional] 
 **selection_width** | **int** | The width of the iframe or popup for this placement | [optional] 
 **selection_height** | **int** | The height of the iframe or popup for this placement | [optional] 
 **launch_width** | **int** | The width of the launch window. Not standard everywhere yet. | [optional] 

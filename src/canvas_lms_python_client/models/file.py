@@ -20,6 +20,7 @@ import json
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from canvas_lms_python_client.models.lock_info import LockInfo
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
@@ -28,43 +29,43 @@ class File(BaseModel):
     """
     
     """ # noqa: E501
-    size: Optional[StrictInt] = Field(default=None, json_schema_extra={"examples": [4]})
+    id: Optional[StrictInt] = Field(default=None, json_schema_extra={"examples": [569]})
+    folder_id: Optional[StrictInt] = Field(default=None, json_schema_extra={"examples": [4207]})
+    display_name: Optional[StrictStr] = Field(default=None, json_schema_extra={"examples": ["file.txt"]})
+    filename: Optional[StrictStr] = Field(default=None, json_schema_extra={"examples": ["file.txt"]})
     content_type: Optional[StrictStr] = Field(default=None, alias="content-type", json_schema_extra={"examples": ["text/plain"]})
     url: Optional[StrictStr] = Field(default=None, json_schema_extra={"examples": ["http://www.example.com/files/569/download?download_frd=1"]})
-    id: Optional[StrictInt] = Field(default=None, json_schema_extra={"examples": [569]})
-    display_name: Optional[StrictStr] = Field(default=None, json_schema_extra={"examples": ["file.txt"]})
+    size: Optional[StrictInt] = Field(default=None, description="file size in bytes", json_schema_extra={"examples": [43451]})
     created_at: Optional[datetime] = Field(default=None, json_schema_extra={"examples": ["2012-07-06T14:58:50Z"]})
     updated_at: Optional[datetime] = Field(default=None, json_schema_extra={"examples": ["2012-07-06T14:58:50Z"]})
-    category: Optional[StrictStr] = None
-    filename: Optional[StrictStr] = None
-    folder_id: Optional[StrictInt] = None
-    hidden: Optional[StrictBool] = None
-    hidden_for_user: Optional[StrictBool] = None
-    lock_at: Optional[StrictStr] = None
+    unlock_at: Optional[datetime] = Field(default=None, json_schema_extra={"examples": ["2012-07-07T14:58:50Z"]})
     locked: Optional[StrictBool] = None
-    locked_for_user: Optional[StrictBool] = None
-    media_entry_id: Optional[StrictStr] = None
-    mime_class: Optional[StrictStr] = None
-    modified_at: Optional[StrictStr] = None
+    hidden: Optional[StrictBool] = None
+    lock_at: Optional[datetime] = Field(default=None, json_schema_extra={"examples": ["2012-07-20T14:58:50Z"]})
+    hidden_for_user: Optional[StrictBool] = None
+    visibility_level: Optional[StrictStr] = Field(default=None, description="Changes who can access the file. Valid options are 'inherit' (the default), 'course', 'institution', and 'public'. Only valid in course endpoints.", json_schema_extra={"examples": ["course"]})
     thumbnail_url: Optional[StrictStr] = None
-    unlock_at: Optional[StrictStr] = None
+    modified_at: Optional[datetime] = Field(default=None, json_schema_extra={"examples": ["2012-07-06T14:58:50Z"]})
+    mime_class: Optional[StrictStr] = Field(default=None, description="simplified content-type mapping", json_schema_extra={"examples": ["html"]})
+    media_entry_id: Optional[StrictStr] = Field(default=None, description="identifier for file in third-party transcoding service", json_schema_extra={"examples": ["m-3z31gfpPf129dD3sSDF85SwSDFnwe"]})
+    locked_for_user: Optional[StrictBool] = None
+    lock_info: Optional[LockInfo] = None
+    lock_explanation: Optional[StrictStr] = Field(default=None, json_schema_extra={"examples": ["This assignment is locked until September 1 at 12:00am"]})
+    preview_url: Optional[StrictStr] = Field(default=None, description="optional: url to the document preview. This url is specific to the user making the api call. Only included in submission endpoints.")
+    category: Optional[StrictStr] = None
     upload_status: Optional[StrictStr] = None
     instfs_uuid: Optional[Any] = None
     usage_rights: Optional[Dict[str, Any]] = None
     user: Optional[Dict[str, Any]] = None
     uuid: Optional[StrictStr] = None
-    visibility_level: Optional[StrictStr] = None
     canvadoc_session_url: Optional[StrictStr] = None
     is_master_course_child_content: Optional[StrictBool] = None
-    lock_explanation: Optional[StrictStr] = None
-    lock_info: Optional[Dict[str, Any]] = None
     master_course_restrictions: Optional[Dict[str, Any]] = None
-    preview_url: Optional[StrictStr] = None
     restricted_by_master_course: Optional[StrictBool] = None
     view: Optional[StrictBool] = None
     attachment: Optional[Dict[str, Any]] = None
     ok: Optional[StrictBool] = None
-    __properties: ClassVar[List[str]] = ["size", "content-type", "url", "id", "display_name", "created_at", "updated_at", "category", "filename", "folder_id", "hidden", "hidden_for_user", "lock_at", "locked", "locked_for_user", "media_entry_id", "mime_class", "modified_at", "thumbnail_url", "unlock_at", "upload_status", "instfs_uuid", "usage_rights", "user", "uuid", "visibility_level", "canvadoc_session_url", "is_master_course_child_content", "lock_explanation", "lock_info", "master_course_restrictions", "preview_url", "restricted_by_master_course", "view", "attachment", "ok"]
+    __properties: ClassVar[List[str]] = ["id", "folder_id", "display_name", "filename", "content-type", "url", "size", "created_at", "updated_at", "unlock_at", "locked", "hidden", "lock_at", "hidden_for_user", "visibility_level", "thumbnail_url", "modified_at", "mime_class", "media_entry_id", "locked_for_user", "lock_info", "lock_explanation", "preview_url", "category", "upload_status", "instfs_uuid", "usage_rights", "user", "uuid", "canvadoc_session_url", "is_master_course_child_content", "master_course_restrictions", "restricted_by_master_course", "view", "attachment", "ok"]
 
     model_config = ConfigDict(
         validate_by_name=True,
@@ -105,35 +106,13 @@ class File(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of lock_info
+        if self.lock_info:
+            _dict['lock_info'] = self.lock_info.to_dict()
         # set to None if size (nullable) is None
         # and model_fields_set contains the field
         if self.size is None and "size" in self.model_fields_set:
             _dict['size'] = None
-
-        # set to None if folder_id (nullable) is None
-        # and model_fields_set contains the field
-        if self.folder_id is None and "folder_id" in self.model_fields_set:
-            _dict['folder_id'] = None
-
-        # set to None if lock_at (nullable) is None
-        # and model_fields_set contains the field
-        if self.lock_at is None and "lock_at" in self.model_fields_set:
-            _dict['lock_at'] = None
-
-        # set to None if media_entry_id (nullable) is None
-        # and model_fields_set contains the field
-        if self.media_entry_id is None and "media_entry_id" in self.model_fields_set:
-            _dict['media_entry_id'] = None
-
-        # set to None if thumbnail_url (nullable) is None
-        # and model_fields_set contains the field
-        if self.thumbnail_url is None and "thumbnail_url" in self.model_fields_set:
-            _dict['thumbnail_url'] = None
-
-        # set to None if unlock_at (nullable) is None
-        # and model_fields_set contains the field
-        if self.unlock_at is None and "unlock_at" in self.model_fields_set:
-            _dict['unlock_at'] = None
 
         # set to None if instfs_uuid (nullable) is None
         # and model_fields_set contains the field
@@ -162,38 +141,38 @@ class File(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "size": obj.get("size"),
+            "id": obj.get("id"),
+            "folder_id": obj.get("folder_id"),
+            "display_name": obj.get("display_name"),
+            "filename": obj.get("filename"),
             "content-type": obj.get("content-type"),
             "url": obj.get("url"),
-            "id": obj.get("id"),
-            "display_name": obj.get("display_name"),
+            "size": obj.get("size"),
             "created_at": obj.get("created_at"),
             "updated_at": obj.get("updated_at"),
-            "category": obj.get("category"),
-            "filename": obj.get("filename"),
-            "folder_id": obj.get("folder_id"),
-            "hidden": obj.get("hidden"),
-            "hidden_for_user": obj.get("hidden_for_user"),
-            "lock_at": obj.get("lock_at"),
-            "locked": obj.get("locked"),
-            "locked_for_user": obj.get("locked_for_user"),
-            "media_entry_id": obj.get("media_entry_id"),
-            "mime_class": obj.get("mime_class"),
-            "modified_at": obj.get("modified_at"),
-            "thumbnail_url": obj.get("thumbnail_url"),
             "unlock_at": obj.get("unlock_at"),
+            "locked": obj.get("locked"),
+            "hidden": obj.get("hidden"),
+            "lock_at": obj.get("lock_at"),
+            "hidden_for_user": obj.get("hidden_for_user"),
+            "visibility_level": obj.get("visibility_level"),
+            "thumbnail_url": obj.get("thumbnail_url"),
+            "modified_at": obj.get("modified_at"),
+            "mime_class": obj.get("mime_class"),
+            "media_entry_id": obj.get("media_entry_id"),
+            "locked_for_user": obj.get("locked_for_user"),
+            "lock_info": LockInfo.from_dict(obj["lock_info"]) if obj.get("lock_info") is not None else None,
+            "lock_explanation": obj.get("lock_explanation"),
+            "preview_url": obj.get("preview_url"),
+            "category": obj.get("category"),
             "upload_status": obj.get("upload_status"),
             "instfs_uuid": obj.get("instfs_uuid"),
             "usage_rights": obj.get("usage_rights"),
             "user": obj.get("user"),
             "uuid": obj.get("uuid"),
-            "visibility_level": obj.get("visibility_level"),
             "canvadoc_session_url": obj.get("canvadoc_session_url"),
             "is_master_course_child_content": obj.get("is_master_course_child_content"),
-            "lock_explanation": obj.get("lock_explanation"),
-            "lock_info": obj.get("lock_info"),
             "master_course_restrictions": obj.get("master_course_restrictions"),
-            "preview_url": obj.get("preview_url"),
             "restricted_by_master_course": obj.get("restricted_by_master_course"),
             "view": obj.get("view"),
             "attachment": obj.get("attachment"),

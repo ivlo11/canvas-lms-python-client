@@ -17,8 +17,10 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
-from typing import Any, ClassVar, Dict, List, Optional, Union
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, field_validator
+from typing import Any, ClassVar, Dict, List, Optional
+from canvas_lms_python_client.models.completion_requirement import CompletionRequirement
+from canvas_lms_python_client.models.content_details import ContentDetails
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
@@ -27,37 +29,39 @@ class ModuleItem(BaseModel):
     """
     
     """ # noqa: E501
-    id: Optional[StrictInt] = Field(default=None, description="the ID of the module item", json_schema_extra={"examples": [5]})
-    duration: Optional[StrictInt] = Field(default=None, description="the duration of the module item", json_schema_extra={"examples": [5]})
-    course_pace_id: Optional[StrictInt] = Field(default=None, description="the course pace id of the module item", json_schema_extra={"examples": [5]})
-    root_account_id: Optional[StrictInt] = Field(default=None, description="the root account id of the module item", json_schema_extra={"examples": [5]})
-    module_item_id: Optional[StrictInt] = Field(default=None, description="the module item id of the module item", json_schema_extra={"examples": [5]})
-    assignment_title: Optional[StrictStr] = Field(default=None, description="The title of the item assignment", json_schema_extra={"examples": ["Assignment 9"]})
-    points_possible: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="The points of the item", json_schema_extra={"examples": [10.0]})
-    assignment_link: Optional[StrictStr] = Field(default=None, description="The link of the item assignment", json_schema_extra={"examples": ["/courses/105/modules/items/264"]})
-    position: Optional[StrictInt] = Field(default=None, description="the current position of the module item", json_schema_extra={"examples": [5]})
-    module_item_type: Optional[StrictStr] = Field(default=None, description="The module item type of the item assignment", json_schema_extra={"examples": ["Assignment"]})
-    published: Optional[StrictBool] = Field(default=None, description="published boolean value for course pace", json_schema_extra={"examples": [True]})
-    completion_requirement: Optional[Dict[str, Any]] = None
-    content_details: Optional[Dict[str, Any]] = None
-    content_id: Optional[StrictInt] = None
+    id: Optional[StrictInt] = Field(default=None, description="the unique identifier for the module item", json_schema_extra={"examples": [768]})
+    module_id: Optional[StrictInt] = Field(default=None, description="the id of the Module this item appears in", json_schema_extra={"examples": [123]})
+    position: Optional[StrictInt] = Field(default=None, description="the position of this item in the module (1-based)", json_schema_extra={"examples": [1]})
+    title: Optional[StrictStr] = Field(default=None, description="the title of this item", json_schema_extra={"examples": ["Square Roots: Irrational numbers or boxy vegetables?"]})
+    indent: Optional[StrictInt] = Field(default=None, description="0-based indent level; module items may be indented to show a hierarchy", json_schema_extra={"examples": [0]})
+    type: Optional[StrictStr] = Field(default=None, description="the type of object referred to one of 'File', 'Page', 'Discussion', 'Assignment', 'Quiz', 'SubHeader', 'ExternalUrl', 'ExternalTool'", json_schema_extra={"examples": ["Assignment"]})
+    content_id: Optional[StrictInt] = Field(default=None, description="the id of the object referred to applies to 'File', 'Discussion', 'Assignment', 'Quiz', 'ExternalTool' types", json_schema_extra={"examples": [1337]})
+    html_url: Optional[StrictStr] = Field(default=None, description="link to the item in Canvas", json_schema_extra={"examples": ["https://canvas.example.edu/courses/222/modules/items/768"]})
+    url: Optional[StrictStr] = Field(default=None, description="(Optional) link to the Canvas API object, if applicable", json_schema_extra={"examples": ["https://canvas.example.edu/api/v1/courses/222/assignments/987"]})
+    page_url: Optional[StrictStr] = Field(default=None, description="(only for 'Page' type) unique locator for the linked wiki page", json_schema_extra={"examples": ["my-page-title"]})
+    external_url: Optional[StrictStr] = Field(default=None, description="(only for 'ExternalUrl' and 'ExternalTool' types) external url that the item points to", json_schema_extra={"examples": ["https://www.example.com/externalurl"]})
+    new_tab: Optional[StrictBool] = Field(default=None, description="(only for 'ExternalTool' type) whether the external tool opens in a new tab")
+    completion_requirement: Optional[CompletionRequirement] = None
+    content_details: Optional[ContentDetails] = None
+    published: Optional[StrictBool] = Field(default=None, description="(Optional) Whether this module item is published. This field is present only if the caller has permission to view unpublished items.", json_schema_extra={"examples": [True]})
     estimated_duration: Optional[StrictStr] = None
-    external_url: Optional[StrictStr] = None
-    html_url: Optional[StrictStr] = None
-    indent: Optional[StrictInt] = None
     mastery_paths: Optional[Dict[str, Any]] = None
-    module_id: Optional[StrictInt] = None
-    new_tab: Optional[StrictBool] = None
-    page_url: Optional[StrictStr] = None
     publish_at: Optional[Any] = None
     quiz_lti: Optional[StrictBool] = None
-    title: Optional[StrictStr] = None
-    type: Optional[StrictStr] = None
     unpublishable: Optional[StrictBool] = None
-    url: Optional[StrictStr] = None
     created: Optional[List[Dict[str, Any]]] = None
     errors: Optional[List[Dict[str, Any]]] = None
-    __properties: ClassVar[List[str]] = ["id", "duration", "course_pace_id", "root_account_id", "module_item_id", "assignment_title", "points_possible", "assignment_link", "position", "module_item_type", "published", "completion_requirement", "content_details", "content_id", "estimated_duration", "external_url", "html_url", "indent", "mastery_paths", "module_id", "new_tab", "page_url", "publish_at", "quiz_lti", "title", "type", "unpublishable", "url", "created", "errors"]
+    __properties: ClassVar[List[str]] = ["id", "module_id", "position", "title", "indent", "type", "content_id", "html_url", "url", "page_url", "external_url", "new_tab", "completion_requirement", "content_details", "published", "estimated_duration", "mastery_paths", "publish_at", "quiz_lti", "unpublishable", "created", "errors"]
+
+    @field_validator('type')
+    def type_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['File', 'Page', 'Discussion', 'Assignment', 'Quiz', 'SubHeader', 'ExternalUrl', 'ExternalTool']):
+            raise ValueError("must be one of enum values ('File', 'Page', 'Discussion', 'Assignment', 'Quiz', 'SubHeader', 'ExternalUrl', 'ExternalTool')")
+        return value
 
     model_config = ConfigDict(
         validate_by_name=True,
@@ -98,6 +102,12 @@ class ModuleItem(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of completion_requirement
+        if self.completion_requirement:
+            _dict['completion_requirement'] = self.completion_requirement.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of content_details
+        if self.content_details:
+            _dict['content_details'] = self.content_details.to_dict()
         # set to None if position (nullable) is None
         # and model_fields_set contains the field
         if self.position is None and "position" in self.model_fields_set:
@@ -108,20 +118,10 @@ class ModuleItem(BaseModel):
         if self.estimated_duration is None and "estimated_duration" in self.model_fields_set:
             _dict['estimated_duration'] = None
 
-        # set to None if external_url (nullable) is None
-        # and model_fields_set contains the field
-        if self.external_url is None and "external_url" in self.model_fields_set:
-            _dict['external_url'] = None
-
         # set to None if mastery_paths (nullable) is None
         # and model_fields_set contains the field
         if self.mastery_paths is None and "mastery_paths" in self.model_fields_set:
             _dict['mastery_paths'] = None
-
-        # set to None if new_tab (nullable) is None
-        # and model_fields_set contains the field
-        if self.new_tab is None and "new_tab" in self.model_fields_set:
-            _dict['new_tab'] = None
 
         # set to None if publish_at (nullable) is None
         # and model_fields_set contains the field
@@ -141,33 +141,25 @@ class ModuleItem(BaseModel):
 
         _obj = cls.model_validate({
             "id": obj.get("id"),
-            "duration": obj.get("duration"),
-            "course_pace_id": obj.get("course_pace_id"),
-            "root_account_id": obj.get("root_account_id"),
-            "module_item_id": obj.get("module_item_id"),
-            "assignment_title": obj.get("assignment_title"),
-            "points_possible": obj.get("points_possible"),
-            "assignment_link": obj.get("assignment_link"),
-            "position": obj.get("position"),
-            "module_item_type": obj.get("module_item_type"),
-            "published": obj.get("published"),
-            "completion_requirement": obj.get("completion_requirement"),
-            "content_details": obj.get("content_details"),
-            "content_id": obj.get("content_id"),
-            "estimated_duration": obj.get("estimated_duration"),
-            "external_url": obj.get("external_url"),
-            "html_url": obj.get("html_url"),
-            "indent": obj.get("indent"),
-            "mastery_paths": obj.get("mastery_paths"),
             "module_id": obj.get("module_id"),
-            "new_tab": obj.get("new_tab"),
+            "position": obj.get("position"),
+            "title": obj.get("title"),
+            "indent": obj.get("indent"),
+            "type": obj.get("type"),
+            "content_id": obj.get("content_id"),
+            "html_url": obj.get("html_url"),
+            "url": obj.get("url"),
             "page_url": obj.get("page_url"),
+            "external_url": obj.get("external_url"),
+            "new_tab": obj.get("new_tab"),
+            "completion_requirement": CompletionRequirement.from_dict(obj["completion_requirement"]) if obj.get("completion_requirement") is not None else None,
+            "content_details": ContentDetails.from_dict(obj["content_details"]) if obj.get("content_details") is not None else None,
+            "published": obj.get("published"),
+            "estimated_duration": obj.get("estimated_duration"),
+            "mastery_paths": obj.get("mastery_paths"),
             "publish_at": obj.get("publish_at"),
             "quiz_lti": obj.get("quiz_lti"),
-            "title": obj.get("title"),
-            "type": obj.get("type"),
             "unpublishable": obj.get("unpublishable"),
-            "url": obj.get("url"),
             "created": obj.get("created"),
             "errors": obj.get("errors")
         })

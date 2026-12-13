@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from typing import Optional, Set
 from typing_extensions import Self
@@ -35,6 +35,16 @@ class LtiPlacementOverlay(BaseModel):
     icon_url: Optional[StrictStr] = Field(default=None, description="Default icon URL. Not valid for all placements. Overrides tool-level icon_url.", json_schema_extra={"examples": ["https://mytool.com/icon.png"]})
     default: Optional[StrictStr] = Field(default=None, description="Default display state for course_navigation. If 'enabled', will show in course sidebar. If 'disabled', will be hidden.", json_schema_extra={"examples": ["disabled"]})
     __properties: ClassVar[List[str]] = ["text", "target_link_uri", "message_type", "launch_height", "launch_width", "icon_url", "default"]
+
+    @field_validator('message_type')
+    def message_type_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['LtiResourceLinkRequest', 'LtiDeepLinkingRequest']):
+            raise ValueError("must be one of enum values ('LtiResourceLinkRequest', 'LtiDeepLinkingRequest')")
+        return value
 
     model_config = ConfigDict(
         validate_by_name=True,

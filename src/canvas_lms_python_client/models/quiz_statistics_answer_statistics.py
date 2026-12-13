@@ -30,7 +30,7 @@ class QuizStatisticsAnswerStatistics(BaseModel):
     """ # noqa: E501
     id: Optional[QuizStatisticsAnswerStatisticsId] = None
     text: Optional[StrictStr] = Field(default=None, description="The text attached to the answer.", json_schema_extra={"examples": ["Blue."]})
-    weight: Optional[StrictInt] = Field(default=None, description="An integer to determine correctness of the answer. Incorrect answers should be 0, correct answers should 100", json_schema_extra={"examples": [100]})
+    weight: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="An integer to determine correctness of the answer. Incorrect answers should be 0, correct answers should 100", json_schema_extra={"examples": [100]})
     responses: Optional[StrictInt] = Field(default=None, description="Number of students who have chosen this answer.", json_schema_extra={"examples": [2]})
     correct: Optional[StrictBool] = None
     full_credit: Optional[StrictBool] = None

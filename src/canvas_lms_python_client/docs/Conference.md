@@ -10,7 +10,7 @@ Name | Type | Description | Notes
 **conference_type** | **str** | The type of conference | [optional] 
 **conference_key** | **str** | The 3rd party&#39;s ID for the conference | [optional] 
 **description** | **str** | The description for the conference | [optional] 
-**duration** | **int** | The expected duration the conference is supposed to last | [optional] 
+**duration** | **float** | The expected duration the conference is supposed to last | [optional] 
 **ended_at** | **datetime** | The date that the conference ended at, null if it hasn&#39;t ended | [optional] 
 **started_at** | **datetime** | The date the conference started at, null if it hasn&#39;t started | [optional] 
 **title** | **str** | The title of the conference | [optional] 

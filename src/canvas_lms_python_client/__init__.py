@@ -262,6 +262,7 @@ __all__ = [
     "AssignmentOverridesCreateRequestAssignmentOverride",
     "AssignmentOverridesUpdateRequest",
     "AssignmentOverridesUpdateRequestAssignmentOverride",
+    "AssignmentRubricRating",
     "AssignmentsApiCreateRequest",
     "AssignmentsApiCreateRequestAssignment",
     "AssignmentsApiDuplicateRequest",
@@ -402,12 +403,17 @@ __all__ = [
     "CourseNicknamesClearResponse",
     "CourseNicknamesUpdateRequest",
     "CoursePace",
+    "CoursePaceModule",
+    "CoursePaceModuleItem",
     "CoursePacesCreateRequest",
     "CoursePacesUpdateRequest",
     "CourseProgress",
     "CourseQuizExtension",
     "CourseQuizExtensionsCreateRequest",
     "CourseQuizExtensionsCreateResponse",
+    "CourseReport",
+    "CourseReportParameters",
+    "CourseReportParametersEnrollmentTermId",
     "CourseReportsCreateRequest",
     "CoursesActivityStreamSummaryResponse",
     "CoursesApiSettingsResponse",
@@ -611,14 +617,21 @@ __all__ = [
     "License",
     "LineItem",
     "ListLtiRegistrationsResponse",
+    "LiveAssessmentResult",
     "LiveAssessmentsAssessmentsCreateResponse",
     "LiveAssessmentsAssessmentsIndexResponse",
+    "LmgbUserDetails",
+    "LmgbUserDetailsCourse",
+    "LmgbUserDetailsUser",
+    "LmgbUserDetailsUserSectionsInner",
     "LockInfo",
     "LockInfoContextModule",
     "Login",
+    "LtiAccount",
     "LtiAssignment",
     "LtiContextControl",
     "LtiDeployment",
+    "LtiFeatureFlag",
     "LtiImsAssetProcessorCreateReportResponse",
     "LtiImsAssetProcessorEulaCreateAcceptanceResponse",
     "LtiImsAssetProcessorEulaUpdateToolEulaResponse",
@@ -634,6 +647,7 @@ __all__ = [
     "LtiPlacement",
     "LtiPlacementLaunchDefinition",
     "LtiPlacementOverlay",
+    "LtiProgress",
     "LtiRegistration",
     "LtiRegistrationAccountBinding",
     "LtiRegistrationCreatedBy",
@@ -643,6 +657,7 @@ __all__ = [
     "LtiResourceLink",
     "LtiSubmission",
     "LtiSubmissionEulaAgreementTimestamp",
+    "LtiSubmissionFile",
     "LtiSubmissionUserId",
     "LtiSubscriptionsCreateResponse",
     "LtiToolConfiguration",
@@ -712,6 +727,7 @@ __all__ = [
     "OutcomePathPart",
     "OutcomeProficiencyApiCreateRequest",
     "OutcomeResult",
+    "OutcomeResultAlignment",
     "OutcomeResultsContributingScoresResponse",
     "OutcomeResultsEnqueueOutcomeRollupCalculationRequest",
     "OutcomeResultsIndexResponse",
@@ -874,7 +890,6 @@ __all__ = [
     "RegistrationsValidateLtiConfigurationRequest",
     "Report",
     "ReportParameters",
-    "ReportParametersEnrollmentTermId",
     "ResourceLinksBulkCreateRequest",
     "ResourceLinksCreateRequest",
     "ResourceLinksUpdateRequest",
@@ -1311,6 +1326,7 @@ from canvas_lms_python_client.models.assignment_overrides_create_request import 
 from canvas_lms_python_client.models.assignment_overrides_create_request_assignment_override import AssignmentOverridesCreateRequestAssignmentOverride as AssignmentOverridesCreateRequestAssignmentOverride
 from canvas_lms_python_client.models.assignment_overrides_update_request import AssignmentOverridesUpdateRequest as AssignmentOverridesUpdateRequest
 from canvas_lms_python_client.models.assignment_overrides_update_request_assignment_override import AssignmentOverridesUpdateRequestAssignmentOverride as AssignmentOverridesUpdateRequestAssignmentOverride
+from canvas_lms_python_client.models.assignment_rubric_rating import AssignmentRubricRating as AssignmentRubricRating
 from canvas_lms_python_client.models.assignments_api_create_request import AssignmentsApiCreateRequest as AssignmentsApiCreateRequest
 from canvas_lms_python_client.models.assignments_api_create_request_assignment import AssignmentsApiCreateRequestAssignment as AssignmentsApiCreateRequestAssignment
 from canvas_lms_python_client.models.assignments_api_duplicate_request import AssignmentsApiDuplicateRequest as AssignmentsApiDuplicateRequest
@@ -1451,12 +1467,17 @@ from canvas_lms_python_client.models.course_nickname import CourseNickname as Co
 from canvas_lms_python_client.models.course_nicknames_clear_response import CourseNicknamesClearResponse as CourseNicknamesClearResponse
 from canvas_lms_python_client.models.course_nicknames_update_request import CourseNicknamesUpdateRequest as CourseNicknamesUpdateRequest
 from canvas_lms_python_client.models.course_pace import CoursePace as CoursePace
+from canvas_lms_python_client.models.course_pace_module import CoursePaceModule as CoursePaceModule
+from canvas_lms_python_client.models.course_pace_module_item import CoursePaceModuleItem as CoursePaceModuleItem
 from canvas_lms_python_client.models.course_paces_create_request import CoursePacesCreateRequest as CoursePacesCreateRequest
 from canvas_lms_python_client.models.course_paces_update_request import CoursePacesUpdateRequest as CoursePacesUpdateRequest
 from canvas_lms_python_client.models.course_progress import CourseProgress as CourseProgress
 from canvas_lms_python_client.models.course_quiz_extension import CourseQuizExtension as CourseQuizExtension
 from canvas_lms_python_client.models.course_quiz_extensions_create_request import CourseQuizExtensionsCreateRequest as CourseQuizExtensionsCreateRequest
 from canvas_lms_python_client.models.course_quiz_extensions_create_response import CourseQuizExtensionsCreateResponse as CourseQuizExtensionsCreateResponse
+from canvas_lms_python_client.models.course_report import CourseReport as CourseReport
+from canvas_lms_python_client.models.course_report_parameters import CourseReportParameters as CourseReportParameters
+from canvas_lms_python_client.models.course_report_parameters_enrollment_term_id import CourseReportParametersEnrollmentTermId as CourseReportParametersEnrollmentTermId
 from canvas_lms_python_client.models.course_reports_create_request import CourseReportsCreateRequest as CourseReportsCreateRequest
 from canvas_lms_python_client.models.courses_activity_stream_summary_response import CoursesActivityStreamSummaryResponse as CoursesActivityStreamSummaryResponse
 from canvas_lms_python_client.models.courses_api_settings_response import CoursesApiSettingsResponse as CoursesApiSettingsResponse
@@ -1660,14 +1681,21 @@ from canvas_lms_python_client.models.learning_object_dates_update_request_peer_r
 from canvas_lms_python_client.models.license import License as License
 from canvas_lms_python_client.models.line_item import LineItem as LineItem
 from canvas_lms_python_client.models.list_lti_registrations_response import ListLtiRegistrationsResponse as ListLtiRegistrationsResponse
+from canvas_lms_python_client.models.live_assessment_result import LiveAssessmentResult as LiveAssessmentResult
 from canvas_lms_python_client.models.live_assessments_assessments_create_response import LiveAssessmentsAssessmentsCreateResponse as LiveAssessmentsAssessmentsCreateResponse
 from canvas_lms_python_client.models.live_assessments_assessments_index_response import LiveAssessmentsAssessmentsIndexResponse as LiveAssessmentsAssessmentsIndexResponse
+from canvas_lms_python_client.models.lmgb_user_details import LmgbUserDetails as LmgbUserDetails
+from canvas_lms_python_client.models.lmgb_user_details_course import LmgbUserDetailsCourse as LmgbUserDetailsCourse
+from canvas_lms_python_client.models.lmgb_user_details_user import LmgbUserDetailsUser as LmgbUserDetailsUser
+from canvas_lms_python_client.models.lmgb_user_details_user_sections_inner import LmgbUserDetailsUserSectionsInner as LmgbUserDetailsUserSectionsInner
 from canvas_lms_python_client.models.lock_info import LockInfo as LockInfo
 from canvas_lms_python_client.models.lock_info_context_module import LockInfoContextModule as LockInfoContextModule
 from canvas_lms_python_client.models.login import Login as Login
+from canvas_lms_python_client.models.lti_account import LtiAccount as LtiAccount
 from canvas_lms_python_client.models.lti_assignment import LtiAssignment as LtiAssignment
 from canvas_lms_python_client.models.lti_context_control import LtiContextControl as LtiContextControl
 from canvas_lms_python_client.models.lti_deployment import LtiDeployment as LtiDeployment
+from canvas_lms_python_client.models.lti_feature_flag import LtiFeatureFlag as LtiFeatureFlag
 from canvas_lms_python_client.models.lti_ims_asset_processor_create_report_response import LtiImsAssetProcessorCreateReportResponse as LtiImsAssetProcessorCreateReportResponse
 from canvas_lms_python_client.models.lti_ims_asset_processor_eula_create_acceptance_response import LtiImsAssetProcessorEulaCreateAcceptanceResponse as LtiImsAssetProcessorEulaCreateAcceptanceResponse
 from canvas_lms_python_client.models.lti_ims_asset_processor_eula_update_tool_eula_response import LtiImsAssetProcessorEulaUpdateToolEulaResponse as LtiImsAssetProcessorEulaUpdateToolEulaResponse
@@ -1683,6 +1711,7 @@ from canvas_lms_python_client.models.lti_overlay_version import LtiOverlayVersio
 from canvas_lms_python_client.models.lti_placement import LtiPlacement as LtiPlacement
 from canvas_lms_python_client.models.lti_placement_launch_definition import LtiPlacementLaunchDefinition as LtiPlacementLaunchDefinition
 from canvas_lms_python_client.models.lti_placement_overlay import LtiPlacementOverlay as LtiPlacementOverlay
+from canvas_lms_python_client.models.lti_progress import LtiProgress as LtiProgress
 from canvas_lms_python_client.models.lti_registration import LtiRegistration as LtiRegistration
 from canvas_lms_python_client.models.lti_registration_account_binding import LtiRegistrationAccountBinding as LtiRegistrationAccountBinding
 from canvas_lms_python_client.models.lti_registration_created_by import LtiRegistrationCreatedBy as LtiRegistrationCreatedBy
@@ -1692,6 +1721,7 @@ from canvas_lms_python_client.models.lti_registration_update_request import LtiR
 from canvas_lms_python_client.models.lti_resource_link import LtiResourceLink as LtiResourceLink
 from canvas_lms_python_client.models.lti_submission import LtiSubmission as LtiSubmission
 from canvas_lms_python_client.models.lti_submission_eula_agreement_timestamp import LtiSubmissionEulaAgreementTimestamp as LtiSubmissionEulaAgreementTimestamp
+from canvas_lms_python_client.models.lti_submission_file import LtiSubmissionFile as LtiSubmissionFile
 from canvas_lms_python_client.models.lti_submission_user_id import LtiSubmissionUserId as LtiSubmissionUserId
 from canvas_lms_python_client.models.lti_subscriptions_create_response import LtiSubscriptionsCreateResponse as LtiSubscriptionsCreateResponse
 from canvas_lms_python_client.models.lti_tool_configuration import LtiToolConfiguration as LtiToolConfiguration
@@ -1761,6 +1791,7 @@ from canvas_lms_python_client.models.outcome_path import OutcomePath as OutcomeP
 from canvas_lms_python_client.models.outcome_path_part import OutcomePathPart as OutcomePathPart
 from canvas_lms_python_client.models.outcome_proficiency_api_create_request import OutcomeProficiencyApiCreateRequest as OutcomeProficiencyApiCreateRequest
 from canvas_lms_python_client.models.outcome_result import OutcomeResult as OutcomeResult
+from canvas_lms_python_client.models.outcome_result_alignment import OutcomeResultAlignment as OutcomeResultAlignment
 from canvas_lms_python_client.models.outcome_results_contributing_scores_response import OutcomeResultsContributingScoresResponse as OutcomeResultsContributingScoresResponse
 from canvas_lms_python_client.models.outcome_results_enqueue_outcome_rollup_calculation_request import OutcomeResultsEnqueueOutcomeRollupCalculationRequest as OutcomeResultsEnqueueOutcomeRollupCalculationRequest
 from canvas_lms_python_client.models.outcome_results_index_response import OutcomeResultsIndexResponse as OutcomeResultsIndexResponse
@@ -1923,7 +1954,6 @@ from canvas_lms_python_client.models.registrations_update_request_overlay import
 from canvas_lms_python_client.models.registrations_validate_lti_configuration_request import RegistrationsValidateLtiConfigurationRequest as RegistrationsValidateLtiConfigurationRequest
 from canvas_lms_python_client.models.report import Report as Report
 from canvas_lms_python_client.models.report_parameters import ReportParameters as ReportParameters
-from canvas_lms_python_client.models.report_parameters_enrollment_term_id import ReportParametersEnrollmentTermId as ReportParametersEnrollmentTermId
 from canvas_lms_python_client.models.resource_links_bulk_create_request import ResourceLinksBulkCreateRequest as ResourceLinksBulkCreateRequest
 from canvas_lms_python_client.models.resource_links_create_request import ResourceLinksCreateRequest as ResourceLinksCreateRequest
 from canvas_lms_python_client.models.resource_links_update_request import ResourceLinksUpdateRequest as ResourceLinksUpdateRequest

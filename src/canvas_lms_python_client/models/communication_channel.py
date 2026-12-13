@@ -35,7 +35,7 @@ class CommunicationChannel(BaseModel):
     user_id: Optional[StrictInt] = Field(default=None, description="The ID of the user that owns this communication channel.", json_schema_extra={"examples": [1]})
     bounce_count: Optional[StrictInt] = Field(default=None, description="The number of bounces the channel has experienced. This is reset if the channel sends successfully.", json_schema_extra={"examples": [0]})
     last_bounce_at: Optional[datetime] = Field(default=None, description="The time the last bounce occurred.", json_schema_extra={"examples": ["2012-05-30T17:00:00Z"]})
-    workflow_state: Optional[StrictStr] = Field(default=None, description="The current state of the communication channel. Possible values are: 'unconfirmed' or 'active'.", json_schema_extra={"examples": ["active"]})
+    workflow_state: Optional[StrictStr] = Field(default=None, description="The current state of the communication channel. Possible values are: 'unconfirmed', 'active' or 'retired'.", json_schema_extra={"examples": ["active"]})
     created_at: Optional[StrictStr] = None
     last_bounce_summary: Optional[Any] = None
     last_suppression_bounce_at: Optional[StrictStr] = None
@@ -59,8 +59,8 @@ class CommunicationChannel(BaseModel):
         if value is None:
             return value
 
-        if value not in set(['unconfirmed', 'active']):
-            raise ValueError("must be one of enum values ('unconfirmed', 'active')")
+        if value not in set(['unconfirmed', 'active', 'retired']):
+            raise ValueError("must be one of enum values ('unconfirmed', 'active', 'retired')")
         return value
 
     model_config = ConfigDict(

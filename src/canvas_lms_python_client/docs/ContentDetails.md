@@ -6,7 +6,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**points_possible** | **int** |  | [optional] 
+**points_possible** | **float** |  | [optional] 
 **due_at** | **datetime** |  | [optional] 
 **unlock_at** | **datetime** |  | [optional] 
 **lock_at** | **datetime** |  | [optional] 

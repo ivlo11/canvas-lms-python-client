@@ -8,7 +8,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **id** | **int** | the id of the Assignment Group | [optional] 
 **name** | **str** | the name of the Assignment Group | [optional] 
-**group_weight** | **int** | the weight of the Assignment Group | [optional] 
+**group_weight** | **float** | the weight of the Assignment Group | [optional] 
 **sis_source_id** | **str** | the sis source id of the Assignment Group | [optional] 
 **integration_data** | **object** | the integration data of the Assignment Group | [optional] 
 

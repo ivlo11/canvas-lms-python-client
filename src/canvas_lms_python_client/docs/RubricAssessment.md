@@ -9,7 +9,7 @@ Name | Type | Description | Notes
 **id** | **int** | the ID of the rubric | [optional] 
 **rubric_id** | **int** | the rubric the assessment belongs to | [optional] 
 **rubric_association_id** | **int** |  | [optional] 
-**score** | **int** |  | [optional] 
+**score** | **float** |  | [optional] 
 **artifact_type** | **str** | the object of the assessment | [optional] 
 **artifact_id** | **int** | the id of the object of the assessment | [optional] 
 **artifact_attempt** | **int** | the current number of attempts made on the object of the assessment | [optional] 

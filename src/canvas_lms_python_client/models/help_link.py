@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
@@ -37,6 +37,16 @@ class HelpLink(BaseModel):
     is_featured: Optional[StrictBool] = None
     is_new: Optional[StrictBool] = None
     __properties: ClassVar[List[str]] = ["id", "text", "subtext", "url", "type", "available_to", "feature_headline", "is_featured", "is_new"]
+
+    @field_validator('type')
+    def type_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['default', 'custom']):
+            raise ValueError("must be one of enum values ('default', 'custom')")
+        return value
 
     model_config = ConfigDict(
         validate_by_name=True,

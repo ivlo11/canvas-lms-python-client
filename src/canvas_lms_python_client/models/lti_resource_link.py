@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
@@ -46,6 +46,46 @@ class LtiResourceLink(BaseModel):
     custom: Optional[Dict[str, Any]] = None
     root_account_id: Optional[StrictInt] = None
     __properties: ClassVar[List[str]] = ["id", "context_id", "context_type", "context_external_tool_id", "resource_type", "canvas_launch_url", "resource_link_uuid", "lookup_uuid", "title", "url", "lti_1_1_id", "created_at", "updated_at", "workflow_state", "associated_content_type", "associated_content_id", "custom", "root_account_id"]
+
+    @field_validator('context_type')
+    def context_type_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['Course', 'Assignment', 'Collaboration']):
+            raise ValueError("must be one of enum values ('Course', 'Assignment', 'Collaboration')")
+        return value
+
+    @field_validator('resource_type')
+    def resource_type_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['assignment', 'module_item', 'collaboration', 'rich_content']):
+            raise ValueError("must be one of enum values ('assignment', 'module_item', 'collaboration', 'rich_content')")
+        return value
+
+    @field_validator('workflow_state')
+    def workflow_state_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['active', 'deleted']):
+            raise ValueError("must be one of enum values ('active', 'deleted')")
+        return value
+
+    @field_validator('associated_content_type')
+    def associated_content_type_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['ModuleItem']):
+            raise ValueError("must be one of enum values ('ModuleItem')")
+        return value
 
     model_config = ConfigDict(
         validate_by_name=True,

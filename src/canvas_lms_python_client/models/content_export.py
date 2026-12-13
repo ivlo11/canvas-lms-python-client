@@ -31,7 +31,7 @@ class ContentExport(BaseModel):
     """ # noqa: E501
     id: Optional[StrictInt] = Field(default=None, description="the unique identifier for the export", json_schema_extra={"examples": [101]})
     created_at: Optional[datetime] = Field(default=None, description="the date and time this export was requested", json_schema_extra={"examples": ["2014-01-01T00:00:00Z"]})
-    export_type: Optional[StrictStr] = Field(default=None, description="the type of content migration: 'common_cartridge' or 'qti'", json_schema_extra={"examples": ["common_cartridge"]})
+    export_type: Optional[StrictStr] = Field(default=None, description="the type of content migration: 'common_cartridge', 'qti', 'zip', 'user_data', 'quizzes2' or 'web_zip'", json_schema_extra={"examples": ["common_cartridge"]})
     attachment: Optional[File] = None
     progress_url: Optional[StrictStr] = Field(default=None, description="The api endpoint for polling the current progress", json_schema_extra={"examples": ["https://example.com/api/v1/progress/4"]})
     user_id: Optional[StrictInt] = Field(default=None, description="The ID of the user who started the export", json_schema_extra={"examples": [4]})
@@ -47,8 +47,8 @@ class ContentExport(BaseModel):
         if value is None:
             return value
 
-        if value not in set(['common_cartridge', 'qti']):
-            raise ValueError("must be one of enum values ('common_cartridge', 'qti')")
+        if value not in set(['common_cartridge', 'qti', 'zip', 'user_data', 'quizzes2', 'web_zip']):
+            raise ValueError("must be one of enum values ('common_cartridge', 'qti', 'zip', 'user_data', 'quizzes2', 'web_zip')")
         return value
 
     @field_validator('workflow_state')
@@ -57,8 +57,8 @@ class ContentExport(BaseModel):
         if value is None:
             return value
 
-        if value not in set(['created', 'exporting', 'exported', 'failed']):
-            raise ValueError("must be one of enum values ('created', 'exporting', 'exported', 'failed')")
+        if value not in set(['created', 'exporting', 'exported', 'failed', 'waiting_for_external_tool', 'deleted', 'exported_for_course_copy']):
+            raise ValueError("must be one of enum values ('created', 'exporting', 'exported', 'failed', 'waiting_for_external_tool', 'deleted', 'exported_for_course_copy')")
         return value
 
     model_config = ConfigDict(

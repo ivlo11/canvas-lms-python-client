@@ -22,6 +22,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, Stric
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from canvas_lms_python_client.models.file import File
 from canvas_lms_python_client.models.report_parameters import ReportParameters
+from canvas_lms_python_client.models.user import User
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
@@ -31,22 +32,22 @@ class Report(BaseModel):
     Report
     """ # noqa: E501
     id: Optional[StrictInt] = Field(default=None, description="The unique identifier for the report.", json_schema_extra={"examples": [1]})
+    report: Optional[StrictStr] = Field(default=None, description="The type of report.", json_schema_extra={"examples": ["sis_export_csv"]})
     file_url: Optional[StrictStr] = Field(default=None, description="The url to the report download.", json_schema_extra={"examples": ["https://example.com/some/path"]})
     attachment: Optional[File] = None
     status: Optional[StrictStr] = Field(default=None, description="The status of the report", json_schema_extra={"examples": ["complete"]})
     created_at: Optional[datetime] = Field(default=None, description="The date and time the report was created.", json_schema_extra={"examples": ["2013-12-01T23:59:00-06:00"]})
     started_at: Optional[datetime] = Field(default=None, description="The date and time the report started processing.", json_schema_extra={"examples": ["2013-12-02T00:03:21-06:00"]})
     ended_at: Optional[datetime] = Field(default=None, description="The date and time the report finished processing.", json_schema_extra={"examples": ["2013-12-02T00:03:21-06:00"]})
+    run_time: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="The time (in seconds) the report has been waiting to run, has been running so far, or took to run to completion, depending on its current state.", json_schema_extra={"examples": [33.3]})
     parameters: Optional[ReportParameters] = None
     progress: Optional[StrictInt] = Field(default=None, description="The progress of the report", json_schema_extra={"examples": [100]})
-    current_line: Optional[Any] = None
+    current_line: Optional[StrictInt] = Field(default=None, description="This is the current line count being written to the report. It updates every 1000 records.", json_schema_extra={"examples": [12000]})
+    user: Optional[User] = None
     message: Optional[Any] = None
-    report: Optional[StrictStr] = None
-    run_time: Optional[Union[StrictFloat, StrictInt]] = None
-    user: Optional[Dict[str, Any]] = None
     course_id: Optional[StrictInt] = None
     report_type: Optional[StrictStr] = None
-    __properties: ClassVar[List[str]] = ["id", "file_url", "attachment", "status", "created_at", "started_at", "ended_at", "parameters", "progress", "current_line", "message", "report", "run_time", "user", "course_id", "report_type"]
+    __properties: ClassVar[List[str]] = ["id", "report", "file_url", "attachment", "status", "created_at", "started_at", "ended_at", "run_time", "parameters", "progress", "current_line", "user", "message", "course_id", "report_type"]
 
     model_config = ConfigDict(
         validate_by_name=True,
@@ -93,6 +94,9 @@ class Report(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of parameters
         if self.parameters:
             _dict['parameters'] = self.parameters.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of user
+        if self.user:
+            _dict['user'] = self.user.to_dict()
         # set to None if file_url (nullable) is None
         # and model_fields_set contains the field
         if self.file_url is None and "file_url" in self.model_fields_set:
@@ -107,11 +111,6 @@ class Report(BaseModel):
         # and model_fields_set contains the field
         if self.ended_at is None and "ended_at" in self.model_fields_set:
             _dict['ended_at'] = None
-
-        # set to None if current_line (nullable) is None
-        # and model_fields_set contains the field
-        if self.current_line is None and "current_line" in self.model_fields_set:
-            _dict['current_line'] = None
 
         # set to None if message (nullable) is None
         # and model_fields_set contains the field
@@ -131,19 +130,19 @@ class Report(BaseModel):
 
         _obj = cls.model_validate({
             "id": obj.get("id"),
+            "report": obj.get("report"),
             "file_url": obj.get("file_url"),
             "attachment": File.from_dict(obj["attachment"]) if obj.get("attachment") is not None else None,
             "status": obj.get("status"),
             "created_at": obj.get("created_at"),
             "started_at": obj.get("started_at"),
             "ended_at": obj.get("ended_at"),
+            "run_time": obj.get("run_time"),
             "parameters": ReportParameters.from_dict(obj["parameters"]) if obj.get("parameters") is not None else None,
             "progress": obj.get("progress"),
             "current_line": obj.get("current_line"),
+            "user": User.from_dict(obj["user"]) if obj.get("user") is not None else None,
             "message": obj.get("message"),
-            "report": obj.get("report"),
-            "run_time": obj.get("run_time"),
-            "user": obj.get("user"),
             "course_id": obj.get("course_id"),
             "report_type": obj.get("report_type")
         })

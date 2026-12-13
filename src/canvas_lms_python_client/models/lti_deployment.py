@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from canvas_lms_python_client.models.lti_context_control import LtiContextControl
 from typing import Optional, Set
@@ -38,6 +38,26 @@ class LtiDeployment(BaseModel):
     context_controls: Optional[List[LtiContextControl]] = Field(default=None, description="The context controls for this deployment. Only present in the LTI Context Controls - List All Context Controls endpoint.", json_schema_extra={"examples": [[{"type": "Lti_ContextControl"}]]})
     root_account_deployment: Optional[StrictBool] = None
     __properties: ClassVar[List[str]] = ["id", "registration_id", "deployment_id", "context_id", "context_type", "context_name", "workflow_state", "context_controls", "root_account_deployment"]
+
+    @field_validator('context_type')
+    def context_type_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['Course', 'Account']):
+            raise ValueError("must be one of enum values ('Course', 'Account')")
+        return value
+
+    @field_validator('workflow_state')
+    def workflow_state_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['active', 'deleted', 'disabled']):
+            raise ValueError("must be one of enum values ('active', 'deleted', 'disabled')")
+        return value
 
     model_config = ConfigDict(
         validate_by_name=True,

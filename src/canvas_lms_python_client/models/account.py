@@ -32,23 +32,23 @@ class Account(BaseModel):
     uuid: Optional[StrictStr] = Field(default=None, description="The UUID of the account", json_schema_extra={"examples": ["WvAHhY5FINzq5IyRIJybGeiXyFkG3SqHUPb7jZY5"]})
     parent_account_id: Optional[StrictInt] = Field(default=None, description="The account's parent ID, or null if this is the root account", json_schema_extra={"examples": [1]})
     root_account_id: Optional[StrictInt] = Field(default=None, description="The ID of the root account, or null if this is the root account", json_schema_extra={"examples": [1]})
+    default_storage_quota_mb: Optional[StrictInt] = Field(default=None, description="The storage quota for the account in megabytes, if not otherwise specified", json_schema_extra={"examples": [500]})
+    default_user_storage_quota_mb: Optional[StrictInt] = Field(default=None, description="The storage quota for a user in the account in megabytes, if not otherwise specified", json_schema_extra={"examples": [50]})
+    default_group_storage_quota_mb: Optional[StrictInt] = Field(default=None, description="The storage quota for a group in the account in megabytes, if not otherwise specified", json_schema_extra={"examples": [50]})
+    default_time_zone: Optional[StrictStr] = Field(default=None, description="The default time zone of the account. Allowed time zones are {http://www.iana.org/time-zones IANA time zones} or friendlier {http://api.rubyonrails.org/classes/ActiveSupport/TimeZone.html Ruby on Rails time zones}.", json_schema_extra={"examples": ["America/Denver"]})
+    sis_account_id: Optional[StrictStr] = Field(default=None, description="The account's identifier in the Student Information System. Only included if the user has permission to view SIS information.", json_schema_extra={"examples": ["123xyz"]})
+    integration_id: Optional[StrictStr] = Field(default=None, description="The account's identifier in the Student Information System. Only included if the user has permission to view SIS information.", json_schema_extra={"examples": ["123xyz"]})
+    sis_import_id: Optional[StrictInt] = Field(default=None, description="The id of the SIS import if created through SIS. Only included if the user has permission to manage SIS information.", json_schema_extra={"examples": [12]})
+    course_count: Optional[StrictInt] = Field(default=None, description="The number of courses directly under the account (available via include)", json_schema_extra={"examples": [10]})
+    sub_account_count: Optional[StrictInt] = Field(default=None, description="The number of sub-accounts directly under the account (available via include)", json_schema_extra={"examples": [10]})
+    lti_guid: Optional[StrictStr] = Field(default=None, description="The account's identifier that is sent as context_id in LTI launches.", json_schema_extra={"examples": ["123xyz"]})
     workflow_state: Optional[StrictStr] = Field(default=None, description="The state of the account. Can be 'active' or 'deleted'.", json_schema_extra={"examples": ["active"]})
-    course_count: Optional[StrictInt] = None
     course_template_id: Optional[StrictInt] = None
-    default_group_storage_quota_mb: Optional[StrictInt] = None
-    default_storage_quota_mb: Optional[StrictInt] = None
-    default_time_zone: Optional[StrictStr] = None
-    default_user_storage_quota_mb: Optional[StrictInt] = None
     global_id: Optional[StrictInt] = None
     horizon_account: Optional[StrictBool] = None
-    integration_id: Optional[StrictStr] = None
-    lti_guid: Optional[StrictStr] = None
-    sis_account_id: Optional[StrictStr] = None
-    sis_import_id: Optional[StrictInt] = None
-    sub_account_count: Optional[StrictInt] = None
     site_admin: Optional[StrictBool] = None
     services: Optional[Dict[str, Any]] = None
-    __properties: ClassVar[List[str]] = ["id", "name", "uuid", "parent_account_id", "root_account_id", "workflow_state", "course_count", "course_template_id", "default_group_storage_quota_mb", "default_storage_quota_mb", "default_time_zone", "default_user_storage_quota_mb", "global_id", "horizon_account", "integration_id", "lti_guid", "sis_account_id", "sis_import_id", "sub_account_count", "site_admin", "services"]
+    __properties: ClassVar[List[str]] = ["id", "name", "uuid", "parent_account_id", "root_account_id", "default_storage_quota_mb", "default_user_storage_quota_mb", "default_group_storage_quota_mb", "default_time_zone", "sis_account_id", "integration_id", "sis_import_id", "course_count", "sub_account_count", "lti_guid", "workflow_state", "course_template_id", "global_id", "horizon_account", "site_admin", "services"]
 
     model_config = ConfigDict(
         validate_by_name=True,
@@ -109,21 +109,6 @@ class Account(BaseModel):
         if self.course_template_id is None and "course_template_id" in self.model_fields_set:
             _dict['course_template_id'] = None
 
-        # set to None if integration_id (nullable) is None
-        # and model_fields_set contains the field
-        if self.integration_id is None and "integration_id" in self.model_fields_set:
-            _dict['integration_id'] = None
-
-        # set to None if sis_account_id (nullable) is None
-        # and model_fields_set contains the field
-        if self.sis_account_id is None and "sis_account_id" in self.model_fields_set:
-            _dict['sis_account_id'] = None
-
-        # set to None if sis_import_id (nullable) is None
-        # and model_fields_set contains the field
-        if self.sis_import_id is None and "sis_import_id" in self.model_fields_set:
-            _dict['sis_import_id'] = None
-
         return _dict
 
     @classmethod
@@ -141,20 +126,20 @@ class Account(BaseModel):
             "uuid": obj.get("uuid"),
             "parent_account_id": obj.get("parent_account_id"),
             "root_account_id": obj.get("root_account_id"),
-            "workflow_state": obj.get("workflow_state"),
-            "course_count": obj.get("course_count"),
-            "course_template_id": obj.get("course_template_id"),
-            "default_group_storage_quota_mb": obj.get("default_group_storage_quota_mb"),
             "default_storage_quota_mb": obj.get("default_storage_quota_mb"),
-            "default_time_zone": obj.get("default_time_zone"),
             "default_user_storage_quota_mb": obj.get("default_user_storage_quota_mb"),
+            "default_group_storage_quota_mb": obj.get("default_group_storage_quota_mb"),
+            "default_time_zone": obj.get("default_time_zone"),
+            "sis_account_id": obj.get("sis_account_id"),
+            "integration_id": obj.get("integration_id"),
+            "sis_import_id": obj.get("sis_import_id"),
+            "course_count": obj.get("course_count"),
+            "sub_account_count": obj.get("sub_account_count"),
+            "lti_guid": obj.get("lti_guid"),
+            "workflow_state": obj.get("workflow_state"),
+            "course_template_id": obj.get("course_template_id"),
             "global_id": obj.get("global_id"),
             "horizon_account": obj.get("horizon_account"),
-            "integration_id": obj.get("integration_id"),
-            "lti_guid": obj.get("lti_guid"),
-            "sis_account_id": obj.get("sis_account_id"),
-            "sis_import_id": obj.get("sis_import_id"),
-            "sub_account_count": obj.get("sub_account_count"),
             "site_admin": obj.get("site_admin"),
             "services": obj.get("services")
         })

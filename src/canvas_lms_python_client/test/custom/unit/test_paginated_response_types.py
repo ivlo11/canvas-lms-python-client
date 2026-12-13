@@ -250,7 +250,7 @@ _WRAPPED_ITEMS = {
     "quiz_submission_questions": ("QuizSubmissionQuestion", {"id": 1}),
     "quiz_submission_events": ("QuizSubmissionEvent", {"id": "1", "event_type": "page_blurred"}),
     "quiz_submissions": ("QuizSubmission", {"id": 1, "quiz_id": 2}),
-    "results": ("Result", {"id": "1"}),
+    "results": ("LiveAssessmentResult", {"id": "1"}),
 }
 
 # Wrapper model (named after its controller and action) -> its list key

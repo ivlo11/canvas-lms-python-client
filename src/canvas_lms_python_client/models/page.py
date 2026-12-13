@@ -45,7 +45,7 @@ class Page(BaseModel):
     locked_for_user: Optional[StrictBool] = Field(default=None, description="Whether or not this is locked for the user.")
     lock_info: Optional[LockInfo] = None
     lock_explanation: Optional[StrictStr] = Field(default=None, description="(Optional) An explanation of why this is locked for the user. Present when locked_for_user is true.", json_schema_extra={"examples": ["This page is locked until September 1 at 12:00am"]})
-    editor: Optional[StrictStr] = Field(default=None, description="The editor used to create and edit this page. May be one of 'rce' or 'block_editor'.", json_schema_extra={"examples": ["rce"]})
+    editor: Optional[StrictStr] = Field(default=None, description="The editor used to create and edit this page. May be one of 'rce', 'block_editor' or 'block_content_editor'.", json_schema_extra={"examples": ["rce"]})
     block_editor_attributes: Optional[Dict[str, Any]] = Field(default=None, description="The block editor attributes for this page. (optionally included, and only if this is a block editor created page)", json_schema_extra={"examples": [{"id": 278, "version": "0.2", "blocks": "{...block json here...}"}]})
     html_url: Optional[StrictStr] = None
     todo_date: Optional[StrictStr] = None
@@ -60,8 +60,8 @@ class Page(BaseModel):
         if value is None:
             return value
 
-        if value not in set(['rce', 'block_editor']):
-            raise ValueError("must be one of enum values ('rce', 'block_editor')")
+        if value not in set(['rce', 'block_editor', 'block_content_editor']):
+            raise ValueError("must be one of enum values ('rce', 'block_editor', 'block_content_editor')")
         return value
 
     model_config = ConfigDict(

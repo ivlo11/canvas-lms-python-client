@@ -47,8 +47,8 @@ class WebZipExport(BaseModel):
         if value is None:
             return value
 
-        if value not in set(['created', 'exporting', 'exported', 'generating', 'generated', 'failed']):
-            raise ValueError("must be one of enum values ('created', 'exporting', 'exported', 'generating', 'generated', 'failed')")
+        if value not in set(['created', 'exporting', 'exported', 'generating', 'generated', 'failed', 'deleted']):
+            raise ValueError("must be one of enum values ('created', 'exporting', 'exported', 'generating', 'generated', 'failed', 'deleted')")
         return value
 
     model_config = ConfigDict(

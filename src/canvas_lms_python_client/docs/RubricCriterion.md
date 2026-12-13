@@ -9,7 +9,7 @@ Name | Type | Description | Notes
 **id** | **str** | the ID of the criterion | [optional] 
 **description** | **str** |  | [optional] 
 **long_description** | **str** |  | [optional] 
-**points** | **int** |  | [optional] 
+**points** | **float** |  | [optional] 
 **criterion_use_range** | **bool** |  | [optional] 
 **ratings** | [**List[RubricRating]**](RubricRating.md) | the possible ratings for this Criterion | [optional] 
 

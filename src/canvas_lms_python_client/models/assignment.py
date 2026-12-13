@@ -74,9 +74,9 @@ class Assignment(BaseModel):
     integration_id: Optional[StrictStr] = Field(default=None, description="(optional, Third Party unique identifier for Assignment)", json_schema_extra={"examples": ["12341234"]})
     integration_data: Optional[Dict[str, Any]] = Field(default=None, description="(optional, Third Party integration data for assignment)", json_schema_extra={"examples": [{"5678": "0954"}]})
     points_possible: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="the maximum points possible for the assignment", json_schema_extra={"examples": [12.0]})
-    submission_types: Optional[List[StrictStr]] = Field(default=None, description="the types of submissions allowed for this assignment list containing one or more of the following: 'discussion_topic', 'online_quiz', 'on_paper', 'none', 'external_tool', 'online_text_entry', 'online_url', 'online_upload', 'media_recording', 'student_annotation'", json_schema_extra={"examples": [["online_text_entry"]]})
+    submission_types: Optional[List[StrictStr]] = Field(default=None, description="the types of submissions allowed for this assignment list containing one or more of the following: 'discussion_topic', 'online_quiz', 'on_paper', 'none', 'external_tool', 'online_text_entry', 'online_url', 'online_upload', 'media_recording', 'student_annotation', 'ams', 'attendance', 'peer_review', 'wiki_page'", json_schema_extra={"examples": [["online_text_entry"]]})
     has_submitted_submissions: Optional[StrictBool] = Field(default=None, description="If true, the assignment has been submitted to by at least one student", json_schema_extra={"examples": [True]})
-    grading_type: Optional[StrictStr] = Field(default=None, description="The type of grading the assignment receives; one of 'pass_fail', 'percent', 'letter_grade', 'gpa_scale', 'points'", json_schema_extra={"examples": ["points"]})
+    grading_type: Optional[StrictStr] = Field(default=None, description="The type of grading the assignment receives; one of 'pass_fail', 'percent', 'letter_grade', 'gpa_scale', 'points', 'not_graded'", json_schema_extra={"examples": ["points"]})
     grading_standard_id: Optional[StrictInt] = Field(default=None, description="The id of the grading standard being applied to this assignment. Valid if grading_type is 'letter_grade' or 'gpa_scale'.")
     published: Optional[StrictBool] = Field(default=None, description="Whether the assignment is published", json_schema_extra={"examples": [True]})
     unpublishable: Optional[StrictBool] = Field(default=None, description="Whether the assignment's 'published' state can be changed to false. Will be false if there are student submissions for the assignment.")
@@ -176,8 +176,8 @@ class Assignment(BaseModel):
             return value
 
         for i in value:
-            if i not in set(['discussion_topic', 'online_quiz', 'on_paper', 'not_graded', 'none', 'external_tool', 'online_text_entry', 'online_url', 'online_upload', 'media_recording', 'student_annotation']):
-                raise ValueError("each list item must be one of ('discussion_topic', 'online_quiz', 'on_paper', 'not_graded', 'none', 'external_tool', 'online_text_entry', 'online_url', 'online_upload', 'media_recording', 'student_annotation')")
+            if i not in set(['discussion_topic', 'online_quiz', 'on_paper', 'not_graded', 'none', 'external_tool', 'online_text_entry', 'online_url', 'online_upload', 'media_recording', 'student_annotation', 'ams', 'attendance', 'peer_review', 'wiki_page']):
+                raise ValueError("each list item must be one of ('discussion_topic', 'online_quiz', 'on_paper', 'not_graded', 'none', 'external_tool', 'online_text_entry', 'online_url', 'online_upload', 'media_recording', 'student_annotation', 'ams', 'attendance', 'peer_review', 'wiki_page')")
         return value
 
     @field_validator('grading_type')
@@ -186,8 +186,8 @@ class Assignment(BaseModel):
         if value is None:
             return value
 
-        if value not in set(['pass_fail', 'percent', 'letter_grade', 'gpa_scale', 'points']):
-            raise ValueError("must be one of enum values ('pass_fail', 'percent', 'letter_grade', 'gpa_scale', 'points')")
+        if value not in set(['pass_fail', 'percent', 'letter_grade', 'gpa_scale', 'points', 'not_graded']):
+            raise ValueError("must be one of enum values ('pass_fail', 'percent', 'letter_grade', 'gpa_scale', 'points', 'not_graded')")
         return value
 
     model_config = ConfigDict(

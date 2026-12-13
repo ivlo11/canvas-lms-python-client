@@ -18,7 +18,7 @@ import re  # noqa: F401
 import json
 
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
@@ -40,6 +40,16 @@ class MicrosoftSyncGroup(BaseModel):
     updated_at: Optional[datetime] = Field(default=None, description="The time the MicrosoftSync_Group was updated", json_schema_extra={"examples": ["2012-07-20T15:00:00-06:00"]})
     debug_info: Optional[List[Dict[str, Any]]] = Field(default=None, description="List of strings with debugging info (localized). Only returned for site admins.", json_schema_extra={"examples": [[{"timestamp": "2024-01-03T11:50:07Z", "msg": "2 Canvas users without corresponding Microsoft user:", "user_ids": [1, 3]}]]})
     __properties: ClassVar[List[str]] = ["id", "course_id", "workflow_state", "job_state", "last_synced_at", "last_error", "last_error_report_id", "root_account_id", "created_at", "updated_at", "debug_info"]
+
+    @field_validator('workflow_state')
+    def workflow_state_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['pending', 'running', 'errored', 'completed', 'deleted', 'manually_scheduled', 'retrying', 'scheduled']):
+            raise ValueError("must be one of enum values ('pending', 'running', 'errored', 'completed', 'deleted', 'manually_scheduled', 'retrying', 'scheduled')")
+        return value
 
     model_config = ConfigDict(
         validate_by_name=True,

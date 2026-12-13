@@ -21,7 +21,7 @@ Name | Type | Description | Notes
 **locked_for_user** | **bool** | Whether or not this is locked for the user. | [optional] 
 **lock_info** | [**LockInfo**](LockInfo.md) |  | [optional] 
 **lock_explanation** | **str** | (Optional) An explanation of why this is locked for the user. Present when locked_for_user is true. | [optional] 
-**editor** | **str** | The editor used to create and edit this page. May be one of &#39;rce&#39; or &#39;block_editor&#39;. | [optional] 
+**editor** | **str** | The editor used to create and edit this page. May be one of &#39;rce&#39;, &#39;block_editor&#39; or &#39;block_content_editor&#39;. | [optional] 
 **block_editor_attributes** | **object** | The block editor attributes for this page. (optionally included, and only if this is a block editor created page) | [optional] 
 **html_url** | **str** |  | [optional] 
 **todo_date** | **str** |  | [optional] 
