@@ -76,6 +76,9 @@ jobs:
         run: |
           t0=$(date +%s)
           $CANVAS_COMPOSE exec -T web bundle exec rake db:create db:initial_setup
+          # The app booted before the tables existed and cached a dummy shard;
+          # restart so it sees the real one, or every token gets a 401
+          $CANVAS_COMPOSE restart web
           echo "db_setup=$(( $(date +%s) - t0 ))" >> "$TIMINGS"
 
       - name: Generate the OpenAPI spec
@@ -100,7 +103,7 @@ jobs:
       - name: Check a seeded token over HTTP
         run: |
           t0=$(date +%s)
-          for i in $(seq 1 6); do
+          for i in $(seq 1 60); do
             code=$(curl -s -o /tmp/self.json -w '%{http_code}' \
               -H "Authorization: Bearer $CANVAS_ADMIN_API_TOKEN" \
               "$CANVAS_BASE_URL/api/v1/users/self" || true)
