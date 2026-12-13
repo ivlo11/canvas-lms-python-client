@@ -32,7 +32,7 @@ class Term(BaseModel):
     name: Optional[StrictStr] = Field(default=None, json_schema_extra={"examples": ["Default Term"]})
     start_at: Optional[datetime] = Field(default=None, json_schema_extra={"examples": ["2012-06-01T00:00:00-06:00"]})
     end_at: Optional[datetime] = None
-    created_at: Optional[StrictStr] = None
+    created_at: Optional[datetime] = None
     grading_period_group_id: Optional[Any] = None
     sis_import_id: Optional[Any] = None
     sis_term_id: Optional[Any] = None

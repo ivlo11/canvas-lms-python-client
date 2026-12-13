@@ -36,7 +36,10 @@ class ContentDetails(BaseModel):
     locked_for_user: Optional[StrictBool] = Field(default=None, json_schema_extra={"examples": [True]})
     lock_explanation: Optional[StrictStr] = Field(default=None, json_schema_extra={"examples": ["This quiz is part of an unpublished module and is not available yet."]})
     lock_info: Optional[LockInfo] = None
-    __properties: ClassVar[List[str]] = ["points_possible", "due_at", "unlock_at", "lock_at", "locked_for_user", "lock_explanation", "lock_info"]
+    display_name: Optional[StrictStr] = None
+    thumbnail_url: Optional[StrictStr] = None
+    usage_rights: Optional[Dict[str, Any]] = None
+    __properties: ClassVar[List[str]] = ["points_possible", "due_at", "unlock_at", "lock_at", "locked_for_user", "lock_explanation", "lock_info", "display_name", "thumbnail_url", "usage_rights"]
 
     model_config = ConfigDict(
         validate_by_name=True,
@@ -98,7 +101,10 @@ class ContentDetails(BaseModel):
             "lock_at": obj.get("lock_at"),
             "locked_for_user": obj.get("locked_for_user"),
             "lock_explanation": obj.get("lock_explanation"),
-            "lock_info": LockInfo.from_dict(obj["lock_info"]) if obj.get("lock_info") is not None else None
+            "lock_info": LockInfo.from_dict(obj["lock_info"]) if obj.get("lock_info") is not None else None,
+            "display_name": obj.get("display_name"),
+            "thumbnail_url": obj.get("thumbnail_url"),
+            "usage_rights": obj.get("usage_rights")
         })
         return _obj
 

@@ -12,6 +12,10 @@ Name | Type | Description | Notes
 **points** | **float** |  | [optional] 
 **criterion_use_range** | **bool** |  | [optional] 
 **ratings** | [**List[RubricRating]**](RubricRating.md) | the possible ratings for this Criterion | [optional] 
+**generated** | **bool** |  | [optional] 
+**ignore_for_scoring** | **bool** |  | [optional] 
+**learning_outcome_id** | **int** |  | [optional] 
+**mastery_points** | **float** |  | [optional] 
 
 ## Example
 

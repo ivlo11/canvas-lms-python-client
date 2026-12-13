@@ -19,9 +19,9 @@ Name | Type | Description | Notes
 **rating_sum** | **int** | The sum of the entry&#39;s ratings, or null if it has none. | [optional] 
 **read_state** | **str** | The read state of the entry, \&quot;read\&quot; or \&quot;unread\&quot;. | [optional] 
 **forced_read_state** | **bool** | Whether the read_state was forced (was set manually). | [optional] 
-**user** | **object** | The author&#39;s display information (id, display_name, avatar_image_url, html_url, pronouns, anonymous_id). | [optional] 
-**attachment** | **object** | The file attached to the entry, if any. | [optional] 
-**attachments** | **List[object]** | The files attached to the entry, if any. | [optional] 
+**user** | [**UserDisplay**](UserDisplay.md) |  | [optional] 
+**attachment** | [**File**](File.md) |  | [optional] 
+**attachments** | [**List[File]**](File.md) | The files attached to the entry, if any. | [optional] 
 **recent_replies** | [**List[DiscussionEntry]**](DiscussionEntry.md) | The 10 most recent replies for a root entry, newest first. Present only if there is at least one reply. | [optional] 
 **has_more_replies** | **bool** | True if there are more than 10 replies for a root entry. Present only if there is at least one reply. | [optional] 
 

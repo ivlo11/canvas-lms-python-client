@@ -20,7 +20,9 @@ import json
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
+from canvas_lms_python_client.models.assignment import Assignment
 from canvas_lms_python_client.models.file import File
+from canvas_lms_python_client.models.quiz import Quiz
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
@@ -37,8 +39,8 @@ class ContentExport(BaseModel):
     user_id: Optional[StrictInt] = Field(default=None, description="The ID of the user who started the export", json_schema_extra={"examples": [4]})
     workflow_state: Optional[StrictStr] = Field(default=None, description="Current state of the content migration: created exporting exported failed", json_schema_extra={"examples": ["exported"]})
     course_id: Optional[StrictInt] = None
-    migrated_assignment: Optional[List[Dict[str, Any]]] = None
-    migrated_quiz: Optional[List[Dict[str, Any]]] = None
+    migrated_assignment: Optional[List[Assignment]] = None
+    migrated_quiz: Optional[List[Quiz]] = None
     __properties: ClassVar[List[str]] = ["id", "created_at", "export_type", "attachment", "progress_url", "user_id", "workflow_state", "course_id", "migrated_assignment", "migrated_quiz"]
 
     @field_validator('export_type')
@@ -103,6 +105,18 @@ class ContentExport(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of attachment
         if self.attachment:
             _dict['attachment'] = self.attachment.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of each item in migrated_assignment (list)
+        _items = []
+        if self.migrated_assignment:
+            for _item_migrated_assignment in self.migrated_assignment:
+                _items.append(_item_migrated_assignment.to_dict() if _item_migrated_assignment is not None else None)
+            _dict['migrated_assignment'] = _items
+        # override the default output from pydantic by calling `to_dict()` of each item in migrated_quiz (list)
+        _items = []
+        if self.migrated_quiz:
+            for _item_migrated_quiz in self.migrated_quiz:
+                _items.append(_item_migrated_quiz.to_dict() if _item_migrated_quiz is not None else None)
+            _dict['migrated_quiz'] = _items
         # set to None if export_type (nullable) is None
         # and model_fields_set contains the field
         if self.export_type is None and "export_type" in self.model_fields_set:
@@ -133,8 +147,8 @@ class ContentExport(BaseModel):
             "user_id": obj.get("user_id"),
             "workflow_state": obj.get("workflow_state"),
             "course_id": obj.get("course_id"),
-            "migrated_assignment": obj.get("migrated_assignment"),
-            "migrated_quiz": obj.get("migrated_quiz")
+            "migrated_assignment": [Assignment.from_dict(_item) for _item in obj["migrated_assignment"]] if obj.get("migrated_assignment") is not None else None,
+            "migrated_quiz": [Quiz.from_dict(_item) for _item in obj["migrated_quiz"]] if obj.get("migrated_quiz") is not None else None
         })
         return _obj
 

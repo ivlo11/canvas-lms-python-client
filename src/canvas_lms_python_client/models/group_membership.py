@@ -17,6 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
@@ -34,7 +35,7 @@ class GroupMembership(BaseModel):
     moderator: Optional[StrictBool] = Field(default=None, description="Whether or not the user is a moderator of the group (the must also be an active member of the group to moderate)", json_schema_extra={"examples": [True]})
     just_created: Optional[StrictBool] = Field(default=None, description="optional: whether or not the record was just created on a create call (POST), i.e. was the user just added to the group, or was the user already a member", json_schema_extra={"examples": [True]})
     sis_import_id: Optional[StrictInt] = Field(default=None, description="The id of the SIS import if created through SIS. Only included if the user has permission to manage SIS information.", json_schema_extra={"examples": [4]})
-    created_at: Optional[StrictStr] = None
+    created_at: Optional[datetime] = None
     sis_group_id: Optional[Any] = None
     invalid_user_ids: Optional[List[StrictInt]] = None
     membership_errors: Optional[List[Dict[str, Any]]] = None

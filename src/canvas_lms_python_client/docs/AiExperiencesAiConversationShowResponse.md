@@ -5,13 +5,13 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**created_at** | **str** |  | [optional] 
+**created_at** | **datetime** |  | [optional] 
 **id** | **int** |  | [optional] 
 **llm_conversation_id** | **str** |  | [optional] 
 **messages** | **List[object]** |  | [optional] 
 **progress** | **object** |  | [optional] 
-**student** | **object** |  | [optional] 
-**updated_at** | **str** |  | [optional] 
+**student** | [**User**](User.md) |  | [optional] 
+**updated_at** | **datetime** |  | [optional] 
 **user_id** | **int** |  | [optional] 
 **workflow_state** | **str** |  | [optional] 
 

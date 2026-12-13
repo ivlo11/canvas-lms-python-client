@@ -19,6 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict
 from typing import Any, ClassVar, Dict, List, Optional
+from canvas_lms_python_client.models.rubric import Rubric
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
@@ -27,7 +28,7 @@ class RubricsCreateResponse(BaseModel):
     """
     RubricsCreateResponse
     """ # noqa: E501
-    rubric: Optional[Dict[str, Any]] = None
+    rubric: Optional[Rubric] = None
     rubric_association: Optional[Dict[str, Any]] = None
     __properties: ClassVar[List[str]] = ["rubric", "rubric_association"]
 
@@ -70,6 +71,9 @@ class RubricsCreateResponse(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of rubric
+        if self.rubric:
+            _dict['rubric'] = self.rubric.to_dict()
         return _dict
 
     @classmethod
@@ -82,7 +86,7 @@ class RubricsCreateResponse(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "rubric": obj.get("rubric"),
+            "rubric": Rubric.from_dict(obj["rubric"]) if obj.get("rubric") is not None else None,
             "rubric_association": obj.get("rubric_association")
         })
         return _obj

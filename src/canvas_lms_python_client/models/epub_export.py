@@ -40,7 +40,7 @@ class EpubExport(BaseModel):
     course_id: Optional[StrictInt] = None
     permissions: Optional[Dict[str, Any]] = None
     progress_id: Optional[StrictInt] = None
-    updated_at: Optional[StrictStr] = None
+    updated_at: Optional[datetime] = None
     __properties: ClassVar[List[str]] = ["id", "created_at", "attachment", "progress_url", "user_id", "workflow_state", "name", "content_export_id", "course_id", "permissions", "progress_id", "updated_at"]
 
     @field_validator('workflow_state')

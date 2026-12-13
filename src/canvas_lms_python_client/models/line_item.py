@@ -17,6 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from typing import Optional, Set
@@ -35,8 +36,8 @@ class LineItem(BaseModel):
     resource_link_id: Optional[StrictStr] = Field(default=None, description="The resource link id the Line Item is attached to", alias="resourceLinkId", json_schema_extra={"examples": ["50"]})
     https___canvas_instructure_com_lti_submission_type: Optional[StrictStr] = Field(default=None, description="The extension that defines the submission_type of the line_item. Only returns if set through the line_item create endpoint.", alias="https://canvas.instructure.com/lti/submission_type", json_schema_extra={"examples": ["{\n\t\"type\":\"external_tool\",\n\t\"external_tool_url\":\"https://my.launch.url\",\n}"]})
     https___canvas_instructure_com_lti_launch_url: Optional[StrictStr] = Field(default=None, description="The launch url of the Line Item. Only returned if `include=launch_url` query parameter is passed, and only for Show and List actions.", alias="https://canvas.instructure.com/lti/launch_url", json_schema_extra={"examples": ["https://my.tool.url/launch"]})
-    end_date_time: Optional[StrictStr] = Field(default=None, alias="endDateTime")
-    start_date_time: Optional[StrictStr] = Field(default=None, alias="startDateTime")
+    end_date_time: Optional[datetime] = Field(default=None, alias="endDateTime")
+    start_date_time: Optional[datetime] = Field(default=None, alias="startDateTime")
     __properties: ClassVar[List[str]] = ["id", "scoreMaximum", "label", "tag", "resourceId", "resourceLinkId", "https://canvas.instructure.com/lti/submission_type", "https://canvas.instructure.com/lti/launch_url", "endDateTime", "startDateTime"]
 
     model_config = ConfigDict(

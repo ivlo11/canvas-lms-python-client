@@ -17,7 +17,7 @@ Name | Type | Description | Notes
 **course_id** | **int** |  | [optional] 
 **permissions** | **object** |  | [optional] 
 **progress_id** | **int** |  | [optional] 
-**updated_at** | **str** |  | [optional] 
+**updated_at** | **datetime** |  | [optional] 
 
 ## Example
 

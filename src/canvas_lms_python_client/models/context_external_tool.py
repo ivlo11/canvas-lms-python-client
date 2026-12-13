@@ -17,6 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from canvas_lms_python_client.models.context_external_tool_message_settings import ContextExternalToolMessageSettings
@@ -37,8 +38,8 @@ class ContextExternalTool(BaseModel):
     url: Optional[StrictStr] = Field(default=None, description="The launch URL for the external tool", json_schema_extra={"examples": ["http://example.com/launch"]})
     domain: Optional[StrictStr] = Field(default=None, description="The domain to match links against. Note that this doesn't contain the protocol.", json_schema_extra={"examples": ["example.com"]})
     consumer_key: Optional[StrictStr] = Field(default=None, description="The consumer key used by the tool (The associated shared secret is not returned)", json_schema_extra={"examples": ["key"]})
-    created_at: Optional[StrictStr] = Field(default=None, description="Timestamp of the tool's creation", json_schema_extra={"examples": ["2037-07-21T13:29:31Z"]})
-    updated_at: Optional[StrictStr] = Field(default=None, description="Timestamp of the tool's last update", json_schema_extra={"examples": ["2037-07-28T19:38:31Z"]})
+    created_at: Optional[datetime] = Field(default=None, description="Timestamp of the tool's creation", json_schema_extra={"examples": ["2037-07-21T13:29:31Z"]})
+    updated_at: Optional[datetime] = Field(default=None, description="Timestamp of the tool's last update", json_schema_extra={"examples": ["2037-07-28T19:38:31Z"]})
     privacy_level: Optional[StrictStr] = Field(default=None, description="How much user information to send to the external tool", json_schema_extra={"examples": ["anonymous"]})
     custom_fields: Optional[Dict[str, Any]] = Field(default=None, description="Custom fields that will be sent to the tool consumer", json_schema_extra={"examples": [{"key": "value"}]})
     workflow_state: Optional[StrictStr] = Field(default=None, description="The current state of the external tool", json_schema_extra={"examples": ["public"]})

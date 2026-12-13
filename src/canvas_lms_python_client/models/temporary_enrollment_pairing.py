@@ -17,6 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
@@ -29,12 +30,12 @@ class TemporaryEnrollmentPairing(BaseModel):
     """ # noqa: E501
     id: Optional[StrictInt] = Field(default=None, description="the ID of the temporary enrollment pairing", json_schema_extra={"examples": [1]})
     workflow_state: Optional[StrictStr] = Field(default=None, description="The current status of the temporary enrollment pairing", json_schema_extra={"examples": ["active"]})
-    created_at: Optional[StrictStr] = None
+    created_at: Optional[datetime] = None
     created_by_id: Optional[StrictInt] = None
     deleted_by_id: Optional[StrictInt] = None
     ending_enrollment_state: Optional[StrictStr] = None
     root_account_id: Optional[StrictInt] = None
-    updated_at: Optional[StrictStr] = None
+    updated_at: Optional[datetime] = None
     __properties: ClassVar[List[str]] = ["id", "workflow_state", "created_at", "created_by_id", "deleted_by_id", "ending_enrollment_state", "root_account_id", "updated_at"]
 
     model_config = ConfigDict(

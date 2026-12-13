@@ -5,8 +5,8 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**assignments** | **List[object]** |  | [optional] 
-**items** | **List[object]** |  | [optional] 
+**assignments** | [**List[Assignment]**](Assignment.md) |  | [optional] 
+**items** | [**List[ModuleItem]**](ModuleItem.md) |  | [optional] 
 **meta** | **object** |  | [optional] 
 
 ## Example

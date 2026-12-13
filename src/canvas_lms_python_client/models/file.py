@@ -21,6 +21,7 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from canvas_lms_python_client.models.lock_info import LockInfo
+from canvas_lms_python_client.models.user_display import UserDisplay
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
@@ -56,7 +57,7 @@ class File(BaseModel):
     upload_status: Optional[StrictStr] = None
     instfs_uuid: Optional[Any] = None
     usage_rights: Optional[Dict[str, Any]] = None
-    user: Optional[Dict[str, Any]] = None
+    user: Optional[UserDisplay] = None
     uuid: Optional[StrictStr] = None
     canvadoc_session_url: Optional[StrictStr] = None
     is_master_course_child_content: Optional[StrictBool] = None
@@ -109,10 +110,38 @@ class File(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of lock_info
         if self.lock_info:
             _dict['lock_info'] = self.lock_info.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of user
+        if self.user:
+            _dict['user'] = self.user.to_dict()
+        # set to None if folder_id (nullable) is None
+        # and model_fields_set contains the field
+        if self.folder_id is None and "folder_id" in self.model_fields_set:
+            _dict['folder_id'] = None
+
         # set to None if size (nullable) is None
         # and model_fields_set contains the field
         if self.size is None and "size" in self.model_fields_set:
             _dict['size'] = None
+
+        # set to None if unlock_at (nullable) is None
+        # and model_fields_set contains the field
+        if self.unlock_at is None and "unlock_at" in self.model_fields_set:
+            _dict['unlock_at'] = None
+
+        # set to None if lock_at (nullable) is None
+        # and model_fields_set contains the field
+        if self.lock_at is None and "lock_at" in self.model_fields_set:
+            _dict['lock_at'] = None
+
+        # set to None if thumbnail_url (nullable) is None
+        # and model_fields_set contains the field
+        if self.thumbnail_url is None and "thumbnail_url" in self.model_fields_set:
+            _dict['thumbnail_url'] = None
+
+        # set to None if media_entry_id (nullable) is None
+        # and model_fields_set contains the field
+        if self.media_entry_id is None and "media_entry_id" in self.model_fields_set:
+            _dict['media_entry_id'] = None
 
         # set to None if instfs_uuid (nullable) is None
         # and model_fields_set contains the field
@@ -168,7 +197,7 @@ class File(BaseModel):
             "upload_status": obj.get("upload_status"),
             "instfs_uuid": obj.get("instfs_uuid"),
             "usage_rights": obj.get("usage_rights"),
-            "user": obj.get("user"),
+            "user": UserDisplay.from_dict(obj["user"]) if obj.get("user") is not None else None,
             "uuid": obj.get("uuid"),
             "canvadoc_session_url": obj.get("canvadoc_session_url"),
             "is_master_course_child_content": obj.get("is_master_course_child_content"),

@@ -17,6 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from canvas_lms_python_client.models.course_pace_module_item import CoursePaceModuleItem
@@ -41,8 +42,8 @@ class CoursePaceModule(BaseModel):
     published: Optional[StrictBool] = None
     require_sequential_progress: Optional[StrictBool] = None
     requirement_type: Optional[StrictStr] = None
-    unlock_at: Optional[StrictStr] = None
-    completed_at: Optional[StrictStr] = None
+    unlock_at: Optional[datetime] = None
+    completed_at: Optional[datetime] = None
     estimated_duration: Optional[StrictStr] = None
     requirement_count: Optional[StrictInt] = None
     state: Optional[StrictStr] = None

@@ -17,6 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from typing import Optional, Set
@@ -38,11 +39,11 @@ class RubricAssessment(BaseModel):
     assessor_id: Optional[StrictInt] = Field(default=None, description="user id of the person who made the assessment", json_schema_extra={"examples": [6]})
     data: Optional[List[Dict[str, Any]]] = Field(default=None, description="(Optional) If 'full' is included in the 'style' parameter, returned assessments will have their full details contained in their data hash. If the user does not request a style, this key will be absent.")
     comments: Optional[List[StrictStr]] = Field(default=None, description="(Optional) If 'comments_only' is included in the 'style' parameter, returned assessments will include only the comments portion of their data hash. If the user does not request a style, this key will be absent.")
-    created_at: Optional[StrictStr] = None
+    created_at: Optional[datetime] = None
     hide_points: Optional[StrictBool] = None
     root_account_id: Optional[StrictInt] = None
     rubric_assessment_imports_id: Optional[StrictInt] = None
-    updated_at: Optional[StrictStr] = None
+    updated_at: Optional[datetime] = None
     user_id: Optional[StrictInt] = None
     __properties: ClassVar[List[str]] = ["id", "rubric_id", "rubric_association_id", "score", "artifact_type", "artifact_id", "artifact_attempt", "assessment_type", "assessor_id", "data", "comments", "created_at", "hide_points", "root_account_id", "rubric_assessment_imports_id", "updated_at", "user_id"]
 

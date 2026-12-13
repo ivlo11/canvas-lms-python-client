@@ -70,7 +70,7 @@ class SubmissionVersion(BaseModel):
     redo_request: Optional[StrictBool] = None
     seconds_late: Optional[StrictInt] = None
     sticker: Optional[Any] = None
-    submitted_at: Optional[StrictStr] = None
+    submitted_at: Optional[datetime] = None
     __properties: ClassVar[List[str]] = ["assignment_id", "assignment_name", "body", "current_grade", "current_graded_at", "current_grader", "grade_matches_current_submission", "graded_at", "grader", "grader_id", "id", "new_grade", "new_graded_at", "new_grader", "previous_grade", "previous_graded_at", "previous_grader", "score", "user_name", "submission_type", "url", "user_id", "workflow_state", "attempt", "cached_due_date", "custom_grade_status_id", "entered_grade", "entered_score", "excused", "extra_attempts", "grade", "grading_period_id", "late", "late_policy_status", "missing", "new_score", "points_deducted", "posted_at", "preview_url", "redo_request", "seconds_late", "sticker", "submitted_at"]
 
     model_config = ConfigDict(

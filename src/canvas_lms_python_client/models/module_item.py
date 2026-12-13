@@ -49,7 +49,7 @@ class ModuleItem(BaseModel):
     publish_at: Optional[Any] = None
     quiz_lti: Optional[StrictBool] = None
     unpublishable: Optional[StrictBool] = None
-    created: Optional[List[Dict[str, Any]]] = None
+    created: Optional[List[ModuleItem]] = None
     errors: Optional[List[Dict[str, Any]]] = None
     __properties: ClassVar[List[str]] = ["id", "module_id", "position", "title", "indent", "type", "content_id", "html_url", "url", "page_url", "external_url", "new_tab", "completion_requirement", "content_details", "published", "estimated_duration", "mastery_paths", "publish_at", "quiz_lti", "unpublishable", "created", "errors"]
 
@@ -108,10 +108,26 @@ class ModuleItem(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of content_details
         if self.content_details:
             _dict['content_details'] = self.content_details.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of each item in created (list)
+        _items = []
+        if self.created:
+            for _item_created in self.created:
+                _items.append(_item_created.to_dict() if _item_created is not None else None)
+            _dict['created'] = _items
         # set to None if position (nullable) is None
         # and model_fields_set contains the field
         if self.position is None and "position" in self.model_fields_set:
             _dict['position'] = None
+
+        # set to None if external_url (nullable) is None
+        # and model_fields_set contains the field
+        if self.external_url is None and "external_url" in self.model_fields_set:
+            _dict['external_url'] = None
+
+        # set to None if new_tab (nullable) is None
+        # and model_fields_set contains the field
+        if self.new_tab is None and "new_tab" in self.model_fields_set:
+            _dict['new_tab'] = None
 
         # set to None if estimated_duration (nullable) is None
         # and model_fields_set contains the field
@@ -160,9 +176,11 @@ class ModuleItem(BaseModel):
             "publish_at": obj.get("publish_at"),
             "quiz_lti": obj.get("quiz_lti"),
             "unpublishable": obj.get("unpublishable"),
-            "created": obj.get("created"),
+            "created": [ModuleItem.from_dict(_item) for _item in obj["created"]] if obj.get("created") is not None else None,
             "errors": obj.get("errors")
         })
         return _obj
 
+# TODO: Rewrite to not use raise_errors
+ModuleItem.model_rebuild(raise_errors=False)
 

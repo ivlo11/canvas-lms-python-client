@@ -51,7 +51,7 @@ class PageView(BaseModel):
     asset_user_access_id: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="The ID of the asset (e.g. an assignment) associated with this page view, if applicable", json_schema_extra={"examples": [9876]})
     links: Optional[PageViewLinks] = None
     summarized: Optional[StrictBool] = None
-    updated_at: Optional[StrictStr] = None
+    updated_at: Optional[datetime] = None
     __properties: ClassVar[List[str]] = ["id", "app_name", "url", "context_type", "asset_type", "controller", "action", "contributed", "interaction_seconds", "created_at", "user_request", "render_time", "user_agent", "participated", "http_method", "remote_ip", "session_id", "developer_key_id", "asset_user_access_id", "links", "summarized", "updated_at"]
 
     model_config = ConfigDict(

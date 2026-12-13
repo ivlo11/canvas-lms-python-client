@@ -20,6 +20,7 @@ import json
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from canvas_lms_python_client.models.file import File
 from canvas_lms_python_client.models.media_comment import MediaComment
 from canvas_lms_python_client.models.submission_comment_author import SubmissionCommentAuthor
 from typing import Optional, Set
@@ -45,7 +46,7 @@ class SubmissionComment(BaseModel):
     media_comment_id: Optional[StrictStr] = None
     media_comment_type: Optional[StrictStr] = None
     publishable: Optional[StrictBool] = None
-    attachments: Optional[List[Dict[str, Any]]] = None
+    attachments: Optional[List[File]] = None
     __properties: ClassVar[List[str]] = ["id", "author_id", "author_name", "author", "comment", "created_at", "edited_at", "media_comment", "attempt", "cached_attachments", "draft", "group_comment_id", "media_comment_id", "media_comment_type", "publishable", "attachments"]
 
     model_config = ConfigDict(
@@ -93,6 +94,12 @@ class SubmissionComment(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of media_comment
         if self.media_comment:
             _dict['media_comment'] = self.media_comment.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of each item in attachments (list)
+        _items = []
+        if self.attachments:
+            for _item_attachments in self.attachments:
+                _items.append(_item_attachments.to_dict() if _item_attachments is not None else None)
+            _dict['attachments'] = _items
         # set to None if author_id (nullable) is None
         # and model_fields_set contains the field
         if self.author_id is None and "author_id" in self.model_fields_set:
@@ -150,7 +157,7 @@ class SubmissionComment(BaseModel):
             "media_comment_id": obj.get("media_comment_id"),
             "media_comment_type": obj.get("media_comment_type"),
             "publishable": obj.get("publishable"),
-            "attachments": obj.get("attachments")
+            "attachments": [File.from_dict(_item) for _item in obj["attachments"]] if obj.get("attachments") is not None else None
         })
         return _obj
 

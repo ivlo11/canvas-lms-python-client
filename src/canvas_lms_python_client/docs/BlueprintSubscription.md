@@ -8,7 +8,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **id** | **int** | The ID of the blueprint course subscription | [optional] 
 **template_id** | **int** | The ID of the blueprint template the associated course is subscribed to | [optional] 
-**blueprint_course** | **object** | The blueprint course subscribed to | [optional] 
+**blueprint_course** | [**Course**](Course.md) |  | [optional] 
 
 ## Example
 

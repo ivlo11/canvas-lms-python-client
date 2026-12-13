@@ -40,14 +40,14 @@ class LtiSubmissionFile(BaseModel):
     folder_id: Optional[StrictInt] = None
     hidden: Optional[StrictBool] = None
     hidden_for_user: Optional[StrictBool] = None
-    lock_at: Optional[StrictStr] = None
+    lock_at: Optional[datetime] = None
     locked: Optional[StrictBool] = None
     locked_for_user: Optional[StrictBool] = None
     media_entry_id: Optional[StrictStr] = None
     mime_class: Optional[StrictStr] = None
-    modified_at: Optional[StrictStr] = None
+    modified_at: Optional[datetime] = None
     thumbnail_url: Optional[StrictStr] = None
-    unlock_at: Optional[StrictStr] = None
+    unlock_at: Optional[datetime] = None
     upload_status: Optional[StrictStr] = None
     instfs_uuid: Optional[Any] = None
     usage_rights: Optional[Dict[str, Any]] = None

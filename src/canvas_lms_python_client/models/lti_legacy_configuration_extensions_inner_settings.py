@@ -28,7 +28,7 @@ class LtiLegacyConfigurationExtensionsInnerSettings(BaseModel):
     """
     Settings for the tool
     """ # noqa: E501
-    text: Optional[Dict[str, Any]] = Field(default=None, description="The text of the link to the tool (if applicable).", json_schema_extra={"examples": ["Hello World"]})
+    text: Optional[StrictStr] = Field(default=None, description="The text of the link to the tool (if applicable).", json_schema_extra={"examples": ["Hello World"]})
     labels: Optional[Dict[str, Any]] = Field(default=None, description="Canvas-specific i18n for placement text. See the Navigation Placement docs.", json_schema_extra={"examples": [{"en": "Hello World", "es": "Hola Mundo"}]})
     custom_fields: Optional[Dict[str, Any]] = Field(default=None, description="Placement-specific custom fields to send in the launch. Merged with tool-level custom fields.", json_schema_extra={"examples": [{"special_placement_thing": "foo1234"}]})
     selection_height: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="Default iframe height. Not valid for all placements. Overrides tool-level launch_height.", json_schema_extra={"examples": [800]})

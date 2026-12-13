@@ -7,7 +7,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **entry_ratings** | **object** |  | [optional] 
 **forced_entries** | **List[object]** |  | [optional] 
-**new_entries** | **List[object]** |  | [optional] 
+**new_entries** | [**List[DiscussionEntry]**](DiscussionEntry.md) |  | [optional] 
 **participants** | **List[object]** |  | [optional] 
 **unread_entries** | **List[int]** |  | [optional] 
 **view** | **List[object]** |  | [optional] 

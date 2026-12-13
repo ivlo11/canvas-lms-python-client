@@ -19,6 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, StrictInt
 from typing import Any, ClassVar, Dict, List, Optional
+from canvas_lms_python_client.models.discussion_entry import DiscussionEntry
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
@@ -29,7 +30,7 @@ class DiscussionTopicsViewResponse(BaseModel):
     """ # noqa: E501
     entry_ratings: Optional[Dict[str, Any]] = None
     forced_entries: Optional[List[Dict[str, Any]]] = None
-    new_entries: Optional[List[Dict[str, Any]]] = None
+    new_entries: Optional[List[DiscussionEntry]] = None
     participants: Optional[List[Dict[str, Any]]] = None
     unread_entries: Optional[List[StrictInt]] = None
     view: Optional[List[Dict[str, Any]]] = None
@@ -74,6 +75,12 @@ class DiscussionTopicsViewResponse(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of each item in new_entries (list)
+        _items = []
+        if self.new_entries:
+            for _item_new_entries in self.new_entries:
+                _items.append(_item_new_entries.to_dict() if _item_new_entries is not None else None)
+            _dict['new_entries'] = _items
         return _dict
 
     @classmethod
@@ -88,7 +95,7 @@ class DiscussionTopicsViewResponse(BaseModel):
         _obj = cls.model_validate({
             "entry_ratings": obj.get("entry_ratings"),
             "forced_entries": obj.get("forced_entries"),
-            "new_entries": obj.get("new_entries"),
+            "new_entries": [DiscussionEntry.from_dict(_item) for _item in obj["new_entries"]] if obj.get("new_entries") is not None else None,
             "participants": obj.get("participants"),
             "unread_entries": obj.get("unread_entries"),
             "view": obj.get("view")

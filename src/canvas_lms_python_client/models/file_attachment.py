@@ -17,8 +17,10 @@ import pprint
 import re  # noqa: F401
 import json
 
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from canvas_lms_python_client.models.usage_rights import UsageRights
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
@@ -32,7 +34,7 @@ class FileAttachment(BaseModel):
     filename: Optional[StrictStr] = Field(default=None, json_schema_extra={"examples": ["content.txt"]})
     display_name: Optional[StrictStr] = Field(default=None, json_schema_extra={"examples": ["content.txt"]})
     category: Optional[StrictStr] = None
-    created_at: Optional[StrictStr] = None
+    created_at: Optional[datetime] = None
     folder_id: Optional[StrictInt] = None
     hidden: Optional[StrictBool] = None
     hidden_for_user: Optional[StrictBool] = None
@@ -42,15 +44,15 @@ class FileAttachment(BaseModel):
     locked_for_user: Optional[StrictBool] = None
     media_entry_id: Optional[Any] = None
     mime_class: Optional[StrictStr] = None
-    modified_at: Optional[StrictStr] = None
+    modified_at: Optional[datetime] = None
     size: Optional[StrictInt] = None
     thumbnail_url: Optional[Any] = None
     unlock_at: Optional[Any] = None
-    updated_at: Optional[StrictStr] = None
+    updated_at: Optional[datetime] = None
     upload_status: Optional[StrictStr] = None
     uuid: Optional[StrictStr] = None
     visibility_level: Optional[StrictStr] = None
-    usage_rights: Optional[Dict[str, Any]] = None
+    usage_rights: Optional[UsageRights] = None
     __properties: ClassVar[List[str]] = ["content-type", "url", "filename", "display_name", "category", "created_at", "folder_id", "hidden", "hidden_for_user", "id", "lock_at", "locked", "locked_for_user", "media_entry_id", "mime_class", "modified_at", "size", "thumbnail_url", "unlock_at", "updated_at", "upload_status", "uuid", "visibility_level", "usage_rights"]
 
     model_config = ConfigDict(
@@ -92,6 +94,9 @@ class FileAttachment(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of usage_rights
+        if self.usage_rights:
+            _dict['usage_rights'] = self.usage_rights.to_dict()
         # set to None if lock_at (nullable) is None
         # and model_fields_set contains the field
         if self.lock_at is None and "lock_at" in self.model_fields_set:
@@ -147,7 +152,7 @@ class FileAttachment(BaseModel):
             "upload_status": obj.get("upload_status"),
             "uuid": obj.get("uuid"),
             "visibility_level": obj.get("visibility_level"),
-            "usage_rights": obj.get("usage_rights")
+            "usage_rights": UsageRights.from_dict(obj["usage_rights"]) if obj.get("usage_rights") is not None else None
         })
         return _obj
 

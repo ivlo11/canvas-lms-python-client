@@ -48,9 +48,9 @@ class Conference(BaseModel):
     join_url: Optional[StrictStr] = Field(default=None, description="URL to join the conference, may be null if the conference type doesn't set it")
     context_type: Optional[StrictStr] = Field(default=None, description="The type of this conference's context, typically 'Course' or 'Group'.")
     context_id: Optional[StrictInt] = Field(default=None, description="The ID of this conference's context.")
-    end_at: Optional[StrictStr] = None
+    end_at: Optional[datetime] = None
     has_calendar_event: Optional[StrictInt] = None
-    start_at: Optional[StrictStr] = None
+    start_at: Optional[datetime] = None
     __properties: ClassVar[List[str]] = ["id", "conference_type", "conference_key", "description", "duration", "ended_at", "started_at", "title", "users", "invitees", "attendees", "has_advanced_settings", "long_running", "user_settings", "recordings", "url", "join_url", "context_type", "context_id", "end_at", "has_calendar_event", "start_at"]
 
     model_config = ConfigDict(

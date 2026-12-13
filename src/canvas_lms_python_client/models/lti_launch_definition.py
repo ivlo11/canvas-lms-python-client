@@ -86,6 +86,11 @@ class LtiLaunchDefinition(BaseModel):
         if self.domain is None and "domain" in self.model_fields_set:
             _dict['domain'] = None
 
+        # set to None if context_name (nullable) is None
+        # and model_fields_set contains the field
+        if self.context_name is None and "context_name" in self.model_fields_set:
+            _dict['context_name'] = None
+
         return _dict
 
     @classmethod

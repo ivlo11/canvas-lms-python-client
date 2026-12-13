@@ -17,6 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from canvas_lms_python_client.models.lti_registration_created_by import LtiRegistrationCreatedBy
@@ -33,8 +34,8 @@ class LtiRegistrationAccountBinding(BaseModel):
     root_account_id: Optional[StrictInt] = Field(default=None, description="The Canvas id of the root account", json_schema_extra={"examples": [1]})
     registration_id: Optional[StrictInt] = Field(default=None, description="The Canvas id of the Lti_Registration", json_schema_extra={"examples": [2]})
     workflow_state: Optional[StrictStr] = Field(default=None, description="The state of the binding (on, off, allow, deleted)", json_schema_extra={"examples": ["on"]})
-    created_at: Optional[StrictStr] = Field(default=None, description="Timestamp of the binding's creation", json_schema_extra={"examples": ["2024-01-01T00:00:00Z"]})
-    updated_at: Optional[StrictStr] = Field(default=None, description="Timestamp of the binding's last update", json_schema_extra={"examples": ["2024-01-01T00:00:00Z"]})
+    created_at: Optional[datetime] = Field(default=None, description="Timestamp of the binding's creation", json_schema_extra={"examples": ["2024-01-01T00:00:00Z"]})
+    updated_at: Optional[datetime] = Field(default=None, description="Timestamp of the binding's last update", json_schema_extra={"examples": ["2024-01-01T00:00:00Z"]})
     created_by: Optional[LtiRegistrationCreatedBy] = None
     updated_by: Optional[LtiRegistrationCreatedBy] = None
     __properties: ClassVar[List[str]] = ["id", "account_id", "root_account_id", "registration_id", "workflow_state", "created_at", "updated_at", "created_by", "updated_by"]

@@ -32,10 +32,10 @@ Name | Type | Description | Notes
 **csv_attachments** | [**List[SisImportCsvAttachmentsInner]**](SisImportCsvAttachmentsInner.md) | An array of CSV files for processing | [optional] 
 **change_threshold** | **int** |  | [optional] 
 **diff_row_count_threshold** | **int** |  | [optional] 
-**diffed_csv_attachments** | **List[object]** |  | [optional] 
+**diffed_csv_attachments** | [**List[File]**](File.md) |  | [optional] 
 **diffing_drop_status** | **str** |  | [optional] 
 **diffing_user_remove_status** | **object** |  | [optional] 
-**started_at** | **str** |  | [optional] 
+**started_at** | **datetime** |  | [optional] 
 **update_sis_id_if_login_claimed** | **bool** |  | [optional] 
 **pre_attachment** | **object** |  | [optional] 
 

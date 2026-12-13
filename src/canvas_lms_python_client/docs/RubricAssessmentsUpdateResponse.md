@@ -13,7 +13,7 @@ Name | Type | Description | Notes
 **assessment_type** | **str** |  | [optional] 
 **assessor_id** | **int** |  | [optional] 
 **assessor_name** | **str** |  | [optional] 
-**created_at** | **str** |  | [optional] 
+**created_at** | **datetime** |  | [optional] 
 **data** | **List[object]** |  | [optional] 
 **hide_points** | **bool** |  | [optional] 
 **id** | **int** |  | [optional] 
@@ -21,11 +21,11 @@ Name | Type | Description | Notes
 **related_group_submissions_and_assessments** | **List[object]** |  | [optional] 
 **root_account_id** | **int** |  | [optional] 
 **rubric_assessment_imports_id** | **object** |  | [optional] 
-**rubric_association** | **object** |  | [optional] 
+**rubric_association** | [**RubricAssociation**](RubricAssociation.md) |  | [optional] 
 **rubric_association_id** | **int** |  | [optional] 
 **rubric_id** | **int** |  | [optional] 
 **score** | **object** |  | [optional] 
-**updated_at** | **str** |  | [optional] 
+**updated_at** | **datetime** |  | [optional] 
 **user_id** | **int** |  | [optional] 
 
 ## Example

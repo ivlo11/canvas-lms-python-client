@@ -38,12 +38,12 @@ class OriginalityReport(BaseModel):
     error_report: Optional[StrictStr] = Field(default=None, description="A message describing the error. If set, the workflow_state will become 'error.'")
     submission_time: Optional[datetime] = Field(default=None, description="The submitted_at date time of the submission.")
     root_account_id: Optional[StrictInt] = Field(default=None, description="The id of the root Account associated with the OriginalityReport", json_schema_extra={"examples": [1]})
-    created_at: Optional[StrictStr] = None
+    created_at: Optional[datetime] = None
     error_message: Optional[StrictStr] = None
     link_id: Optional[StrictStr] = None
     originality_report_lti_url: Optional[StrictStr] = None
     submission_id: Optional[StrictInt] = None
-    updated_at: Optional[StrictStr] = None
+    updated_at: Optional[datetime] = None
     workflow_state: Optional[StrictStr] = None
     __properties: ClassVar[List[str]] = ["id", "file_id", "originality_score", "originality_report_file_id", "originality_report_url", "tool_setting", "error_report", "submission_time", "root_account_id", "created_at", "error_message", "link_id", "originality_report_lti_url", "submission_id", "updated_at", "workflow_state"]
 

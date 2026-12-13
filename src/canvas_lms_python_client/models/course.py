@@ -20,11 +20,14 @@ import json
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional, Union
+from canvas_lms_python_client.models.account import Account
 from canvas_lms_python_client.models.calendar_link import CalendarLink
+from canvas_lms_python_client.models.course_enrollment import CourseEnrollment
 from canvas_lms_python_client.models.course_grading_period import CourseGradingPeriod
 from canvas_lms_python_client.models.course_progress import CourseProgress
-from canvas_lms_python_client.models.enrollment import Enrollment
+from canvas_lms_python_client.models.tab import Tab
 from canvas_lms_python_client.models.term import Term
+from canvas_lms_python_client.models.user_display import UserDisplay
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
@@ -52,7 +55,7 @@ class Course(BaseModel):
     start_at: Optional[datetime] = Field(default=None, description="the start date for the course, if applicable", json_schema_extra={"examples": ["2012-06-01T00:00:00-06:00"]})
     end_at: Optional[datetime] = Field(default=None, description="the end date for the course, if applicable", json_schema_extra={"examples": ["2012-09-01T00:00:00-06:00"]})
     locale: Optional[StrictStr] = Field(default=None, description="the course-set locale, if applicable", json_schema_extra={"examples": ["en"]})
-    enrollments: Optional[List[Enrollment]] = Field(default=None, description="A list of enrollments linking the current user to the course. for student enrollments, grading information may be included if include[]=total_scores")
+    enrollments: Optional[List[CourseEnrollment]] = Field(default=None, description="A list of enrollments linking the current user to the course. for student enrollments, grading information may be included if include[]=total_scores")
     total_students: Optional[StrictInt] = Field(default=None, description="optional: the total number of active and invited students in the course", json_schema_extra={"examples": [32]})
     calendar: Optional[CalendarLink] = None
     default_view: Optional[StrictStr] = Field(default=None, description="the type of page that users will see when they first visit the course - 'feed': Recent Activity Dashboard - 'wiki': Wiki Front Page - 'modules': Course Modules/Sections Page - 'assignments': Course Assignments List - 'syllabus': Course Syllabus Page other types may be added in the future", json_schema_extra={"examples": ["feed"]})
@@ -92,20 +95,20 @@ class Course(BaseModel):
     homeroom_course: Optional[StrictBool] = None
     post_manually: Optional[StrictBool] = None
     teacher_count: Optional[StrictInt] = None
-    teachers: Optional[List[Dict[str, Any]]] = None
-    account: Optional[Dict[str, Any]] = None
+    teachers: Optional[List[UserDisplay]] = None
+    account: Optional[Account] = None
     has_grading_periods: Optional[StrictBool] = None
     has_weighted_grading_periods: Optional[StrictBool] = None
     multiple_grading_periods_enabled: Optional[StrictBool] = None
     sections: Optional[List[Dict[str, Any]]] = None
     subaccount_id: Optional[StrictInt] = None
     subaccount_name: Optional[StrictStr] = None
-    tabs: Optional[List[Dict[str, Any]]] = None
-    conclude_at: Optional[StrictStr] = None
+    tabs: Optional[List[Tab]] = None
+    conclude_at: Optional[datetime] = None
     global_id: Optional[StrictInt] = None
     syllabus_versions: Optional[List[Dict[str, Any]]] = None
     term_name: Optional[StrictStr] = None
-    html_url: Optional[StrictStr] = None
+    html_url: Optional[StrictStr] = Field(default=None, description="The URL of the course's page. The course API endpoints don't return it: it's included only in the common courses of a user profile in the web UI. Build it from the course ID otherwise.", json_schema_extra={"examples": ["https://canvas.instructure.com/courses/1"]})
     __properties: ClassVar[List[str]] = ["id", "sis_course_id", "uuid", "integration_id", "sis_import_id", "name", "course_code", "original_name", "workflow_state", "account_id", "root_account_id", "enrollment_term_id", "grading_periods", "grading_standard_id", "grade_passback_setting", "created_at", "start_at", "end_at", "locale", "enrollments", "total_students", "calendar", "default_view", "syllabus_body", "needs_grading_count", "term", "course_progress", "apply_assignment_group_weights", "permissions", "is_public", "is_public_to_auth_users", "public_syllabus", "public_syllabus_to_auth", "public_description", "storage_quota_mb", "storage_quota_used_mb", "hide_final_grades", "license", "allow_student_assignment_edits", "allow_wiki_comments", "allow_student_forum_attachments", "open_enrollment", "self_enrollment", "restrict_enrollments_to_course_dates", "course_format", "access_restricted_by_date", "time_zone", "blueprint", "blueprint_restrictions", "blueprint_restrictions_by_object_type", "template", "accessibility_course_statistic", "account_name", "concluded", "course_color", "friendly_name", "homeroom_course", "post_manually", "teacher_count", "teachers", "account", "has_grading_periods", "has_weighted_grading_periods", "multiple_grading_periods_enabled", "sections", "subaccount_id", "subaccount_name", "tabs", "conclude_at", "global_id", "syllabus_versions", "term_name", "html_url"]
 
     @field_validator('workflow_state')
@@ -188,6 +191,21 @@ class Course(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of course_progress
         if self.course_progress:
             _dict['course_progress'] = self.course_progress.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of each item in teachers (list)
+        _items = []
+        if self.teachers:
+            for _item_teachers in self.teachers:
+                _items.append(_item_teachers.to_dict() if _item_teachers is not None else None)
+            _dict['teachers'] = _items
+        # override the default output from pydantic by calling `to_dict()` of account
+        if self.account:
+            _dict['account'] = self.account.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of each item in tabs (list)
+        _items = []
+        if self.tabs:
+            for _item_tabs in self.tabs:
+                _items.append(_item_tabs.to_dict() if _item_tabs is not None else None)
+            _dict['tabs'] = _items
         # set to None if sis_course_id (nullable) is None
         # and model_fields_set contains the field
         if self.sis_course_id is None and "sis_course_id" in self.model_fields_set:
@@ -314,7 +332,7 @@ class Course(BaseModel):
             "start_at": obj.get("start_at"),
             "end_at": obj.get("end_at"),
             "locale": obj.get("locale"),
-            "enrollments": [Enrollment.from_dict(_item) for _item in obj["enrollments"]] if obj.get("enrollments") is not None else None,
+            "enrollments": [CourseEnrollment.from_dict(_item) for _item in obj["enrollments"]] if obj.get("enrollments") is not None else None,
             "total_students": obj.get("total_students"),
             "calendar": CalendarLink.from_dict(obj["calendar"]) if obj.get("calendar") is not None else None,
             "default_view": obj.get("default_view"),
@@ -354,15 +372,15 @@ class Course(BaseModel):
             "homeroom_course": obj.get("homeroom_course"),
             "post_manually": obj.get("post_manually"),
             "teacher_count": obj.get("teacher_count"),
-            "teachers": obj.get("teachers"),
-            "account": obj.get("account"),
+            "teachers": [UserDisplay.from_dict(_item) for _item in obj["teachers"]] if obj.get("teachers") is not None else None,
+            "account": Account.from_dict(obj["account"]) if obj.get("account") is not None else None,
             "has_grading_periods": obj.get("has_grading_periods"),
             "has_weighted_grading_periods": obj.get("has_weighted_grading_periods"),
             "multiple_grading_periods_enabled": obj.get("multiple_grading_periods_enabled"),
             "sections": obj.get("sections"),
             "subaccount_id": obj.get("subaccount_id"),
             "subaccount_name": obj.get("subaccount_name"),
-            "tabs": obj.get("tabs"),
+            "tabs": [Tab.from_dict(_item) for _item in obj["tabs"]] if obj.get("tabs") is not None else None,
             "conclude_at": obj.get("conclude_at"),
             "global_id": obj.get("global_id"),
             "syllabus_versions": obj.get("syllabus_versions"),

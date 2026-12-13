@@ -19,10 +19,10 @@ Name | Type | Description | Notes
 **import_url** | **str** | the URL for importing another group into this outcome group. should be treated as opaque. omitted in the abbreviated form. | [optional] 
 **can_edit** | **bool** | whether the current user can update the outcome group | [optional] 
 **completion** | **object** |  | [optional] 
-**created_at** | **str** |  | [optional] 
+**created_at** | **datetime** |  | [optional] 
 **message** | **object** |  | [optional] 
 **tag** | **str** |  | [optional] 
-**updated_at** | **str** |  | [optional] 
+**updated_at** | **datetime** |  | [optional] 
 **user_id** | **int** |  | [optional] 
 **workflow_state** | **str** |  | [optional] 
 

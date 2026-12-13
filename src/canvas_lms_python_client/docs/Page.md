@@ -24,9 +24,9 @@ Name | Type | Description | Notes
 **editor** | **str** | The editor used to create and edit this page. May be one of &#39;rce&#39;, &#39;block_editor&#39; or &#39;block_content_editor&#39;. | [optional] 
 **block_editor_attributes** | **object** | The block editor attributes for this page. (optionally included, and only if this is a block editor created page) | [optional] 
 **html_url** | **str** |  | [optional] 
-**todo_date** | **str** |  | [optional] 
+**todo_date** | **datetime** |  | [optional] 
 **assignment** | **object** |  | [optional] 
-**estimated_duration** | **object** |  | [optional] 
+**estimated_duration** | [**EstimatedDuration**](EstimatedDuration.md) |  | [optional] 
 **block_editor_data** | **object** |  | [optional] 
 
 ## Example

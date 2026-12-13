@@ -17,6 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
@@ -41,10 +42,10 @@ class RubricAssociation(BaseModel):
     context_code: Optional[StrictStr] = None
     context_id: Optional[StrictInt] = None
     context_type: Optional[StrictStr] = None
-    created_at: Optional[StrictStr] = None
+    created_at: Optional[datetime] = None
     root_account_id: Optional[StrictInt] = None
     title: Optional[StrictStr] = None
-    updated_at: Optional[StrictStr] = None
+    updated_at: Optional[datetime] = None
     url: Optional[StrictStr] = None
     workflow_state: Optional[StrictStr] = None
     assessment_requests: Optional[List[Dict[str, Any]]] = None

@@ -54,14 +54,14 @@ class User(BaseModel):
     account_uuid: Optional[StrictStr] = None
     anonymous_id: Optional[StrictStr] = None
     avatar_image_source: Optional[StrictStr] = None
-    avatar_image_updated_at: Optional[StrictStr] = None
+    avatar_image_updated_at: Optional[datetime] = None
     avatar_image_url: Optional[StrictStr] = None
     browser_locale: Optional[StrictStr] = None
     confirmation_url: Optional[StrictStr] = None
-    created_at: Optional[StrictStr] = None
+    created_at: Optional[datetime] = None
     crocodoc_id: Optional[StrictInt] = None
     custom_links: Optional[List[Dict[str, Any]]] = None
-    deleted_at: Optional[StrictStr] = None
+    deleted_at: Optional[datetime] = None
     destination: Optional[StrictStr] = None
     display_name: Optional[StrictStr] = None
     group_ids: Optional[List[StrictInt]] = None
@@ -71,7 +71,7 @@ class User(BaseModel):
     initial_enrollment_type: Optional[StrictStr] = None
     instructure_identity_id: Optional[StrictStr] = None
     is_inactive: Optional[StrictBool] = None
-    last_logged_out: Optional[StrictStr] = None
+    last_logged_out: Optional[datetime] = None
     lti_context_id: Optional[StrictStr] = None
     lti_id: Optional[StrictStr] = None
     merged_into_user_id: Optional[StrictInt] = None
@@ -93,7 +93,7 @@ class User(BaseModel):
     title: Optional[StrictStr] = None
     turnitin_id: Optional[StrictInt] = None
     unread_conversations_count: Optional[StrictInt] = None
-    updated_at: Optional[StrictStr] = None
+    updated_at: Optional[datetime] = None
     visible_inbox_types: Optional[StrictStr] = None
     workflow_state: Optional[StrictStr] = None
     __properties: ClassVar[List[str]] = ["id", "name", "sortable_name", "last_name", "first_name", "short_name", "sis_user_id", "sis_import_id", "integration_id", "login_id", "avatar_url", "avatar_state", "enrollments", "email", "locale", "last_login", "time_zone", "bio", "pronouns", "effective_locale", "uuid", "permissions", "account_uuid", "anonymous_id", "avatar_image_source", "avatar_image_updated_at", "avatar_image_url", "browser_locale", "confirmation_url", "created_at", "crocodoc_id", "custom_links", "deleted_at", "destination", "display_name", "group_ids", "group_submissions", "has_non_collaborative_groups", "html_url", "initial_enrollment_type", "instructure_identity_id", "is_inactive", "last_logged_out", "lti_context_id", "lti_id", "merged_into_user_id", "observation_link_root_account_ids", "preferences", "pronunciation", "public", "reminder_time_for_due_dates", "reminder_time_for_grading", "root_account_ids", "school_name", "school_position", "sections", "show_user_services", "storage_quota", "stuck_sis_fields", "subscribe_to_emails", "terms_of_use", "title", "turnitin_id", "unread_conversations_count", "updated_at", "visible_inbox_types", "workflow_state"]

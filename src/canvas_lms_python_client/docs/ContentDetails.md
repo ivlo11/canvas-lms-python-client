@@ -13,6 +13,9 @@ Name | Type | Description | Notes
 **locked_for_user** | **bool** |  | [optional] 
 **lock_explanation** | **str** |  | [optional] 
 **lock_info** | [**LockInfo**](LockInfo.md) |  | [optional] 
+**display_name** | **str** |  | [optional] 
+**thumbnail_url** | **str** |  | [optional] 
+**usage_rights** | **object** |  | [optional] 
 
 ## Example
 

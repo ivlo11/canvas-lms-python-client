@@ -83,10 +83,10 @@ class Enrollment(BaseModel):
     current_period_unposted_final_grade: Optional[StrictStr] = Field(default=None, description="optional: The letter grade equivalent of current_period_unposted_final_score, if available. Only included if user has permission to view this grade, typically teachers, TAs, and admins. If the course the enrollment belongs to does not have grading periods, or if no currently active grading period exists, the value will be null. (applies only to student enrollments, and only available in course endpoints)", json_schema_extra={"examples": ["B"]})
     computed_current_letter_grade: Optional[StrictStr] = None
     multiple_grading_periods_enabled: Optional[StrictBool] = None
-    observed_user: Optional[Dict[str, Any]] = None
+    observed_user: Optional[User] = None
     temporary_enrollment_display_state: Optional[StrictStr] = None
     temporary_enrollment_pairing_id: Optional[StrictInt] = None
-    temporary_enrollment_provider: Optional[Dict[str, Any]] = None
+    temporary_enrollment_provider: Optional[User] = None
     temporary_enrollment_source_user_id: Optional[StrictInt] = None
     __properties: ClassVar[List[str]] = ["id", "course_id", "sis_course_id", "course_integration_id", "course_section_id", "section_integration_id", "sis_account_id", "sis_section_id", "sis_user_id", "enrollment_state", "limit_privileges_to_course_section", "sis_import_id", "root_account_id", "type", "user_id", "associated_user_id", "role", "role_id", "created_at", "updated_at", "start_at", "end_at", "last_activity_at", "last_attended_at", "total_activity_time", "html_url", "grades", "user", "override_grade", "override_score", "unposted_current_grade", "unposted_final_grade", "unposted_current_score", "unposted_final_score", "has_grading_periods", "totals_for_all_grading_periods_option", "current_grading_period_title", "current_grading_period_id", "current_period_override_grade", "current_period_override_score", "computed_current_score", "computed_final_score", "computed_current_grade", "computed_final_grade", "current_period_computed_current_score", "current_period_computed_final_score", "current_period_computed_current_grade", "current_period_computed_final_grade", "current_period_unposted_current_score", "current_period_unposted_final_score", "current_period_unposted_current_grade", "current_period_unposted_final_grade", "computed_current_letter_grade", "multiple_grading_periods_enabled", "observed_user", "temporary_enrollment_display_state", "temporary_enrollment_pairing_id", "temporary_enrollment_provider", "temporary_enrollment_source_user_id"]
 
@@ -135,6 +135,12 @@ class Enrollment(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of user
         if self.user:
             _dict['user'] = self.user.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of observed_user
+        if self.observed_user:
+            _dict['observed_user'] = self.observed_user.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of temporary_enrollment_provider
+        if self.temporary_enrollment_provider:
+            _dict['temporary_enrollment_provider'] = self.temporary_enrollment_provider.to_dict()
         # set to None if id (nullable) is None
         # and model_fields_set contains the field
         if self.id is None and "id" in self.model_fields_set:
@@ -331,10 +337,10 @@ class Enrollment(BaseModel):
             "current_period_unposted_final_grade": obj.get("current_period_unposted_final_grade"),
             "computed_current_letter_grade": obj.get("computed_current_letter_grade"),
             "multiple_grading_periods_enabled": obj.get("multiple_grading_periods_enabled"),
-            "observed_user": obj.get("observed_user"),
+            "observed_user": User.from_dict(obj["observed_user"]) if obj.get("observed_user") is not None else None,
             "temporary_enrollment_display_state": obj.get("temporary_enrollment_display_state"),
             "temporary_enrollment_pairing_id": obj.get("temporary_enrollment_pairing_id"),
-            "temporary_enrollment_provider": obj.get("temporary_enrollment_provider"),
+            "temporary_enrollment_provider": User.from_dict(obj["temporary_enrollment_provider"]) if obj.get("temporary_enrollment_provider") is not None else None,
             "temporary_enrollment_source_user_id": obj.get("temporary_enrollment_source_user_id")
         })
         return _obj

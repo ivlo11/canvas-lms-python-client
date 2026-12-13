@@ -19,6 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
 from typing import Any, ClassVar, Dict, List, Optional
+from canvas_lms_python_client.models.developer_key import DeveloperKey
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
@@ -29,7 +30,7 @@ class ToolConfiguration(BaseModel):
     """ # noqa: E501
     developer_key_id: Optional[StrictInt] = Field(default=None, description="The tool configuration's developer key id", json_schema_extra={"examples": [23]})
     settings: Optional[Dict[str, Any]] = Field(default=None, description="The tool configuration JSON", json_schema_extra={"examples": [{"name": "LTI 1.3 Tool"}]})
-    developer_key: Optional[Dict[str, Any]] = None
+    developer_key: Optional[DeveloperKey] = None
     tool_configuration: Optional[Dict[str, Any]] = None
     warning_message: Optional[List[Dict[str, Any]]] = None
     __properties: ClassVar[List[str]] = ["developer_key_id", "settings", "developer_key", "tool_configuration", "warning_message"]
@@ -73,6 +74,9 @@ class ToolConfiguration(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of developer_key
+        if self.developer_key:
+            _dict['developer_key'] = self.developer_key.to_dict()
         return _dict
 
     @classmethod
@@ -87,7 +91,7 @@ class ToolConfiguration(BaseModel):
         _obj = cls.model_validate({
             "developer_key_id": obj.get("developer_key_id"),
             "settings": obj.get("settings"),
-            "developer_key": obj.get("developer_key"),
+            "developer_key": DeveloperKey.from_dict(obj["developer_key"]) if obj.get("developer_key") is not None else None,
             "tool_configuration": obj.get("tool_configuration"),
             "warning_message": obj.get("warning_message")
         })
