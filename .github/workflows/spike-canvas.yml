@@ -100,7 +100,7 @@ jobs:
       - name: Check a seeded token over HTTP
         run: |
           t0=$(date +%s)
-          for i in $(seq 1 60); do
+          for i in $(seq 1 6); do
             code=$(curl -s -o /tmp/self.json -w '%{http_code}' \
               -H "Authorization: Bearer $CANVAS_ADMIN_API_TOKEN" \
               "$CANVAS_BASE_URL/api/v1/users/self" || true)
@@ -110,6 +110,30 @@ jobs:
           echo "first_request=$(( $(date +%s) - t0 ))" >> "$TIMINGS"
           test "$code" = 200
           python3 -c 'import json; print("admin user id:", json.load(open("/tmp/self.json"))["id"])'
+
+      - name: Diagnose token check
+        if: failure()
+        run: |
+          echo "--- response body"; cat /tmp/self.json; echo
+          echo "--- same request from inside the container"
+          $CANVAS_COMPOSE exec -T -e T="$CANVAS_ADMIN_API_TOKEN" web \
+            sh -c 'curl -s -H "Authorization: Bearer $T" http://localhost/api/v1/users/self; echo'
+          echo "--- token lookup in rails"
+          $CANVAS_COMPOSE exec -T -e T="$CANVAS_ADMIN_API_TOKEN" web bundle exec rails runner '
+            raw = ENV.fetch("T")
+            puts "prefix=#{raw.split("_dev_token_").first} tokens=#{AccessToken.count}"
+            t = AccessToken.authenticate(raw)
+            puts "authenticate: #{t.inspect}"
+            h = AccessToken.where(crypted_token: AccessToken.hashed_token(raw)).first
+            puts "by hash: id=#{h&.id} user=#{h&.user_id} state=#{h&.workflow_state} dev_key=#{h&.developer_key_id} usable=#{h&.usable?.inspect}"
+            if h&.developer_key
+              k = h.developer_key
+              puts "dev key: #{k.id} state=#{k.workflow_state} account=#{k.account_id.inspect} binding=#{k.account_binding_for(Account.default)&.workflow_state.inspect}"
+            end
+            puts "domain: #{HostUrl.default_host}"
+          '
+          echo "--- rails log around the 401s"
+          $CANVAS_COMPOSE exec -T web sh -c 'grep -n -B2 -A12 "users/self" log/development.log | tail -80'
 
       - uses: pdm-project/setup-pdm@v4
         with:
