@@ -320,6 +320,27 @@ as evidence. Neither holds response values or tokens.
 - `src/canvas_lms_python_client/pagination.py`
 - `src/.openapi-generator-ignore`
 
+### Regenerating the Client
+
+The client is generated from the canvas-lms commit or tag and the generator image pinned
+in `generation.lock.yaml`. Check out canvas-lms at that ref, produce the spec there, then
+regenerate here:
+
+```bash
+# Print the pinned inputs (and check the ref is a full SHA or an existing tag)
+scripts/ci/read_lock.py
+
+# In canvas-lms, checked out at CANVAS_LMS_COMMIT
+docker compose run --rm web bundle exec rake doc:openapi
+
+# Back here: regenerate src/ with the pinned generator image
+scripts/ci/regenerate.sh ../canvas-lms/public/doc/openapi/canvas.openapi.yaml
+```
+
+Regenerating from the pinned inputs must leave `git status -- src/` clean. To move to a
+newer canvas-lms, change `ref` in `generation.lock.yaml` to the new full SHA, regenerate,
+and commit both together.
+
 ## License
 
 MIT License - see [LICENSE](LICENSE) file.
