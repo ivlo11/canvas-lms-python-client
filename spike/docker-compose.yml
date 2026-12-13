@@ -1,0 +1,31 @@
+# Throwaway spike (task 1.1): Postgres + Redis + the baked web image.
+# Needs CANVAS_LMS_DIR (fork checkout) and ENCRYPTION_KEY in the environment.
+name: canvas-ci
+services:
+  postgres:
+    build: ${CANVAS_LMS_DIR}/docker-compose/postgres
+    environment:
+      POSTGRES_PASSWORD: sekret
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 3s
+      retries: 40
+  redis:
+    image: redis:alpine
+  web:
+    image: canvas-ci:spike
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      POSTGRES_PASSWORD: sekret
+      RAILS_ENV: development
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+      CANVAS_LMS_ADMIN_EMAIL: admin@example.com
+      CANVAS_LMS_ADMIN_PASSWORD: ci-spike-password
+      CANVAS_LMS_ACCOUNT_NAME: CI Spike
+      CANVAS_LMS_STATS_COLLECTION: opt_out
+    ports:
+      - "127.0.0.1:3000:80"

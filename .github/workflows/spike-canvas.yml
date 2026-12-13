@@ -1,0 +1,170 @@
+# Throwaway spike for tasks 1.1 and 1.2 of add-client-ci-pipeline.
+# Measures whether canvas-lms builds, boots, emits its OpenAPI spec and seeds
+# on a standard GitHub-hosted runner. Delete with the spike branch.
+name: spike-canvas
+
+on:
+  push:
+    branches: [spike/canvas-in-ci]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CANVAS_LMS_REPOSITORY: ivlo11/canvas-lms
+  CANVAS_LMS_REF: b4c31b0df7b5852dd82dea8ea32a35796216a839
+  CANVAS_LMS_DIR: ${{ github.workspace }}/canvas-lms
+  CANVAS_COMPOSE: docker compose -f spike/docker-compose.yml
+  TIMINGS: /tmp/spike-timings.txt
+
+jobs:
+  spike:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - name: Start disk sampler
+        run: |
+          echo "started=$(date +%s)" > "$TIMINGS"
+          df -h /
+          nohup bash -c 'while true; do df -B1 --output=used / | tail -1 >> /tmp/disk-used.log; sleep 5; done' >/dev/null 2>&1 &
+
+      - name: Free runner disk
+        run: |
+          t0=$(date +%s)
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift
+          sudo docker image prune -af >/dev/null
+          echo "free_disk=$(( $(date +%s) - t0 ))" >> "$TIMINGS"
+          df -h /
+
+      - uses: actions/checkout@v4
+
+      - name: Check out canvas-lms
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.CANVAS_LMS_REPOSITORY }}
+          ref: ${{ env.CANVAS_LMS_REF }}
+          path: canvas-lms
+          fetch-depth: 1
+
+      - name: Build canvas-lms image
+        run: |
+          t0=$(date +%s)
+          docker build -t canvas-spike-base "$CANVAS_LMS_DIR"
+          t1=$(date +%s)
+          docker build -t canvas-ci:spike -f spike/Dockerfile "$CANVAS_LMS_DIR"
+          t2=$(date +%s)
+          $CANVAS_COMPOSE build postgres
+          echo "build_base=$(( t1 - t0 ))" >> "$TIMINGS"
+          echo "build_gems=$(( t2 - t1 ))" >> "$TIMINGS"
+          echo "image_bytes=$(docker image inspect canvas-ci:spike --format '{{.Size}}')" >> "$TIMINGS"
+          docker images
+          df -h /
+
+      - name: Boot Postgres, Redis and web
+        run: |
+          ENCRYPTION_KEY=$(openssl rand -hex 32)
+          echo "::add-mask::$ENCRYPTION_KEY"
+          echo "ENCRYPTION_KEY=$ENCRYPTION_KEY" >> "$GITHUB_ENV"
+          export ENCRYPTION_KEY
+          t0=$(date +%s)
+          $CANVAS_COMPOSE up -d --wait postgres redis web
+          echo "boot=$(( $(date +%s) - t0 ))" >> "$TIMINGS"
+
+      - name: Set up the database
+        run: |
+          t0=$(date +%s)
+          $CANVAS_COMPOSE exec -T web bundle exec rake db:create db:initial_setup
+          echo "db_setup=$(( $(date +%s) - t0 ))" >> "$TIMINGS"
+
+      - name: Generate the OpenAPI spec
+        run: |
+          t0=$(date +%s)
+          $CANVAS_COMPOSE exec -T web bundle exec rake "doc:openapi[/tmp/canvas.openapi.yaml]"
+          $CANVAS_COMPOSE cp web:/tmp/canvas.openapi.yaml canvas.openapi.yaml
+          echo "openapi=$(( $(date +%s) - t0 ))" >> "$TIMINGS"
+          echo "spec_bytes=$(wc -c < canvas.openapi.yaml)" >> "$TIMINGS"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: canvas.openapi.yaml
+          path: canvas.openapi.yaml
+
+      - name: Seed (task 1.2)
+        run: |
+          t0=$(date +%s)
+          scripts/ci/seed.sh
+          echo "seed=$(( $(date +%s) - t0 ))" >> "$TIMINGS"
+
+      - name: Check a seeded token over HTTP
+        run: |
+          t0=$(date +%s)
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /tmp/self.json -w '%{http_code}' \
+              -H "Authorization: Bearer $CANVAS_ADMIN_API_TOKEN" \
+              "$CANVAS_BASE_URL/api/v1/users/self" || true)
+            [ "$code" = 200 ] && break
+            sleep 5
+          done
+          echo "first_request=$(( $(date +%s) - t0 ))" >> "$TIMINGS"
+          test "$code" = 200
+          python3 -c 'import json; print("admin user id:", json.load(open("/tmp/self.json"))["id"])'
+
+      - uses: pdm-project/setup-pdm@v4
+        with:
+          python-version: "3.12"
+          cache: true
+
+      - name: Integration tests (informational)
+        continue-on-error: true
+        run: |
+          pdm install -G dev
+          t0=$(date +%s)
+          status=0
+          pdm run pytest --integration -m integration -q -rs --junitxml=junit.xml || status=$?
+          echo "integration=$(( $(date +%s) - t0 ))" >> "$TIMINGS"
+          exit $status
+
+      - name: Summary
+        if: always()
+        run: |
+          echo "finished=$(date +%s)" >> "$TIMINGS"
+          peak=$(sort -n /tmp/disk-used.log | tail -1)
+          echo "peak_disk_used_bytes=$peak" >> "$TIMINGS"
+          {
+            echo "## canvas-lms CI spike"
+            echo
+            echo "canvas-lms: \`$CANVAS_LMS_REPOSITORY@$CANVAS_LMS_REF\`"
+            echo
+            echo "| measure | value |"
+            echo "|---|---|"
+            while IFS='=' read -r k v; do
+              case "$k" in
+                started|finished) ;;
+                *bytes) echo "| $k | $(numfmt --to=iec "$v") |" ;;
+                *) echo "| $k (s) | $v |" ;;
+              esac
+            done < "$TIMINGS"
+            s=$(grep '^started=' "$TIMINGS" | cut -d= -f2)
+            f=$(grep '^finished=' "$TIMINGS" | cut -d= -f2)
+            echo "| total (s) | $(( f - s )) |"
+            echo
+            echo "nproc: $(nproc), memory: $(free -h | awk '/Mem:/ {print $2}')"
+          } >> "$GITHUB_STEP_SUMMARY"
+          cat "$TIMINGS"
+          df -h /
+
+      - name: Container logs on failure
+        if: failure()
+        run: $CANVAS_COMPOSE logs --no-color --tail 300
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: spike-measurements
+          path: |
+            /tmp/spike-timings.txt
+            /tmp/disk-used.log
+            junit.xml
+          if-no-files-found: ignore
