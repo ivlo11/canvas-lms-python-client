@@ -44,7 +44,7 @@ ADDED_VALUES = [
     (Assignment, "grading_type", ["not_graded"]),
     (Assignment, "submission_types", ["ams", "attendance", "peer_review", "wiki_page"]),
     (CommunicationChannel, "workflow_state", ["retired"]),
-    (ContentExport, "export_type", ["quizzes2", "user_data", "web_zip", "zip"]),
+    (ContentExport, "export_type", ["course_template_copy", "quizzes2", "user_data", "web_zip", "zip"]),
     (ContentExport, "workflow_state", ["deleted", "exported_for_course_copy", "waiting_for_external_tool"]),
     (ContentMigration, "workflow_state", ["queued"]),
     (EpubExport, "workflow_state", ["deleted"]),
