@@ -36,6 +36,10 @@ REQUIRED = {
 FULL_SHA = re.compile(r"^[0-9a-f]{40}$")
 HEX = re.compile(r"^[0-9a-f]{4,39}$")
 DIGEST = re.compile(r"^sha256:[0-9a-f]{64}$")
+# The image is pulled by digest, so the version only names what the digest
+# is. A floating tag (latest, latest-release) would name nothing in
+# particular; a -SNAPSHOT build is allowed because the digest fixes it.
+GENERATOR_VERSION = re.compile(r"^v?\d+\.\d+\.\d+(-SNAPSHOT)?$")
 
 
 class LockError(Exception):
@@ -88,9 +92,11 @@ def check_shape(data: dict[str, dict[str, str]]) -> None:
         raise LockError(
             f"generator.digest {generator['digest']!r} must be 'sha256:' and 64 hex characters"
         )
-    version = generator["version"].lower()
-    if version.startswith("latest") or "snapshot" in version:
-        raise LockError(f"generator.version {generator['version']!r} must be a released version")
+    if not GENERATOR_VERSION.match(generator["version"]):
+        raise LockError(
+            f"generator.version {generator['version']!r} must name a version "
+            "(vX.Y.Z, or X.Y.Z-SNAPSHOT for a build pinned by digest), not a floating tag"
+        )
 
 
 def run_git(*args: str) -> subprocess.CompletedProcess[str]:

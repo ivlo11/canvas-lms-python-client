@@ -144,11 +144,17 @@ def test_missing_field_is_named(write_lock, fake_git, field):
         read_lock.read_lock(write_lock(drop=field))
 
 
-@pytest.mark.parametrize("version", ["latest", "latest-release", "7.27.0-SNAPSHOT"])
+@pytest.mark.parametrize("version", ["latest", "latest-release", "7.27", "snapshot"])
 def test_floating_generator_version_is_rejected(write_lock, fake_git, version):
     fake_git()
-    with pytest.raises(read_lock.LockError, match="released version"):
+    with pytest.raises(read_lock.LockError, match="floating tag"):
         read_lock.read_lock(write_lock(version=version))
+
+
+@pytest.mark.parametrize("version", ["v7.28.0", "7.29.0-SNAPSHOT"])
+def test_release_or_digest_pinned_snapshot_is_accepted(write_lock, fake_git, version):
+    fake_git()
+    assert read_lock.read_lock(write_lock(version=version), offline=True)["GENERATOR_VERSION"] == version
 
 
 def test_bad_digest_is_rejected(write_lock, fake_git):
