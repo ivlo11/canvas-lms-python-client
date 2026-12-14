@@ -33,6 +33,6 @@ Never commit `spec/manual_seeding/large_gradebook_seeds.rb` or `public/doc/opena
 
 ## Workflow follow-up
 
-- Open the fork PR into `master` and the client PR into `main` when asked.
-- Propose a Home Assistant change that drops `_parse_due` and `teacher_names`, reads the typed fields, and pins the new client.
-- Sync the delta specs and archive the change after review.
+- Open the fork PR into `master` and the client PR into `main` when asked. Done: fork PR #8 (merged) and client PR #7.
+- Propose a Home Assistant change that drops `_parse_due` and `teacher_names`, reads the typed fields, and pins the new client. Done: `adopt-typed-client` in canvas-lms-homeassistant.
+- Sync the delta specs and archive the change after review. Done in client PR #7.
