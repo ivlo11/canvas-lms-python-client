@@ -17,12 +17,13 @@ import pprint
 import re  # noqa: F401
 import json
 
-from datetime import datetime
+from datetime import date, datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from canvas_lms_python_client.models.lti_deployment import LtiDeployment
 from canvas_lms_python_client.models.lti_registration_created_by import LtiRegistrationCreatedBy
 from canvas_lms_python_client.models.lti_registration_history_entry_diff import LtiRegistrationHistoryEntryDiff
+from canvas_lms_python_client.models.lti_tool_configuration import LtiToolConfiguration
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
@@ -44,10 +45,10 @@ class LtiRegistrationHistoryEntry(BaseModel):
     created_by: Optional[LtiRegistrationCreatedBy] = None
     old_controls_by_deployment: Optional[List[LtiDeployment]] = Field(default=None, description="The affected deployments and their context controls before the change, for control changes")
     new_controls_by_deployment: Optional[List[LtiDeployment]] = Field(default=None, description="The affected deployments and their context controls after the change, for control changes")
-    accepted_at: Optional[StrictStr] = None
-    internal_lti_configuration: Optional[Dict[str, Any]] = None
+    accepted_at: Optional[date] = None
+    internal_lti_configuration: Optional[LtiToolConfiguration] = None
     reinstall: Optional[StrictBool] = None
-    rejected_at: Optional[StrictStr] = None
+    rejected_at: Optional[date] = None
     status: Optional[StrictStr] = None
     tool_initiated: Optional[StrictBool] = None
     uuid: Optional[StrictStr] = None
@@ -110,6 +111,9 @@ class LtiRegistrationHistoryEntry(BaseModel):
             for _item_new_controls_by_deployment in self.new_controls_by_deployment:
                 _items.append(_item_new_controls_by_deployment.to_dict() if _item_new_controls_by_deployment is not None else None)
             _dict['new_controls_by_deployment'] = _items
+        # override the default output from pydantic by calling `to_dict()` of internal_lti_configuration
+        if self.internal_lti_configuration:
+            _dict['internal_lti_configuration'] = self.internal_lti_configuration.to_dict()
         # set to None if comment (nullable) is None
         # and model_fields_set contains the field
         if self.comment is None and "comment" in self.model_fields_set:
@@ -161,7 +165,7 @@ class LtiRegistrationHistoryEntry(BaseModel):
             "old_controls_by_deployment": [LtiDeployment.from_dict(_item) for _item in obj["old_controls_by_deployment"]] if obj.get("old_controls_by_deployment") is not None else None,
             "new_controls_by_deployment": [LtiDeployment.from_dict(_item) for _item in obj["new_controls_by_deployment"]] if obj.get("new_controls_by_deployment") is not None else None,
             "accepted_at": obj.get("accepted_at"),
-            "internal_lti_configuration": obj.get("internal_lti_configuration"),
+            "internal_lti_configuration": LtiToolConfiguration.from_dict(obj["internal_lti_configuration"]) if obj.get("internal_lti_configuration") is not None else None,
             "reinstall": obj.get("reinstall"),
             "rejected_at": obj.get("rejected_at"),
             "status": obj.get("status"),

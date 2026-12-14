@@ -414,6 +414,7 @@ canvas_lms_python_client/docs/CourseAttributes.md
 canvas_lms_python_client/docs/CourseAuditApiApi.md
 canvas_lms_python_client/docs/CourseAuditApiForAccountResponse.md
 canvas_lms_python_client/docs/CourseAuditApiForCourseResponse.md
+canvas_lms_python_client/docs/CourseEnrollment.md
 canvas_lms_python_client/docs/CourseEpubExport.md
 canvas_lms_python_client/docs/CourseEvent.md
 canvas_lms_python_client/docs/CourseEventLink.md
@@ -1421,6 +1422,7 @@ canvas_lms_python_client/models/course.py
 canvas_lms_python_client/models/course_attributes.py
 canvas_lms_python_client/models/course_audit_api_for_account_response.py
 canvas_lms_python_client/models/course_audit_api_for_course_response.py
+canvas_lms_python_client/models/course_enrollment.py
 canvas_lms_python_client/models/course_epub_export.py
 canvas_lms_python_client/models/course_event.py
 canvas_lms_python_client/models/course_event_link.py
@@ -2104,6 +2106,7 @@ canvas_lms_python_client/models/wiki_pages_api_update_request_wiki_page.py
 canvas_lms_python_client/rest.py
 canvas_lms_python_client/test/__init__.py
 canvas_lms_python_client/test/test_assignment_rubric_rating.py
+canvas_lms_python_client/test/test_course_enrollment.py
 canvas_lms_python_client/test/test_course_pace_module.py
 canvas_lms_python_client/test/test_course_pace_module_item.py
 canvas_lms_python_client/test/test_course_report.py

@@ -22,7 +22,9 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, Strict
 from typing import Any, ClassVar, Dict, List, Optional
 from uuid import UUID
 from canvas_lms_python_client.models.assignment_group_assignments_inner import AssignmentGroupAssignmentsInner
+from canvas_lms_python_client.models.assignment_override import AssignmentOverride
 from canvas_lms_python_client.models.calendar_event_id import CalendarEventId
+from canvas_lms_python_client.models.conference import Conference
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
@@ -76,12 +78,12 @@ class CalendarEvent(BaseModel):
     type: Optional[StrictStr] = None
     reserve_comments: Optional[StrictStr] = None
     assignment: Optional[Dict[str, Any]] = None
-    assignment_overrides: Optional[List[Dict[str, Any]]] = None
+    assignment_overrides: Optional[List[AssignmentOverride]] = None
     lock_info: Optional[Dict[str, Any]] = None
     sub_assignment: Optional[Dict[str, Any]] = None
-    sub_assignment_overrides: Optional[List[Dict[str, Any]]] = None
+    sub_assignment_overrides: Optional[List[AssignmentOverride]] = None
     submission_types: Optional[StrictStr] = None
-    web_conference: Optional[Dict[str, Any]] = None
+    web_conference: Optional[Conference] = None
     __properties: ClassVar[List[str]] = ["id", "title", "start_at", "end_at", "description", "location_name", "location_address", "context_code", "effective_context_code", "context_name", "all_context_codes", "workflow_state", "hidden", "parent_event_id", "child_events_count", "child_events", "url", "html_url", "all_day_date", "all_day", "created_at", "updated_at", "appointment_group_id", "appointment_group_url", "own_reservation", "reserve_url", "reserved", "participant_type", "participants_per_appointment", "available_slots", "user", "group", "important_dates", "series_uuid", "rrule", "series_head", "series_natural_language", "blackout_date", "can_manage_appointment_group", "comments", "context_color", "duplicates", "type", "reserve_comments", "assignment", "assignment_overrides", "lock_info", "sub_assignment", "sub_assignment_overrides", "submission_types", "web_conference"]
 
     model_config = ConfigDict(
@@ -132,6 +134,21 @@ class CalendarEvent(BaseModel):
             for _item_child_events in self.child_events:
                 _items.append(_item_child_events.to_dict() if _item_child_events is not None else None)
             _dict['child_events'] = _items
+        # override the default output from pydantic by calling `to_dict()` of each item in assignment_overrides (list)
+        _items = []
+        if self.assignment_overrides:
+            for _item_assignment_overrides in self.assignment_overrides:
+                _items.append(_item_assignment_overrides.to_dict() if _item_assignment_overrides is not None else None)
+            _dict['assignment_overrides'] = _items
+        # override the default output from pydantic by calling `to_dict()` of each item in sub_assignment_overrides (list)
+        _items = []
+        if self.sub_assignment_overrides:
+            for _item_sub_assignment_overrides in self.sub_assignment_overrides:
+                _items.append(_item_sub_assignment_overrides.to_dict() if _item_sub_assignment_overrides is not None else None)
+            _dict['sub_assignment_overrides'] = _items
+        # override the default output from pydantic by calling `to_dict()` of web_conference
+        if self.web_conference:
+            _dict['web_conference'] = self.web_conference.to_dict()
         # set to None if start_at (nullable) is None
         # and model_fields_set contains the field
         if self.start_at is None and "start_at" in self.model_fields_set:
@@ -249,12 +266,12 @@ class CalendarEvent(BaseModel):
             "type": obj.get("type"),
             "reserve_comments": obj.get("reserve_comments"),
             "assignment": obj.get("assignment"),
-            "assignment_overrides": obj.get("assignment_overrides"),
+            "assignment_overrides": [AssignmentOverride.from_dict(_item) for _item in obj["assignment_overrides"]] if obj.get("assignment_overrides") is not None else None,
             "lock_info": obj.get("lock_info"),
             "sub_assignment": obj.get("sub_assignment"),
-            "sub_assignment_overrides": obj.get("sub_assignment_overrides"),
+            "sub_assignment_overrides": [AssignmentOverride.from_dict(_item) for _item in obj["sub_assignment_overrides"]] if obj.get("sub_assignment_overrides") is not None else None,
             "submission_types": obj.get("submission_types"),
-            "web_conference": obj.get("web_conference")
+            "web_conference": Conference.from_dict(obj["web_conference"]) if obj.get("web_conference") is not None else None
         })
         return _obj
 

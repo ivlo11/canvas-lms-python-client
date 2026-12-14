@@ -20,18 +20,18 @@ Name | Type | Description | Notes
 **non_collaborative** | **bool** | Indicates whether this group category is non-collaborative. A value of true means these group categories rely on the manage_tags permissions and do not have collaborative features | [optional] 
 **allows_multiple_memberships** | **bool** |  | [optional] 
 **course_id** | **int** |  | [optional] 
-**created_at** | **str** |  | [optional] 
+**created_at** | **datetime** |  | [optional] 
 **is_member** | **bool** |  | [optional] 
 **protected** | **bool** |  | [optional] 
 **self_signup_end_at** | **object** |  | [optional] 
 **groups_count** | **int** |  | [optional] 
 **unassigned_users_count** | **int** |  | [optional] 
 **context_id** | **int** |  | [optional] 
-**deleted_at** | **str** |  | [optional] 
+**deleted_at** | **datetime** |  | [optional] 
 **root_account_id** | **int** |  | [optional] 
 **sis_batch_id** | **int** |  | [optional] 
 **sis_source_id** | **str** |  | [optional] 
-**updated_at** | **str** |  | [optional] 
+**updated_at** | **datetime** |  | [optional] 
 
 ## Example
 

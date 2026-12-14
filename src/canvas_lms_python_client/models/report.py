@@ -112,6 +112,11 @@ class Report(BaseModel):
         if self.ended_at is None and "ended_at" in self.model_fields_set:
             _dict['ended_at'] = None
 
+        # set to None if current_line (nullable) is None
+        # and model_fields_set contains the field
+        if self.current_line is None and "current_line" in self.model_fields_set:
+            _dict['current_line'] = None
+
         # set to None if message (nullable) is None
         # and model_fields_set contains the field
         if self.message is None and "message" in self.model_fields_set:

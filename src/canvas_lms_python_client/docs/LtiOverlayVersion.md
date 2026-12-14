@@ -7,8 +7,8 @@ A single version of a tool's configuration overlay
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **root_account_id** | **int** | The Canvas id of the root account | [optional] 
-**created_at** | **str** | Timestamp of the version&#39;s creation | [optional] 
-**updated_at** | **str** | Timestamp of the version&#39;s last update | [optional] 
+**created_at** | **datetime** | Timestamp of the version&#39;s creation | [optional] 
+**updated_at** | **datetime** | Timestamp of the version&#39;s last update | [optional] 
 **caused_by_reset** | **bool** | Whether or not this change was caused by a reset of the tool&#39;s configuration | [optional] 
 **created_by** | [**LtiRegistrationCreatedBy**](LtiRegistrationCreatedBy.md) |  | [optional] 
 **diff** | **List[List[object]]** | A list of changes made in this version compared to the previous version | [optional] 

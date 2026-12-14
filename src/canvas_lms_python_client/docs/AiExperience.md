@@ -19,8 +19,8 @@ Name | Type | Description | Notes
 **context_files** | **List[object]** |  | [optional] 
 **context_index_status** | **str** |  | [optional] 
 **context_ready** | **bool** |  | [optional] 
-**created_at** | **str** |  | [optional] 
-**updated_at** | **str** |  | [optional] 
+**created_at** | **datetime** |  | [optional] 
+**updated_at** | **datetime** |  | [optional] 
 
 ## Example
 

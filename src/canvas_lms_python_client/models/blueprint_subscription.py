@@ -19,6 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
 from typing import Any, ClassVar, Dict, List, Optional
+from canvas_lms_python_client.models.course import Course
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
@@ -29,7 +30,7 @@ class BlueprintSubscription(BaseModel):
     """ # noqa: E501
     id: Optional[StrictInt] = Field(default=None, description="The ID of the blueprint course subscription", json_schema_extra={"examples": [101]})
     template_id: Optional[StrictInt] = Field(default=None, description="The ID of the blueprint template the associated course is subscribed to", json_schema_extra={"examples": [1]})
-    blueprint_course: Optional[Dict[str, Any]] = Field(default=None, description="The blueprint course subscribed to", json_schema_extra={"examples": [{"id": 2, "name": "Biology 100 Blueprint", "course_code": "BIOL 100 BP", "term_name": "Default term"}]})
+    blueprint_course: Optional[Course] = None
     __properties: ClassVar[List[str]] = ["id", "template_id", "blueprint_course"]
 
     model_config = ConfigDict(
@@ -71,6 +72,9 @@ class BlueprintSubscription(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of blueprint_course
+        if self.blueprint_course:
+            _dict['blueprint_course'] = self.blueprint_course.to_dict()
         return _dict
 
     @classmethod
@@ -85,7 +89,7 @@ class BlueprintSubscription(BaseModel):
         _obj = cls.model_validate({
             "id": obj.get("id"),
             "template_id": obj.get("template_id"),
-            "blueprint_course": obj.get("blueprint_course")
+            "blueprint_course": Course.from_dict(obj["blueprint_course"]) if obj.get("blueprint_course") is not None else None
         })
         return _obj
 

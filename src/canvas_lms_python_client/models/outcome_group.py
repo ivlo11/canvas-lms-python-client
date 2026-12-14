@@ -17,6 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
@@ -40,10 +41,10 @@ class OutcomeGroup(BaseModel):
     import_url: Optional[StrictStr] = Field(default=None, description="the URL for importing another group into this outcome group. should be treated as opaque. omitted in the abbreviated form.", json_schema_extra={"examples": ["/api/v1/accounts/1/outcome_groups/1/import"]})
     can_edit: Optional[StrictBool] = Field(default=None, description="whether the current user can update the outcome group", json_schema_extra={"examples": [True]})
     completion: Optional[Any] = None
-    created_at: Optional[StrictStr] = None
+    created_at: Optional[datetime] = None
     message: Optional[Any] = None
     tag: Optional[StrictStr] = None
-    updated_at: Optional[StrictStr] = None
+    updated_at: Optional[datetime] = None
     user_id: Optional[StrictInt] = None
     workflow_state: Optional[StrictStr] = None
     __properties: ClassVar[List[str]] = ["id", "url", "parent_outcome_group", "context_id", "context_type", "title", "description", "vendor_guid", "subgroups_url", "outcomes_url", "import_url", "can_edit", "completion", "created_at", "message", "tag", "updated_at", "user_id", "workflow_state"]

@@ -17,6 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict, StrictBool, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
@@ -28,7 +29,7 @@ class GroupsActivityStreamResponse(BaseModel):
     GroupsActivityStreamResponse
     """ # noqa: E501
     context_type: Optional[StrictStr] = None
-    created_at: Optional[StrictStr] = None
+    created_at: Optional[datetime] = None
     discussion_topic_id: Optional[StrictInt] = None
     group_id: Optional[StrictInt] = None
     html_url: Optional[StrictStr] = None
@@ -40,7 +41,7 @@ class GroupsActivityStreamResponse(BaseModel):
     title: Optional[StrictStr] = None
     total_root_discussion_entries: Optional[StrictInt] = None
     type: Optional[StrictStr] = None
-    updated_at: Optional[StrictStr] = None
+    updated_at: Optional[datetime] = None
     user_has_posted: Optional[Any] = None
     __properties: ClassVar[List[str]] = ["context_type", "created_at", "discussion_topic_id", "group_id", "html_url", "id", "message", "read_state", "require_initial_post", "root_discussion_entries", "title", "total_root_discussion_entries", "type", "updated_at", "user_has_posted"]
 

@@ -5,7 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**end_at** | **str** |  | [optional] 
+**end_at** | **datetime** |  | [optional] 
 **time_left** | **int** |  | [optional] 
 
 ## Example

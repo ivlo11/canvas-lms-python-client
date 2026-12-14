@@ -17,6 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from canvas_lms_python_client.models.user import User
@@ -41,8 +42,8 @@ class LtiContextControl(BaseModel):
     child_control_count: Optional[StrictInt] = Field(default=None, description="For UI display. The number of controls for accounts below this one, including all nested subaccounts. 0 when context is a Course.", json_schema_extra={"examples": [42]})
     subaccount_count: Optional[StrictInt] = Field(default=None, description="For UI display. The number of subaccounts for this account. Includes all nested subaccounts. 0 when context is a Course.", json_schema_extra={"examples": [42]})
     workflow_state: Optional[StrictStr] = Field(default=None, description="The state of the object", json_schema_extra={"examples": ["active"]})
-    created_at: Optional[StrictStr] = Field(default=None, description="Timestamp of the object's creation", json_schema_extra={"examples": ["2024-01-01T00:00:00Z"]})
-    updated_at: Optional[StrictStr] = Field(default=None, description="Timestamp of the object's last update", json_schema_extra={"examples": ["2024-01-01T00:00:00Z"]})
+    created_at: Optional[datetime] = Field(default=None, description="Timestamp of the object's creation", json_schema_extra={"examples": ["2024-01-01T00:00:00Z"]})
+    updated_at: Optional[datetime] = Field(default=None, description="Timestamp of the object's last update", json_schema_extra={"examples": ["2024-01-01T00:00:00Z"]})
     created_by: Optional[User] = None
     updated_by: Optional[User] = None
     registration_id: Optional[StrictInt] = None

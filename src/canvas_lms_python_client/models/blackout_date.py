@@ -34,9 +34,9 @@ class BlackoutDate(BaseModel):
     start_date: Optional[datetime] = Field(default=None, description="the start date of the blackout date")
     end_date: Optional[datetime] = Field(default=None, description="the end date of the blackout date")
     event_title: Optional[StrictStr] = Field(default=None, description="title of the blackout date", json_schema_extra={"examples": ["some title"]})
-    created_at: Optional[StrictStr] = None
+    created_at: Optional[datetime] = None
     root_account_id: Optional[StrictInt] = None
-    updated_at: Optional[StrictStr] = None
+    updated_at: Optional[datetime] = None
     __properties: ClassVar[List[str]] = ["id", "context_id", "context_type", "start_date", "end_date", "event_title", "created_at", "root_account_id", "updated_at"]
 
     model_config = ConfigDict(

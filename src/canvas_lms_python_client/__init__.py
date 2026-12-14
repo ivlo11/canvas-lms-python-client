@@ -190,6 +190,13 @@ __all__ = [
     "ApiKeyError",
     "ApiAttributeError",
     "ApiException",
+    "BadRequestException",
+    "NotFoundException",
+    "UnauthorizedException",
+    "ForbiddenException",
+    "ServiceException",
+    "ConflictException",
+    "UnprocessableEntityException",
     "AccessToken",
     "AccessibilityCourseStatistic",
     "AccessibilityResourceScan",
@@ -395,6 +402,7 @@ __all__ = [
     "CourseAttributes",
     "CourseAuditApiForAccountResponse",
     "CourseAuditApiForCourseResponse",
+    "CourseEnrollment",
     "CourseEpubExport",
     "CourseEvent",
     "CourseEventLink",
@@ -1252,6 +1260,13 @@ from canvas_lms_python_client.exceptions import ApiValueError as ApiValueError
 from canvas_lms_python_client.exceptions import ApiKeyError as ApiKeyError
 from canvas_lms_python_client.exceptions import ApiAttributeError as ApiAttributeError
 from canvas_lms_python_client.exceptions import ApiException as ApiException
+from canvas_lms_python_client.exceptions import BadRequestException as BadRequestException
+from canvas_lms_python_client.exceptions import NotFoundException as NotFoundException
+from canvas_lms_python_client.exceptions import UnauthorizedException as UnauthorizedException
+from canvas_lms_python_client.exceptions import ForbiddenException as ForbiddenException
+from canvas_lms_python_client.exceptions import ServiceException as ServiceException
+from canvas_lms_python_client.exceptions import ConflictException as ConflictException
+from canvas_lms_python_client.exceptions import UnprocessableEntityException as UnprocessableEntityException
 
 # import models into sdk package
 from canvas_lms_python_client.models.access_token import AccessToken as AccessToken
@@ -1459,6 +1474,7 @@ from canvas_lms_python_client.models.course import Course as Course
 from canvas_lms_python_client.models.course_attributes import CourseAttributes as CourseAttributes
 from canvas_lms_python_client.models.course_audit_api_for_account_response import CourseAuditApiForAccountResponse as CourseAuditApiForAccountResponse
 from canvas_lms_python_client.models.course_audit_api_for_course_response import CourseAuditApiForCourseResponse as CourseAuditApiForCourseResponse
+from canvas_lms_python_client.models.course_enrollment import CourseEnrollment as CourseEnrollment
 from canvas_lms_python_client.models.course_epub_export import CourseEpubExport as CourseEpubExport
 from canvas_lms_python_client.models.course_event import CourseEvent as CourseEvent
 from canvas_lms_python_client.models.course_event_link import CourseEventLink as CourseEventLink

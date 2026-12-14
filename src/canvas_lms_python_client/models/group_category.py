@@ -17,6 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from canvas_lms_python_client.models.progress import Progress
@@ -42,18 +43,18 @@ class GroupCategory(BaseModel):
     non_collaborative: Optional[StrictBool] = Field(default=None, description="Indicates whether this group category is non-collaborative. A value of true means these group categories rely on the manage_tags permissions and do not have collaborative features")
     allows_multiple_memberships: Optional[StrictBool] = None
     course_id: Optional[StrictInt] = None
-    created_at: Optional[StrictStr] = None
+    created_at: Optional[datetime] = None
     is_member: Optional[StrictBool] = None
     protected: Optional[StrictBool] = None
     self_signup_end_at: Optional[Any] = None
     groups_count: Optional[StrictInt] = None
     unassigned_users_count: Optional[StrictInt] = None
     context_id: Optional[StrictInt] = None
-    deleted_at: Optional[StrictStr] = None
+    deleted_at: Optional[datetime] = None
     root_account_id: Optional[StrictInt] = None
     sis_batch_id: Optional[StrictInt] = None
     sis_source_id: Optional[StrictStr] = None
-    updated_at: Optional[StrictStr] = None
+    updated_at: Optional[datetime] = None
     __properties: ClassVar[List[str]] = ["id", "name", "role", "self_signup", "auto_leader", "context_type", "account_id", "group_limit", "sis_group_category_id", "sis_import_id", "progress", "non_collaborative", "allows_multiple_memberships", "course_id", "created_at", "is_member", "protected", "self_signup_end_at", "groups_count", "unassigned_users_count", "context_id", "deleted_at", "root_account_id", "sis_batch_id", "sis_source_id", "updated_at"]
 
     @field_validator('self_signup')

@@ -17,8 +17,11 @@ import pprint
 import re  # noqa: F401
 import json
 
+from datetime import date, datetime
 from pydantic import BaseModel, ConfigDict, StrictBool, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from canvas_lms_python_client.models.lti_tool_configuration import LtiToolConfiguration
+from canvas_lms_python_client.models.user import User
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
@@ -27,19 +30,19 @@ class LtiRegistrationUpdateRequest(BaseModel):
     """
     LtiRegistrationUpdateRequest
     """ # noqa: E501
-    accepted_at: Optional[StrictStr] = None
+    accepted_at: Optional[date] = None
     comment: Optional[Any] = None
-    created_at: Optional[StrictStr] = None
-    created_by: Optional[Dict[str, Any]] = None
+    created_at: Optional[datetime] = None
+    created_by: Optional[User] = None
     id: Optional[StrictInt] = None
-    internal_lti_configuration: Optional[Dict[str, Any]] = None
+    internal_lti_configuration: Optional[LtiToolConfiguration] = None
     lti_registration_id: Optional[StrictInt] = None
     reinstall: Optional[StrictBool] = None
-    rejected_at: Optional[StrictStr] = None
+    rejected_at: Optional[date] = None
     root_account_id: Optional[StrictInt] = None
     status: Optional[StrictStr] = None
     tool_initiated: Optional[StrictBool] = None
-    updated_at: Optional[StrictStr] = None
+    updated_at: Optional[datetime] = None
     uuid: Optional[StrictStr] = None
     __properties: ClassVar[List[str]] = ["accepted_at", "comment", "created_at", "created_by", "id", "internal_lti_configuration", "lti_registration_id", "reinstall", "rejected_at", "root_account_id", "status", "tool_initiated", "updated_at", "uuid"]
 
@@ -82,6 +85,12 @@ class LtiRegistrationUpdateRequest(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of created_by
+        if self.created_by:
+            _dict['created_by'] = self.created_by.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of internal_lti_configuration
+        if self.internal_lti_configuration:
+            _dict['internal_lti_configuration'] = self.internal_lti_configuration.to_dict()
         # set to None if accepted_at (nullable) is None
         # and model_fields_set contains the field
         if self.accepted_at is None and "accepted_at" in self.model_fields_set:
@@ -112,9 +121,9 @@ class LtiRegistrationUpdateRequest(BaseModel):
             "accepted_at": obj.get("accepted_at"),
             "comment": obj.get("comment"),
             "created_at": obj.get("created_at"),
-            "created_by": obj.get("created_by"),
+            "created_by": User.from_dict(obj["created_by"]) if obj.get("created_by") is not None else None,
             "id": obj.get("id"),
-            "internal_lti_configuration": obj.get("internal_lti_configuration"),
+            "internal_lti_configuration": LtiToolConfiguration.from_dict(obj["internal_lti_configuration"]) if obj.get("internal_lti_configuration") is not None else None,
             "lti_registration_id": obj.get("lti_registration_id"),
             "reinstall": obj.get("reinstall"),
             "rejected_at": obj.get("rejected_at"),

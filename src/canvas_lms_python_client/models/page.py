@@ -20,6 +20,7 @@ import json
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
+from canvas_lms_python_client.models.estimated_duration import EstimatedDuration
 from canvas_lms_python_client.models.lock_info import LockInfo
 from canvas_lms_python_client.models.user import User
 from typing import Optional, Set
@@ -48,9 +49,9 @@ class Page(BaseModel):
     editor: Optional[StrictStr] = Field(default=None, description="The editor used to create and edit this page. May be one of 'rce', 'block_editor' or 'block_content_editor'.", json_schema_extra={"examples": ["rce"]})
     block_editor_attributes: Optional[Dict[str, Any]] = Field(default=None, description="The block editor attributes for this page. (optionally included, and only if this is a block editor created page)", json_schema_extra={"examples": [{"id": 278, "version": "0.2", "blocks": "{...block json here...}"}]})
     html_url: Optional[StrictStr] = None
-    todo_date: Optional[StrictStr] = None
+    todo_date: Optional[datetime] = None
     assignment: Optional[Dict[str, Any]] = None
-    estimated_duration: Optional[Dict[str, Any]] = None
+    estimated_duration: Optional[EstimatedDuration] = None
     block_editor_data: Optional[Dict[str, Any]] = None
     __properties: ClassVar[List[str]] = ["page_id", "url", "title", "created_at", "updated_at", "hide_from_students", "editing_roles", "last_edited_by", "body", "published", "publish_at", "front_page", "locked_for_user", "lock_info", "lock_explanation", "editor", "block_editor_attributes", "html_url", "todo_date", "assignment", "estimated_duration", "block_editor_data"]
 
@@ -109,6 +110,9 @@ class Page(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of lock_info
         if self.lock_info:
             _dict['lock_info'] = self.lock_info.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of estimated_duration
+        if self.estimated_duration:
+            _dict['estimated_duration'] = self.estimated_duration.to_dict()
         # set to None if body (nullable) is None
         # and model_fields_set contains the field
         if self.body is None and "body" in self.model_fields_set:
@@ -156,7 +160,7 @@ class Page(BaseModel):
             "html_url": obj.get("html_url"),
             "todo_date": obj.get("todo_date"),
             "assignment": obj.get("assignment"),
-            "estimated_duration": obj.get("estimated_duration"),
+            "estimated_duration": EstimatedDuration.from_dict(obj["estimated_duration"]) if obj.get("estimated_duration") is not None else None,
             "block_editor_data": obj.get("block_editor_data")
         })
         return _obj

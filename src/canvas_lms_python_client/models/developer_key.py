@@ -20,6 +20,7 @@ import json
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
+from canvas_lms_python_client.models.developer_key_account_binding import DeveloperKeyAccountBinding
 from canvas_lms_python_client.models.developer_key_redirect_uris import DeveloperKeyRedirectUris
 from canvas_lms_python_client.models.lti_tool_configuration import LtiToolConfiguration
 from typing import Optional, Set
@@ -60,7 +61,7 @@ class DeveloperKey(BaseModel):
     user_name: Optional[StrictStr] = Field(default=None, description="Unused.", json_schema_extra={"examples": [""]})
     user_id: Optional[StrictStr] = Field(default=None, description="Unused.", json_schema_extra={"examples": [""]})
     unified_tool_id: Optional[StrictStr] = Field(default=None, description="Correlates an API key to a product configuration.", json_schema_extra={"examples": ["6ba7b810-9dad-11d1-80b4-00c04fd430c8"]})
-    developer_key_account_binding: Optional[Dict[str, Any]] = None
+    developer_key_account_binding: Optional[DeveloperKeyAccountBinding] = None
     inherited_from: Optional[StrictStr] = None
     lti_registration_id: Optional[StrictInt] = None
     lti_registration_workflow_state: Optional[StrictStr] = None
@@ -121,6 +122,9 @@ class DeveloperKey(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of tool_configuration
         if self.tool_configuration:
             _dict['tool_configuration'] = self.tool_configuration.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of developer_key_account_binding
+        if self.developer_key_account_binding:
+            _dict['developer_key_account_binding'] = self.developer_key_account_binding.to_dict()
         # set to None if name (nullable) is None
         # and model_fields_set contains the field
         if self.name is None and "name" in self.model_fields_set:
@@ -243,7 +247,7 @@ class DeveloperKey(BaseModel):
             "user_name": obj.get("user_name"),
             "user_id": obj.get("user_id"),
             "unified_tool_id": obj.get("unified_tool_id"),
-            "developer_key_account_binding": obj.get("developer_key_account_binding"),
+            "developer_key_account_binding": DeveloperKeyAccountBinding.from_dict(obj["developer_key_account_binding"]) if obj.get("developer_key_account_binding") is not None else None,
             "inherited_from": obj.get("inherited_from"),
             "lti_registration_id": obj.get("lti_registration_id"),
             "lti_registration_workflow_state": obj.get("lti_registration_workflow_state")

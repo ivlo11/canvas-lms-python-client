@@ -48,8 +48,8 @@ class Conversation(BaseModel):
     context_name: Optional[StrictStr] = Field(default=None, description="Name of the course or group in which the conversation is occurring.", json_schema_extra={"examples": ["Canvas 101"]})
     context_code: Optional[StrictStr] = None
     last_authored_message: Optional[StrictStr] = None
-    last_authored_message_at: Optional[StrictStr] = None
-    last_message_at: Optional[StrictStr] = None
+    last_authored_message_at: Optional[datetime] = None
+    last_message_at: Optional[datetime] = None
     messages: Optional[List[Dict[str, Any]]] = None
     cannot_reply: Optional[StrictBool] = None
     submissions: Optional[List[Dict[str, Any]]] = None

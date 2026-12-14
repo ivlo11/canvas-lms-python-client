@@ -34,7 +34,11 @@ class RubricCriterion(BaseModel):
     points: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, json_schema_extra={"examples": [5]})
     criterion_use_range: Optional[StrictBool] = Field(default=None, json_schema_extra={"examples": [False]})
     ratings: Optional[List[RubricRating]] = Field(default=None, description="the possible ratings for this Criterion")
-    __properties: ClassVar[List[str]] = ["id", "description", "long_description", "points", "criterion_use_range", "ratings"]
+    generated: Optional[StrictBool] = None
+    ignore_for_scoring: Optional[StrictBool] = None
+    learning_outcome_id: Optional[StrictInt] = None
+    mastery_points: Optional[Union[StrictFloat, StrictInt]] = None
+    __properties: ClassVar[List[str]] = ["id", "description", "long_description", "points", "criterion_use_range", "ratings", "generated", "ignore_for_scoring", "learning_outcome_id", "mastery_points"]
 
     model_config = ConfigDict(
         validate_by_name=True,
@@ -81,6 +85,11 @@ class RubricCriterion(BaseModel):
             for _item_ratings in self.ratings:
                 _items.append(_item_ratings.to_dict() if _item_ratings is not None else None)
             _dict['ratings'] = _items
+        # set to None if mastery_points (nullable) is None
+        # and model_fields_set contains the field
+        if self.mastery_points is None and "mastery_points" in self.model_fields_set:
+            _dict['mastery_points'] = None
+
         return _dict
 
     @classmethod
@@ -98,7 +107,11 @@ class RubricCriterion(BaseModel):
             "long_description": obj.get("long_description"),
             "points": obj.get("points"),
             "criterion_use_range": obj.get("criterion_use_range"),
-            "ratings": [RubricRating.from_dict(_item) for _item in obj["ratings"]] if obj.get("ratings") is not None else None
+            "ratings": [RubricRating.from_dict(_item) for _item in obj["ratings"]] if obj.get("ratings") is not None else None,
+            "generated": obj.get("generated"),
+            "ignore_for_scoring": obj.get("ignore_for_scoring"),
+            "learning_outcome_id": obj.get("learning_outcome_id"),
+            "mastery_points": obj.get("mastery_points")
         })
         return _obj
 

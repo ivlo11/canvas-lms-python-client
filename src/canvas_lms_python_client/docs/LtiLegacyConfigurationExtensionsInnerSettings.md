@@ -6,7 +6,7 @@ Settings for the tool
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**text** | **object** | The text of the link to the tool (if applicable). | [optional] 
+**text** | **str** | The text of the link to the tool (if applicable). | [optional] 
 **labels** | **object** | Canvas-specific i18n for placement text. See the Navigation Placement docs. | [optional] 
 **custom_fields** | **object** | Placement-specific custom fields to send in the launch. Merged with tool-level custom fields. | [optional] 
 **selection_height** | **float** | Default iframe height. Not valid for all placements. Overrides tool-level launch_height. | [optional] 

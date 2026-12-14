@@ -41,7 +41,7 @@ class ContentMigration(BaseModel):
     started_at: Optional[datetime] = Field(default=None, description="timestamp", json_schema_extra={"examples": ["2012-06-01T00:00:00-06:00"]})
     finished_at: Optional[datetime] = Field(default=None, description="timestamp", json_schema_extra={"examples": ["2012-06-01T00:00:00-06:00"]})
     pre_attachment: Optional[ContentMigrationPreAttachment] = None
-    created_at: Optional[StrictStr] = None
+    created_at: Optional[datetime] = None
     migration_issues_count: Optional[StrictInt] = None
     audit_info: Optional[Dict[str, Any]] = None
     settings: Optional[Dict[str, Any]] = None

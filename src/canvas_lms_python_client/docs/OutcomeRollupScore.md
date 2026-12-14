@@ -10,7 +10,7 @@ Name | Type | Description | Notes
 **count** | **int** | The number of alignment scores included in this rollup. | [optional] 
 **links** | [**OutcomeRollupScoreLinks**](OutcomeRollupScoreLinks.md) |  | [optional] 
 **hide_points** | **bool** |  | [optional] 
-**submitted_at** | **str** |  | [optional] 
+**submitted_at** | **datetime** |  | [optional] 
 **title** | **str** |  | [optional] 
 
 ## Example

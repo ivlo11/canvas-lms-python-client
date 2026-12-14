@@ -42,7 +42,7 @@ class Section(BaseModel):
     nonxlist_course_id: Optional[StrictInt] = Field(default=None, description="The unique identifier of the original course of a cross-listed section")
     total_students: Optional[StrictInt] = Field(default=None, description="optional: the total number of active and invited students in the section", json_schema_extra={"examples": [13]})
     students: Optional[List[User]] = Field(default=None, description="optional: A list of students that are included in the section. Returned only if include[]=students. WARNING: this collection's size is capped (if there are an extremely large number of users in the section (thousands) not all of them will be returned). If you need to capture all the users in a section with certainty or experiencing slow response consider using the paginated /api/v1/sections/<section_id>/users endpoint.")
-    created_at: Optional[StrictStr] = None
+    created_at: Optional[datetime] = None
     permissions: Optional[Dict[str, Any]] = None
     __properties: ClassVar[List[str]] = ["id", "name", "sis_section_id", "integration_id", "sis_import_id", "course_id", "sis_course_id", "start_at", "end_at", "restrict_enrollments_to_section_dates", "nonxlist_course_id", "total_students", "students", "created_at", "permissions"]
 

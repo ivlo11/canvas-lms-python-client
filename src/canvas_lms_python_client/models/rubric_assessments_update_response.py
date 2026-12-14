@@ -17,8 +17,10 @@ import pprint
 import re  # noqa: F401
 import json
 
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict, StrictBool, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from canvas_lms_python_client.models.rubric_association import RubricAssociation
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
@@ -35,7 +37,7 @@ class RubricAssessmentsUpdateResponse(BaseModel):
     assessment_type: Optional[StrictStr] = None
     assessor_id: Optional[StrictInt] = None
     assessor_name: Optional[StrictStr] = None
-    created_at: Optional[StrictStr] = None
+    created_at: Optional[datetime] = None
     data: Optional[List[Dict[str, Any]]] = None
     hide_points: Optional[StrictBool] = None
     id: Optional[StrictInt] = None
@@ -43,11 +45,11 @@ class RubricAssessmentsUpdateResponse(BaseModel):
     related_group_submissions_and_assessments: Optional[List[Dict[str, Any]]] = None
     root_account_id: Optional[StrictInt] = None
     rubric_assessment_imports_id: Optional[Any] = None
-    rubric_association: Optional[Dict[str, Any]] = None
+    rubric_association: Optional[RubricAssociation] = None
     rubric_association_id: Optional[StrictInt] = None
     rubric_id: Optional[StrictInt] = None
     score: Optional[Any] = None
-    updated_at: Optional[StrictStr] = None
+    updated_at: Optional[datetime] = None
     user_id: Optional[StrictInt] = None
     __properties: ClassVar[List[str]] = ["anonymous_assessor_id", "artifact", "artifact_attempt", "artifact_id", "artifact_type", "assessment_type", "assessor_id", "assessor_name", "created_at", "data", "hide_points", "id", "ratings", "related_group_submissions_and_assessments", "root_account_id", "rubric_assessment_imports_id", "rubric_association", "rubric_association_id", "rubric_id", "score", "updated_at", "user_id"]
 
@@ -90,6 +92,9 @@ class RubricAssessmentsUpdateResponse(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of rubric_association
+        if self.rubric_association:
+            _dict['rubric_association'] = self.rubric_association.to_dict()
         # set to None if artifact_attempt (nullable) is None
         # and model_fields_set contains the field
         if self.artifact_attempt is None and "artifact_attempt" in self.model_fields_set:
@@ -143,7 +148,7 @@ class RubricAssessmentsUpdateResponse(BaseModel):
             "related_group_submissions_and_assessments": obj.get("related_group_submissions_and_assessments"),
             "root_account_id": obj.get("root_account_id"),
             "rubric_assessment_imports_id": obj.get("rubric_assessment_imports_id"),
-            "rubric_association": obj.get("rubric_association"),
+            "rubric_association": RubricAssociation.from_dict(obj["rubric_association"]) if obj.get("rubric_association") is not None else None,
             "rubric_association_id": obj.get("rubric_association_id"),
             "rubric_id": obj.get("rubric_id"),
             "score": obj.get("score"),

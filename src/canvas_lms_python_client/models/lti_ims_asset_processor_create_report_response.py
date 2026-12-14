@@ -17,6 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
@@ -31,7 +32,7 @@ class LtiImsAssetProcessorCreateReportResponse(BaseModel):
     priority: Optional[StrictInt] = None
     processing_progress: Optional[StrictStr] = Field(default=None, alias="processingProgress")
     result: Optional[StrictStr] = None
-    timestamp: Optional[StrictStr] = None
+    timestamp: Optional[datetime] = None
     title: Optional[StrictStr] = None
     type: Optional[StrictStr] = None
     visible_to_owner: Optional[StrictBool] = Field(default=None, alias="visibleToOwner")

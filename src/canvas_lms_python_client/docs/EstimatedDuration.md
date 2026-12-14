@@ -7,9 +7,9 @@ An estimated duration for completing a learning activity
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **id** | **int** | The unique identifier for the estimated duration | [optional] 
-**duration** | **str** | The estimated duration in ISO 8601 format | [optional] 
-**created_at** | **str** | Timestamp of when the estimated duration was created | [optional] 
-**updated_at** | **str** | Timestamp of when the estimated duration was last updated | [optional] 
+**duration** | **int** | The estimated duration in seconds | [optional] 
+**created_at** | **datetime** | Timestamp of when the estimated duration was created | [optional] 
+**updated_at** | **datetime** | Timestamp of when the estimated duration was last updated | [optional] 
 
 ## Example
 

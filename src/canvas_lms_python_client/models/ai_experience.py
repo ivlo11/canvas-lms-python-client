@@ -17,6 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
@@ -40,8 +41,8 @@ class AiExperience(BaseModel):
     context_files: Optional[List[Dict[str, Any]]] = None
     context_index_status: Optional[StrictStr] = None
     context_ready: Optional[StrictBool] = None
-    created_at: Optional[StrictStr] = None
-    updated_at: Optional[StrictStr] = None
+    created_at: Optional[datetime] = None
+    updated_at: Optional[datetime] = None
     __properties: ClassVar[List[str]] = ["id", "title", "description", "facts", "learning_objective", "pedagogical_guidance", "workflow_state", "course_id", "can_manage", "can_unpublish", "context_files", "context_index_status", "context_ready", "created_at", "updated_at"]
 
     model_config = ConfigDict(

@@ -26,7 +26,7 @@ from datetime import datetime
 
 import pytest
 
-from canvas_lms_python_client.models import DiscussionEntry, Recipient
+from canvas_lms_python_client.models import DiscussionEntry, File, Recipient, UserDisplay
 
 FIXTURES = pathlib.Path(__file__).parent / "fixtures" / "discussions"
 
@@ -99,6 +99,10 @@ def test_fixtures_have_data():
     assert USER_RECIPIENTS and CONTEXT_RECIPIENTS
 
 
+def _model(model, value):
+    return None if value is None else model.from_dict(value)
+
+
 def assert_entry_matches(entry, item):
     assert isinstance(entry, DiscussionEntry)
     assert entry.id == item["id"]
@@ -111,9 +115,13 @@ def assert_entry_matches(entry, item):
     assert entry.updated_at == _parse_datetime(item["updated_at"])
     assert entry.read_state == item["read_state"]
     assert entry.forced_read_state is item["forced_read_state"]
-    assert entry.user == item["user"]
-    assert entry.attachment == item.get("attachment")
-    assert entry.attachments == item.get("attachments")
+    assert entry.user == _model(UserDisplay, item["user"])
+    assert entry.attachment == _model(File, item.get("attachment"))
+    assert entry.attachments == (
+        None
+        if item.get("attachments") is None
+        else [File.from_dict(file) for file in item["attachments"]]
+    )
     assert entry.has_more_replies == item.get("has_more_replies")
     assert len(entry.recent_replies or []) == len(item.get("recent_replies", []))
     for reply, reply_item in zip(entry.recent_replies or [], item.get("recent_replies", [])):
@@ -132,7 +140,9 @@ def test_root_entry_has_typed_replies_and_attachment():
         isinstance(reply, DiscussionEntry) for reply in root.recent_replies
     )
     assert root.recent_replies[0].parent_id == root.id
-    assert root.attachment["id"] and root.attachment["display_name"]
+    assert isinstance(root.attachment, File)
+    assert root.attachment.id and root.attachment.display_name
+    assert isinstance(root.user, UserDisplay)
 
 
 def test_deleted_entry_has_no_message():

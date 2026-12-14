@@ -198,18 +198,7 @@ The media object list operations (for the caller, a course, a group, and their m
 - **THEN** each yielded item is a used-location model for one course, with that course's `id` and `name`, and a list of assignments each having an `id` and `title`
 
 ### Requirement: Audit log queries yield compound pages with typed events
-Every course audit, grade change audit and authentication audit query SHALL return, and its page iterator SHALL yield, a page model with three parts:
-- `events`: a list of the matching event model
-- `links`: an untyped mapping of link templates
-- `linked`: the related records
-
-For grade change and authentication queries, `linked` SHALL be a model whose lists hold typed records:
-- grade change: `assignments`, `courses`, `users` and `page_views`
-- authentication: `logins`, `accounts`, `users` and `page_views`
-
-For course audit queries, `linked` SHALL stay an untyped mapping, because Canvas sends its record ids as strings.
-
-A page SHALL deserialize without a validation error whatever ids, grades and link values Canvas sends.
+Every course, grade change and authentication audit query SHALL return, and its page iterator SHALL yield, a page model with `events` (a list of the matching event model), `links` (an untyped mapping) and `linked` (the related records). For grade change and authentication queries, `linked` SHALL be a model of typed record lists. For course audit queries, it SHALL stay a mapping, as Canvas sends string ids. A page SHALL deserialize whatever ids, grades and links Canvas sends.
 
 #### Scenario: Grade change audit pages are typed
 - **GIVEN** a course with at least one grade change

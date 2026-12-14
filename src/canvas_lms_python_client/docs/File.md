@@ -33,7 +33,7 @@ Name | Type | Description | Notes
 **upload_status** | **str** |  | [optional] 
 **instfs_uuid** | **object** |  | [optional] 
 **usage_rights** | **object** |  | [optional] 
-**user** | **object** |  | [optional] 
+**user** | [**UserDisplay**](UserDisplay.md) |  | [optional] 
 **uuid** | **str** |  | [optional] 
 **canvadoc_session_url** | **str** |  | [optional] 
 **is_master_course_child_content** | **bool** |  | [optional] 

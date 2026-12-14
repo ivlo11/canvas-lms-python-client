@@ -59,7 +59,7 @@ Name | Type | Description | Notes
 **frozen_attributes** | **List[str]** | (Optional) Array of frozen attributes for the assignment. Only account administrators currently have permission to change an attribute in this list. Will be empty if no attributes are frozen for this assignment. Possible frozen attributes are: title, description, lock_at, points_possible, grading_type, submission_types, assignment_group_id, allowed_extensions, group_category_id, notify_of_update, peer_reviews NOTE: This field will only be present if the AssignmentFreezer plugin is available for your account. | [optional] 
 **submission** | [**Submission**](Submission.md) |  | [optional] 
 **use_rubric_for_grading** | **bool** | (Optional) If true, the rubric is directly tied to grading the assignment. Otherwise, it is only advisory. Included if there is an associated rubric. | [optional] 
-**rubric_settings** | **object** | (Optional) An object describing the basic attributes of the rubric, including the point total. Included if there is an associated rubric. | [optional] 
+**rubric_settings** | [**Rubric**](Rubric.md) |  | [optional] 
 **rubric** | [**List[RubricCriteria]**](RubricCriteria.md) | (Optional) A list of scoring criteria and ratings for each rubric criterion. Included if there is an associated rubric. | [optional] 
 **assignment_visibility** | [**List[AppointmentGroupSubContextCodesInner]**](AppointmentGroupSubContextCodesInner.md) | (Optional) If &#39;assignment_visibility&#39; is included in the &#39;include&#39; parameter, includes an array of student IDs who can see this assignment. | [optional] 
 **overrides** | [**List[AssignmentOverride]**](AssignmentOverride.md) | (Optional) If &#39;overrides&#39; is included in the &#39;include&#39; parameter, includes an array of assignment override objects. | [optional] 
@@ -133,7 +133,7 @@ Name | Type | Description | Notes
 **peer_review_sub_assignment** | **object** |  | [optional] 
 **vericite_settings** | **object** |  | [optional] 
 **sub_assignment_tag** | **str** |  | [optional] 
-**course** | **object** |  | [optional] 
+**course** | [**Course**](Course.md) |  | [optional] 
 
 ## Example
 

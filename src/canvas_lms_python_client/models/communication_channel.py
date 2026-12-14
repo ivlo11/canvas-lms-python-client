@@ -36,10 +36,10 @@ class CommunicationChannel(BaseModel):
     bounce_count: Optional[StrictInt] = Field(default=None, description="The number of bounces the channel has experienced. This is reset if the channel sends successfully.", json_schema_extra={"examples": [0]})
     last_bounce_at: Optional[datetime] = Field(default=None, description="The time the last bounce occurred.", json_schema_extra={"examples": ["2012-05-30T17:00:00Z"]})
     workflow_state: Optional[StrictStr] = Field(default=None, description="The current state of the communication channel. Possible values are: 'unconfirmed', 'active' or 'retired'.", json_schema_extra={"examples": ["active"]})
-    created_at: Optional[StrictStr] = None
+    created_at: Optional[datetime] = None
     last_bounce_summary: Optional[Any] = None
-    last_suppression_bounce_at: Optional[StrictStr] = None
-    last_transient_bounce_at: Optional[StrictStr] = None
+    last_suppression_bounce_at: Optional[datetime] = None
+    last_transient_bounce_at: Optional[datetime] = None
     last_transient_bounce_summary: Optional[Any] = None
     __properties: ClassVar[List[str]] = ["id", "address", "type", "position", "user_id", "bounce_count", "last_bounce_at", "workflow_state", "created_at", "last_bounce_summary", "last_suppression_bounce_at", "last_transient_bounce_at", "last_transient_bounce_summary"]
 

@@ -5,7 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**quiz_submission_questions** | **List[object]** |  | [optional] 
+**quiz_submission_questions** | [**List[QuizSubmissionQuestion]**](QuizSubmissionQuestion.md) |  | [optional] 
 
 ## Example
 

@@ -21,7 +21,7 @@ Name | Type | Description | Notes
 **association_count** | **int** |  | [optional] 
 **button_display** | **str** |  | [optional] 
 **context_code** | **str** |  | [optional] 
-**created_at** | **str** |  | [optional] 
+**created_at** | **datetime** |  | [optional] 
 **description** | **str** |  | [optional] 
 **hide_points** | **bool** |  | [optional] 
 **migration_id** | **str** |  | [optional] 
@@ -30,10 +30,10 @@ Name | Type | Description | Notes
 **root_account_id** | **int** |  | [optional] 
 **rubric_id** | **int** |  | [optional] 
 **rubric_imports_id** | **int** |  | [optional] 
-**updated_at** | **str** |  | [optional] 
+**updated_at** | **datetime** |  | [optional] 
 **user_id** | **int** |  | [optional] 
 **workflow_state** | **str** |  | [optional] 
-**criteria** | **List[object]** |  | [optional] 
+**criteria** | [**List[RubricCriterion]**](RubricCriterion.md) |  | [optional] 
 **permissions** | **object** |  | [optional] 
 
 ## Example

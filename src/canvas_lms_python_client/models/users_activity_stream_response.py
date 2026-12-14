@@ -17,8 +17,12 @@ import pprint
 import re  # noqa: F401
 import json
 
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict, StrictBool, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
+from canvas_lms_python_client.models.assignment import Assignment
+from canvas_lms_python_client.models.course import Course
+from canvas_lms_python_client.models.user import User
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
@@ -29,18 +33,18 @@ class UsersActivityStreamResponse(BaseModel):
     """ # noqa: E501
     announcement_id: Optional[StrictInt] = None
     assessment_request_id: Optional[StrictInt] = None
-    assignment: Optional[Dict[str, Any]] = None
+    assignment: Optional[Assignment] = None
     assignment_id: Optional[StrictInt] = None
     attempt: Optional[StrictInt] = None
     author_name: Optional[StrictStr] = None
     body: Optional[StrictStr] = None
-    cached_due_date: Optional[StrictStr] = None
+    cached_due_date: Optional[datetime] = None
     collaboration_id: Optional[StrictInt] = None
     context_type: Optional[StrictStr] = None
     conversation_id: Optional[StrictInt] = None
-    course: Optional[Dict[str, Any]] = None
+    course: Optional[Course] = None
     course_id: Optional[StrictInt] = None
-    created_at: Optional[StrictStr] = None
+    created_at: Optional[datetime] = None
     custom_grade_status_id: Optional[Any] = None
     discussion_entries: Optional[List[Dict[str, Any]]] = None
     discussion_topic_id: Optional[StrictInt] = None
@@ -50,7 +54,7 @@ class UsersActivityStreamResponse(BaseModel):
     extra_attempts: Optional[Any] = None
     grade: Optional[StrictStr] = None
     grade_matches_current_submission: Optional[StrictBool] = None
-    graded_at: Optional[StrictStr] = None
+    graded_at: Optional[datetime] = None
     grader_id: Optional[StrictInt] = None
     grading_period_id: Optional[StrictInt] = None
     group_id: Optional[StrictInt] = None
@@ -65,7 +69,7 @@ class UsersActivityStreamResponse(BaseModel):
     notification_category: Optional[StrictStr] = None
     participant_count: Optional[StrictInt] = None
     points_deducted: Optional[Union[StrictFloat, StrictInt]] = None
-    posted_at: Optional[StrictStr] = None
+    posted_at: Optional[datetime] = None
     preview_url: Optional[StrictStr] = None
     private: Optional[StrictBool] = None
     read_state: Optional[StrictBool] = None
@@ -78,13 +82,13 @@ class UsersActivityStreamResponse(BaseModel):
     submission_comments: Optional[List[Dict[str, Any]]] = None
     submission_id: Optional[StrictInt] = None
     submission_type: Optional[StrictStr] = None
-    submitted_at: Optional[StrictStr] = None
+    submitted_at: Optional[datetime] = None
     title: Optional[StrictStr] = None
     total_root_discussion_entries: Optional[StrictInt] = None
     type: Optional[StrictStr] = None
-    updated_at: Optional[StrictStr] = None
+    updated_at: Optional[datetime] = None
     url: Optional[StrictStr] = None
-    user: Optional[Dict[str, Any]] = None
+    user: Optional[User] = None
     user_has_posted: Optional[StrictBool] = None
     user_id: Optional[StrictInt] = None
     web_conference_id: Optional[StrictInt] = None
@@ -130,6 +134,15 @@ class UsersActivityStreamResponse(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of assignment
+        if self.assignment:
+            _dict['assignment'] = self.assignment.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of course
+        if self.course:
+            _dict['course'] = self.course.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of user
+        if self.user:
+            _dict['user'] = self.user.to_dict()
         # set to None if attempt (nullable) is None
         # and model_fields_set contains the field
         if self.attempt is None and "attempt" in self.model_fields_set:
@@ -269,7 +282,7 @@ class UsersActivityStreamResponse(BaseModel):
         _obj = cls.model_validate({
             "announcement_id": obj.get("announcement_id"),
             "assessment_request_id": obj.get("assessment_request_id"),
-            "assignment": obj.get("assignment"),
+            "assignment": Assignment.from_dict(obj["assignment"]) if obj.get("assignment") is not None else None,
             "assignment_id": obj.get("assignment_id"),
             "attempt": obj.get("attempt"),
             "author_name": obj.get("author_name"),
@@ -278,7 +291,7 @@ class UsersActivityStreamResponse(BaseModel):
             "collaboration_id": obj.get("collaboration_id"),
             "context_type": obj.get("context_type"),
             "conversation_id": obj.get("conversation_id"),
-            "course": obj.get("course"),
+            "course": Course.from_dict(obj["course"]) if obj.get("course") is not None else None,
             "course_id": obj.get("course_id"),
             "created_at": obj.get("created_at"),
             "custom_grade_status_id": obj.get("custom_grade_status_id"),
@@ -324,7 +337,7 @@ class UsersActivityStreamResponse(BaseModel):
             "type": obj.get("type"),
             "updated_at": obj.get("updated_at"),
             "url": obj.get("url"),
-            "user": obj.get("user"),
+            "user": User.from_dict(obj["user"]) if obj.get("user") is not None else None,
             "user_has_posted": obj.get("user_has_posted"),
             "user_id": obj.get("user_id"),
             "web_conference_id": obj.get("web_conference_id"),

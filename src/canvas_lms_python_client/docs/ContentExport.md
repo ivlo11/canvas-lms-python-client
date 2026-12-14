@@ -14,8 +14,8 @@ Name | Type | Description | Notes
 **user_id** | **int** | The ID of the user who started the export | [optional] 
 **workflow_state** | **str** | Current state of the content migration: created exporting exported failed | [optional] 
 **course_id** | **int** |  | [optional] 
-**migrated_assignment** | **List[object]** |  | [optional] 
-**migrated_quiz** | **List[object]** |  | [optional] 
+**migrated_assignment** | [**List[Assignment]**](Assignment.md) |  | [optional] 
+**migrated_quiz** | [**List[Quiz]**](Quiz.md) |  | [optional] 
 
 ## Example
 

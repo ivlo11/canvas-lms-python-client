@@ -5,19 +5,19 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**accepted_at** | **str** |  | [optional] 
+**accepted_at** | **date** |  | [optional] 
 **comment** | **object** |  | [optional] 
-**created_at** | **str** |  | [optional] 
-**created_by** | **object** |  | [optional] 
+**created_at** | **datetime** |  | [optional] 
+**created_by** | [**User**](User.md) |  | [optional] 
 **id** | **int** |  | [optional] 
-**internal_lti_configuration** | **object** |  | [optional] 
+**internal_lti_configuration** | [**LtiToolConfiguration**](LtiToolConfiguration.md) |  | [optional] 
 **lti_registration_id** | **int** |  | [optional] 
 **reinstall** | **bool** |  | [optional] 
-**rejected_at** | **str** |  | [optional] 
+**rejected_at** | **date** |  | [optional] 
 **root_account_id** | **int** |  | [optional] 
 **status** | **str** |  | [optional] 
 **tool_initiated** | **bool** |  | [optional] 
-**updated_at** | **str** |  | [optional] 
+**updated_at** | **datetime** |  | [optional] 
 **uuid** | **str** |  | [optional] 
 
 ## Example

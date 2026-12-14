@@ -26,7 +26,7 @@ Name | Type | Description | Notes
 **publish_at** | **object** |  | [optional] 
 **quiz_lti** | **bool** |  | [optional] 
 **unpublishable** | **bool** |  | [optional] 
-**created** | **List[object]** |  | [optional] 
+**created** | [**List[ModuleItem]**](ModuleItem.md) |  | [optional] 
 **errors** | **List[object]** |  | [optional] 
 
 ## Example

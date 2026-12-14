@@ -24,10 +24,11 @@ from canvas_lms_python_client.models.appointment_group_sub_context_codes_inner i
 from canvas_lms_python_client.models.assignment_date import AssignmentDate
 from canvas_lms_python_client.models.assignment_original_lti_resource_link_id import AssignmentOriginalLtiResourceLinkId
 from canvas_lms_python_client.models.assignment_override import AssignmentOverride
-from canvas_lms_python_client.models.discussion_topic import DiscussionTopic
+from canvas_lms_python_client.models.course import Course
 from canvas_lms_python_client.models.external_tool_tag_attributes import ExternalToolTagAttributes
 from canvas_lms_python_client.models.lock_info import LockInfo
 from canvas_lms_python_client.models.needs_grading_count import NeedsGradingCount
+from canvas_lms_python_client.models.rubric import Rubric
 from canvas_lms_python_client.models.rubric_criteria import RubricCriteria
 from canvas_lms_python_client.models.score_statistic import ScoreStatistic
 from canvas_lms_python_client.models.turnitin_settings import TurnitinSettings
@@ -92,7 +93,7 @@ class Assignment(BaseModel):
     frozen_attributes: Optional[List[StrictStr]] = Field(default=None, description="(Optional) Array of frozen attributes for the assignment. Only account administrators currently have permission to change an attribute in this list. Will be empty if no attributes are frozen for this assignment. Possible frozen attributes are: title, description, lock_at, points_possible, grading_type, submission_types, assignment_group_id, allowed_extensions, group_category_id, notify_of_update, peer_reviews NOTE: This field will only be present if the AssignmentFreezer plugin is available for your account.", json_schema_extra={"examples": [["title"]]})
     submission: Optional[Submission] = None
     use_rubric_for_grading: Optional[StrictBool] = Field(default=None, description="(Optional) If true, the rubric is directly tied to grading the assignment. Otherwise, it is only advisory. Included if there is an associated rubric.", json_schema_extra={"examples": [True]})
-    rubric_settings: Optional[Dict[str, Any]] = Field(default=None, description="(Optional) An object describing the basic attributes of the rubric, including the point total. Included if there is an associated rubric.", json_schema_extra={"examples": [{"points_possible": "12"}]})
+    rubric_settings: Optional[Rubric] = None
     rubric: Optional[List[RubricCriteria]] = Field(default=None, description="(Optional) A list of scoring criteria and ratings for each rubric criterion. Included if there is an associated rubric.")
     assignment_visibility: Optional[List[AppointmentGroupSubContextCodesInner]] = Field(default=None, description="(Optional) If 'assignment_visibility' is included in the 'include' parameter, includes an array of student IDs who can see this assignment.", json_schema_extra={"examples": [[137, 381, 572]]})
     overrides: Optional[List[AssignmentOverride]] = Field(default=None, description="(Optional) If 'overrides' is included in the 'include' parameter, includes an array of assignment override objects.")
@@ -166,7 +167,7 @@ class Assignment(BaseModel):
     peer_review_sub_assignment: Optional[Dict[str, Any]] = None
     vericite_settings: Optional[Dict[str, Any]] = None
     sub_assignment_tag: Optional[StrictStr] = None
-    course: Optional[Dict[str, Any]] = None
+    course: Optional[Course] = None
     __properties: ClassVar[List[str]] = ["id", "name", "description", "created_at", "updated_at", "due_at", "lock_at", "unlock_at", "has_overrides", "all_dates", "course_id", "html_url", "submissions_download_url", "assignment_group_id", "due_date_required", "allowed_extensions", "max_name_length", "turnitin_enabled", "vericite_enabled", "turnitin_settings", "grade_group_students_individually", "external_tool_tag_attributes", "peer_reviews", "automatic_peer_reviews", "peer_review_count", "peer_reviews_assign_at", "intra_group_peer_reviews", "group_category_id", "needs_grading_count", "needs_grading_count_by_section", "position", "post_to_sis", "integration_id", "integration_data", "points_possible", "submission_types", "has_submitted_submissions", "grading_type", "grading_standard_id", "published", "unpublishable", "only_visible_to_overrides", "locked_for_user", "lock_info", "lock_explanation", "quiz_id", "anonymous_submissions", "discussion_topic", "freeze_on_copy", "frozen", "frozen_attributes", "submission", "use_rubric_for_grading", "rubric_settings", "rubric", "assignment_visibility", "overrides", "omit_from_final_grade", "hide_in_gradebook", "moderated_grading", "grader_count", "final_grader_id", "grader_comments_visible_to_graders", "graders_anonymous_to_graders", "grader_names_visible_to_final_grader", "anonymous_grading", "allowed_attempts", "post_manually", "score_statistics", "can_submit", "ab_guid", "annotatable_attachment_id", "anonymize_students", "require_lockdown_browser", "important_dates", "muted", "anonymous_peer_reviews", "anonymous_instructor_annotations", "graded_submissions_exist", "is_quiz_assignment", "in_closed_grading_period", "can_duplicate", "original_course_id", "original_assignment_id", "original_lti_resource_link_id", "original_assignment_name", "original_quiz_id", "workflow_state", "all_dates_count", "availability_status", "bucket", "can_edit", "checkpoints", "free_form_criterion_comments", "has_peer_review_submissions", "has_sub_assignments", "in_paced_course", "is_quiz_lti_assignment", "lti_context_id", "new_quizzes_anonymous_participants", "peer_review_across_sections", "peer_review_submission_required", "restrict_quantitative_data", "secure_params", "settings", "sis_assignment_id", "speed_grader_url", "suppress_assignment", "url", "visible_to_everyone", "access_code", "assignment_id", "can_update", "lockdown_browser_monitor_data", "migration_id", "mobile_url", "new_positions", "permissions", "question_count", "quiz_type", "require_lockdown_browser_for_results", "require_lockdown_browser_monitor", "title", "webhook_info", "peer_review_sub_assignment", "vericite_settings", "sub_assignment_tag", "course"]
 
     @field_validator('submission_types')
@@ -256,6 +257,9 @@ class Assignment(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of submission
         if self.submission:
             _dict['submission'] = self.submission.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of rubric_settings
+        if self.rubric_settings:
+            _dict['rubric_settings'] = self.rubric_settings.to_dict()
         # override the default output from pydantic by calling `to_dict()` of each item in rubric (list)
         _items = []
         if self.rubric:
@@ -280,6 +284,9 @@ class Assignment(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of original_lti_resource_link_id
         if self.original_lti_resource_link_id:
             _dict['original_lti_resource_link_id'] = self.original_lti_resource_link_id.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of course
+        if self.course:
+            _dict['course'] = self.course.to_dict()
         # set to None if description (nullable) is None
         # and model_fields_set contains the field
         if self.description is None and "description" in self.model_fields_set:
@@ -485,7 +492,7 @@ class Assignment(BaseModel):
             "frozen_attributes": obj.get("frozen_attributes"),
             "submission": Submission.from_dict(obj["submission"]) if obj.get("submission") is not None else None,
             "use_rubric_for_grading": obj.get("use_rubric_for_grading"),
-            "rubric_settings": obj.get("rubric_settings"),
+            "rubric_settings": Rubric.from_dict(obj["rubric_settings"]) if obj.get("rubric_settings") is not None else None,
             "rubric": [RubricCriteria.from_dict(_item) for _item in obj["rubric"]] if obj.get("rubric") is not None else None,
             "assignment_visibility": [AppointmentGroupSubContextCodesInner.from_dict(_item) for _item in obj["assignment_visibility"]] if obj.get("assignment_visibility") is not None else None,
             "overrides": [AssignmentOverride.from_dict(_item) for _item in obj["overrides"]] if obj.get("overrides") is not None else None,
@@ -559,10 +566,11 @@ class Assignment(BaseModel):
             "peer_review_sub_assignment": obj.get("peer_review_sub_assignment"),
             "vericite_settings": obj.get("vericite_settings"),
             "sub_assignment_tag": obj.get("sub_assignment_tag"),
-            "course": obj.get("course")
+            "course": Course.from_dict(obj["course"]) if obj.get("course") is not None else None
         })
         return _obj
 
+from canvas_lms_python_client.models.discussion_topic import DiscussionTopic
 from canvas_lms_python_client.models.submission import Submission
 # TODO: Rewrite to not use raise_errors
 Assignment.model_rebuild(raise_errors=False)

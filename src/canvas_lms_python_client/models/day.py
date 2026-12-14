@@ -20,6 +20,7 @@ import json
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field
 from typing import Any, ClassVar, Dict, List, Optional
+from canvas_lms_python_client.models.grader import Grader
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
@@ -29,7 +30,7 @@ class Day(BaseModel):
     
     """ # noqa: E501
     var_date: Optional[datetime] = Field(default=None, description="the date represented by this entry", alias="date")
-    graders: Optional[List[Dict[str, Any]]] = Field(default=None, description="an array of the graders who were responsible for the submissions in this response. the submissions are grouped according to the person who graded them and the assignment they were submitted for.", json_schema_extra={"examples": [[]]})
+    graders: Optional[List[Grader]] = Field(default=None, description="an array of the graders who were responsible for the submissions in this response. the submissions are grouped according to the person who graded them and the assignment they were submitted for.", json_schema_extra={"examples": [[]]})
     __properties: ClassVar[List[str]] = ["date", "graders"]
 
     model_config = ConfigDict(
@@ -71,6 +72,12 @@ class Day(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of each item in graders (list)
+        _items = []
+        if self.graders:
+            for _item_graders in self.graders:
+                _items.append(_item_graders.to_dict() if _item_graders is not None else None)
+            _dict['graders'] = _items
         return _dict
 
     @classmethod
@@ -84,7 +91,7 @@ class Day(BaseModel):
 
         _obj = cls.model_validate({
             "date": obj.get("date"),
-            "graders": obj.get("graders")
+            "graders": [Grader.from_dict(_item) for _item in obj["graders"]] if obj.get("graders") is not None else None
         })
         return _obj
 

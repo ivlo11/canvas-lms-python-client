@@ -21,6 +21,7 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from canvas_lms_python_client.models.content_export import ContentExport
+from canvas_lms_python_client.models.user_display import UserDisplay
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
@@ -36,7 +37,7 @@ class ContentShare(BaseModel):
     updated_at: Optional[datetime] = Field(default=None, description="The datetime the content was updated.", json_schema_extra={"examples": ["2017-05-09T10:12:00Z"]})
     user_id: Optional[StrictInt] = Field(default=None, description="The id of the user who sent or received the content share.", json_schema_extra={"examples": [1578941]})
     sender: Optional[Dict[str, Any]] = Field(default=None, description="The user who shared the content. This field is provided only to receivers; it is not populated in the sender's list of sent content shares.", json_schema_extra={"examples": [{"id": 1, "display_name": "Matilda Vargas", "avatar_image_url": "http://localhost:3000/image_url", "html_url": "http://localhost:3000/users/1"}]})
-    receivers: Optional[List[Dict[str, Any]]] = Field(default=None, description="An Array of users the content is shared with.  This field is provided only to senders; an empty array will be returned for the receiving users.", json_schema_extra={"examples": [[{"id": 1, "display_name": "Jon Snow", "avatar_image_url": "http://localhost:3000/image_url2", "html_url": "http://localhost:3000/users/2"}]]})
+    receivers: Optional[List[UserDisplay]] = Field(default=None, description="An Array of users the content is shared with.  This field is provided only to senders; an empty array will be returned for the receiving users.", json_schema_extra={"examples": [[{"id": 1, "display_name": "Jon Snow", "avatar_image_url": "http://localhost:3000/image_url2", "html_url": "http://localhost:3000/users/2"}]]})
     source_course: Optional[Dict[str, Any]] = Field(default=None, description="The course the content was originally shared from.", json_schema_extra={"examples": [{"id": 787, "name": "History 105"}]})
     read_state: Optional[StrictStr] = Field(default=None, description="Whether the recipient has viewed the content share.", json_schema_extra={"examples": ["read"]})
     content_export: Optional[ContentExport] = None
@@ -81,6 +82,12 @@ class ContentShare(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of each item in receivers (list)
+        _items = []
+        if self.receivers:
+            for _item_receivers in self.receivers:
+                _items.append(_item_receivers.to_dict() if _item_receivers is not None else None)
+            _dict['receivers'] = _items
         # override the default output from pydantic by calling `to_dict()` of content_export
         if self.content_export:
             _dict['content_export'] = self.content_export.to_dict()
@@ -108,7 +115,7 @@ class ContentShare(BaseModel):
             "updated_at": obj.get("updated_at"),
             "user_id": obj.get("user_id"),
             "sender": obj.get("sender"),
-            "receivers": obj.get("receivers"),
+            "receivers": [UserDisplay.from_dict(_item) for _item in obj["receivers"]] if obj.get("receivers") is not None else None,
             "source_course": obj.get("source_course"),
             "read_state": obj.get("read_state"),
             "content_export": ContentExport.from_dict(obj["content_export"]) if obj.get("content_export") is not None else None

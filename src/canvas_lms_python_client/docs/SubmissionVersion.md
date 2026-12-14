@@ -48,7 +48,7 @@ Name | Type | Description | Notes
 **redo_request** | **bool** |  | [optional] 
 **seconds_late** | **int** |  | [optional] 
 **sticker** | **object** |  | [optional] 
-**submitted_at** | **str** |  | [optional] 
+**submitted_at** | **datetime** |  | [optional] 
 
 ## Example
 

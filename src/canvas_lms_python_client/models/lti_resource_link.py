@@ -17,6 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
@@ -38,8 +39,8 @@ class LtiResourceLink(BaseModel):
     title: Optional[StrictStr] = Field(default=None, description="The title of the LTI Resource Link. Usually tool-provided, or matches the assignment name", json_schema_extra={"examples": ["Assignment 1"]})
     url: Optional[StrictStr] = Field(default=None, description="The tool URL to which the LTI Resource Link will launch", json_schema_extra={"examples": ["https://example.com/lti/launch/content_item/123"]})
     lti_1_1_id: Optional[StrictStr] = Field(default=None, description="The LTI 1.1 identifier for the LTI Resource Link, included in lti1p1 migration claim when launched. Only present if tool was migrated from 1.1 to 1.3.", json_schema_extra={"examples": ["6a8aaca162bfc4393804afd4cd53cd94413c48bb"]})
-    created_at: Optional[StrictStr] = Field(default=None, description="Timestamp of the resource link's creation", json_schema_extra={"examples": ["2024-01-01T00:00:00Z"]})
-    updated_at: Optional[StrictStr] = Field(default=None, description="Timestamp of the resource link's last update", json_schema_extra={"examples": ["2024-01-01T00:00:00Z"]})
+    created_at: Optional[datetime] = Field(default=None, description="Timestamp of the resource link's creation", json_schema_extra={"examples": ["2024-01-01T00:00:00Z"]})
+    updated_at: Optional[datetime] = Field(default=None, description="Timestamp of the resource link's last update", json_schema_extra={"examples": ["2024-01-01T00:00:00Z"]})
     workflow_state: Optional[StrictStr] = Field(default=None, description="The state of the resource link", json_schema_extra={"examples": ["active"]})
     associated_content_type: Optional[StrictStr] = Field(default=None, description="Type of the associated content this resource link belongs to if present. Now only supports `ModuleItems`, later may be extend others", json_schema_extra={"examples": ["ModuleItem"]})
     associated_content_id: Optional[StrictInt] = Field(default=None, description="The Canvas identifier of the associated content, e.g. ModuleItem related to this link. Present if associated_content_type is present", json_schema_extra={"examples": [1]})

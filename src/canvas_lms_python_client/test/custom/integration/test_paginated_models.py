@@ -89,6 +89,7 @@ from canvas_lms_python_client.models.course_grading_period import CourseGradingP
 from canvas_lms_python_client.models.course_progress import CourseProgress
 from canvas_lms_python_client.models.day import Day
 from canvas_lms_python_client.models.discussion_entry import DiscussionEntry
+from canvas_lms_python_client.models.file import File
 from canvas_lms_python_client.models.grade_change_audit_api_for_course_response import (
     GradeChangeAuditApiForCourseResponse,
 )
@@ -1004,7 +1005,8 @@ async def test_discussion_topic_entries_typed(canvas_admin_api_client):
     assert_typed(entries, DiscussionEntry)
     root = replied_root(entries)
     assert root.user_id and root.message
-    assert root.attachment and root.attachment["id"] and root.attachment["display_name"]
+    assert isinstance(root.attachment, File)
+    assert root.attachment.id and root.attachment.display_name
     for reply in root.recent_replies:
         assert isinstance(reply, DiscussionEntry)
         assert reply.parent_id == root.id

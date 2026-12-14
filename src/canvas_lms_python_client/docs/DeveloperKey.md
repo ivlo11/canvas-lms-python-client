@@ -36,7 +36,7 @@ Name | Type | Description | Notes
 **user_name** | **str** | Unused. | [optional] 
 **user_id** | **str** | Unused. | [optional] 
 **unified_tool_id** | **str** | Correlates an API key to a product configuration. | [optional] 
-**developer_key_account_binding** | **object** |  | [optional] 
+**developer_key_account_binding** | [**DeveloperKeyAccountBinding**](DeveloperKeyAccountBinding.md) |  | [optional] 
 **inherited_from** | **str** |  | [optional] 
 **lti_registration_id** | **int** |  | [optional] 
 **lti_registration_workflow_state** | **str** |  | [optional] 

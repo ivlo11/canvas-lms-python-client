@@ -11,8 +11,8 @@ Name | Type | Description | Notes
 **root_account_id** | **int** | The Canvas id of the root account | [optional] 
 **registration_id** | **int** | The Canvas id of the Lti_Registration | [optional] 
 **workflow_state** | **str** | The state of the binding (on, off, allow, deleted) | [optional] 
-**created_at** | **str** | Timestamp of the binding&#39;s creation | [optional] 
-**updated_at** | **str** | Timestamp of the binding&#39;s last update | [optional] 
+**created_at** | **datetime** | Timestamp of the binding&#39;s creation | [optional] 
+**updated_at** | **datetime** | Timestamp of the binding&#39;s last update | [optional] 
 **created_by** | [**LtiRegistrationCreatedBy**](LtiRegistrationCreatedBy.md) |  | [optional] 
 **updated_by** | [**LtiRegistrationCreatedBy**](LtiRegistrationCreatedBy.md) |  | [optional] 
 

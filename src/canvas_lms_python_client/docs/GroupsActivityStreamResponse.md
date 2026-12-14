@@ -6,7 +6,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **context_type** | **str** |  | [optional] 
-**created_at** | **str** |  | [optional] 
+**created_at** | **datetime** |  | [optional] 
 **discussion_topic_id** | **int** |  | [optional] 
 **group_id** | **int** |  | [optional] 
 **html_url** | **str** |  | [optional] 
@@ -18,7 +18,7 @@ Name | Type | Description | Notes
 **title** | **str** |  | [optional] 
 **total_root_discussion_entries** | **int** |  | [optional] 
 **type** | **str** |  | [optional] 
-**updated_at** | **str** |  | [optional] 
+**updated_at** | **datetime** |  | [optional] 
 **user_has_posted** | **object** |  | [optional] 
 
 ## Example
