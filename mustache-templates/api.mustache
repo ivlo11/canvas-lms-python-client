@@ -29,6 +29,7 @@ class {{classname}}:
     Do not edit the class manually.
     """
 
+    # scratch: drift check probe (reverted next)
     def __init__(self, api_client=None) -> None:
 {{#useIndependentImplicitClients}}
         # api_client remains publicly assignable. Retain the client acquired at
