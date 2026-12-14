@@ -5,6 +5,7 @@ skipped test that ci/expected-skips.txt doesn't list with a reason.
 
 import importlib.util
 import pathlib
+import sys
 
 import pytest
 
@@ -13,6 +14,8 @@ SCRIPT = REPO_ROOT / "scripts" / "ci" / "check_skips.py"
 
 _spec = importlib.util.spec_from_file_location("check_skips", SCRIPT)
 check_skips = importlib.util.module_from_spec(_spec)
+# dataclasses looks the module up in sys.modules while the class is built
+sys.modules[_spec.name] = check_skips
 _spec.loader.exec_module(check_skips)
 
 MODULE = "src.canvas_lms_python_client.test.custom.integration"
