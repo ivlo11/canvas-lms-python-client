@@ -31,6 +31,6 @@ Never commit `spec/manual_seeding/large_gradebook_seeds.rb` or `public/doc/opena
 
 ## Workflow follow-up
 
-- Open the fork PR into `master` and the client PR into `main` when asked.
+- Open the fork PR into `master` and the client PR into `main` when asked. Done: fork PR #9 (merged) and client PR #8.
 - After the client PR merges, apply the Home Assistant change `adopt-typed-client` in canvas-lms-homeassistant, pinning the client merge commit.
-- Sync the delta specs and archive the change after review.
+- Sync the delta specs and archive the change after review. Done in client PR #8.
