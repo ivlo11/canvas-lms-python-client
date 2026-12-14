@@ -4,12 +4,21 @@ on:
   pull_request:
   push:
     branches: [main]
+  # The canary and release workflows run the same jobs
+  workflow_call:
+    inputs:
+      canvas_lms_branch:
+        description: Build this canvas-lms branch's tip instead of the lock file's ref (canary only)
+        type: string
+        default: ""
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # github.workflow is the caller's name when called, so a canary or release
+  # never queues behind (or cancels) a CI run on the same ref
+  group: ${{ github.workflow }}-ci-${{ github.ref }}
   # Superseded PR runs are cancelled; every push to main runs to the end
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
@@ -74,11 +83,23 @@ jobs:
       packages: write
     outputs:
       source: ${{ steps.image.outputs.source }}
+      repository: ${{ steps.lock.outputs.repository }}
+      commit: ${{ steps.lock.outputs.commit }}
     steps:
       - uses: actions/checkout@v5
 
       - name: Read the lock file
-        run: python3 scripts/ci/read_lock.py | tee -a "$GITHUB_ENV"
+        id: lock
+        env:
+          BRANCH: ${{ inputs.canvas_lms_branch }}
+        run: |
+          python3 scripts/ci/read_lock.py ${BRANCH:+--branch "$BRANCH"} > lock.env
+          cat lock.env | tee -a "$GITHUB_ENV"
+          . ./lock.env
+          echo "repository=$CANVAS_LMS_REPOSITORY" >> "$GITHUB_OUTPUT"
+          echo "commit=$CANVAS_LMS_COMMIT" >> "$GITHUB_OUTPUT"
+          if [ -n "$BRANCH" ]; then what="tip of \`$BRANCH\`"; else what="lock file ref \`$CANVAS_LMS_REF\`"; fi
+          echo "canvas-lms: $CANVAS_LMS_REPOSITORY, $what, commit \`$CANVAS_LMS_COMMIT\`" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Log in to GHCR
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
@@ -86,7 +107,7 @@ jobs:
       - name: Pull or build canvas-lms
         id: image
         env:
-          CANVAS_IMAGE_PUSH: ${{ github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository }}
+          CANVAS_IMAGE_PUSH: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
         run: scripts/ci/canvas_image.sh
 
   # Boots canvas-lms, generates its OpenAPI spec, regenerates the client
@@ -102,8 +123,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Read the lock file
-        run: python3 scripts/ci/read_lock.py --offline | tee -a "$GITHUB_ENV"
+      - name: Use build-canvas's commit
+        run: |
+          echo "CANVAS_LMS_REPOSITORY=${{ needs.build-canvas.outputs.repository }}" >> "$GITHUB_ENV"
+          echo "CANVAS_LMS_COMMIT=${{ needs.build-canvas.outputs.commit }}" >> "$GITHUB_ENV"
 
       - name: Log in to GHCR
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
@@ -140,7 +163,7 @@ jobs:
   # leaks in), then the integration suite as admin, teacher, observer and
   # student. Any skip not listed in ci/expected-skips.txt fails the job.
   integration:
-    needs: [unit, spec-drift]
+    needs: [build-canvas, unit, spec-drift]
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     permissions:
@@ -151,8 +174,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Read the lock file
-        run: python3 scripts/ci/read_lock.py --offline | tee -a "$GITHUB_ENV"
+      - name: Use build-canvas's commit
+        run: |
+          echo "CANVAS_LMS_REPOSITORY=${{ needs.build-canvas.outputs.repository }}" >> "$GITHUB_ENV"
+          echo "CANVAS_LMS_COMMIT=${{ needs.build-canvas.outputs.commit }}" >> "$GITHUB_ENV"
 
       - name: Log in to GHCR
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
