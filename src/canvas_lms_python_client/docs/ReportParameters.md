@@ -6,7 +6,7 @@ The parameters returned will vary for each report.
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**enrollment_term_id** | **int** | The canvas id of the term to get grades from | [optional] 
+**enrollment_term_id** | [**ReportParametersEnrollmentTermId**](ReportParametersEnrollmentTermId.md) |  | [optional] 
 **include_deleted** | **bool** | If true, deleted objects will be included. If false, deleted objects will be omitted. | [optional] 
 **course_id** | **int** | The id of the course to report on | [optional] 
 **order** | **str** | The sort order for the csv, Options: &#39;users&#39;, &#39;courses&#39;, &#39;outcomes&#39;. | [optional] 

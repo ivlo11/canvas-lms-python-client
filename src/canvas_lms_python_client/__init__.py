@@ -898,6 +898,7 @@ __all__ = [
     "RegistrationsValidateLtiConfigurationRequest",
     "Report",
     "ReportParameters",
+    "ReportParametersEnrollmentTermId",
     "ResourceLinksBulkCreateRequest",
     "ResourceLinksCreateRequest",
     "ResourceLinksUpdateRequest",
@@ -1970,6 +1971,7 @@ from canvas_lms_python_client.models.registrations_update_request_overlay import
 from canvas_lms_python_client.models.registrations_validate_lti_configuration_request import RegistrationsValidateLtiConfigurationRequest as RegistrationsValidateLtiConfigurationRequest
 from canvas_lms_python_client.models.report import Report as Report
 from canvas_lms_python_client.models.report_parameters import ReportParameters as ReportParameters
+from canvas_lms_python_client.models.report_parameters_enrollment_term_id import ReportParametersEnrollmentTermId as ReportParametersEnrollmentTermId
 from canvas_lms_python_client.models.resource_links_bulk_create_request import ResourceLinksBulkCreateRequest as ResourceLinksBulkCreateRequest
 from canvas_lms_python_client.models.resource_links_create_request import ResourceLinksCreateRequest as ResourceLinksCreateRequest
 from canvas_lms_python_client.models.resource_links_update_request import ResourceLinksUpdateRequest as ResourceLinksUpdateRequest

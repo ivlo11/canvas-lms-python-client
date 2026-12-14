@@ -20,6 +20,7 @@ import json
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
+from canvas_lms_python_client.models.report_parameters_enrollment_term_id import ReportParametersEnrollmentTermId
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
@@ -28,7 +29,7 @@ class ReportParameters(BaseModel):
     """
     The parameters returned will vary for each report.
     """ # noqa: E501
-    enrollment_term_id: Optional[StrictInt] = Field(default=None, description="The canvas id of the term to get grades from", json_schema_extra={"examples": [2]})
+    enrollment_term_id: Optional[ReportParametersEnrollmentTermId] = None
     include_deleted: Optional[StrictBool] = Field(default=None, description="If true, deleted objects will be included. If false, deleted objects will be omitted.")
     course_id: Optional[StrictInt] = Field(default=None, description="The id of the course to report on", json_schema_extra={"examples": [2]})
     order: Optional[StrictStr] = Field(default=None, description="The sort order for the csv, Options: 'users', 'courses', 'outcomes'.", json_schema_extra={"examples": ["users"]})
@@ -101,6 +102,9 @@ class ReportParameters(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of enrollment_term_id
+        if self.enrollment_term_id:
+            _dict['enrollment_term_id'] = self.enrollment_term_id.to_dict()
         return _dict
 
     @classmethod
@@ -113,7 +117,7 @@ class ReportParameters(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "enrollment_term_id": obj.get("enrollment_term_id"),
+            "enrollment_term_id": ReportParametersEnrollmentTermId.from_dict(obj["enrollment_term_id"]) if obj.get("enrollment_term_id") is not None else None,
             "include_deleted": obj.get("include_deleted"),
             "course_id": obj.get("course_id"),
             "order": obj.get("order"),
