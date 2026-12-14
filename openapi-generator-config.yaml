@@ -4,7 +4,7 @@ generatorName: python
 library: asyncio
 packageName: canvas_lms_python_client
 projectName: canvas-lms-python-client
-packageVersion: "1.0.0"
+packageVersion: "0.1.0"
 gitUserId: ivlo11
 gitRepoId: canvas-lms-python-client
 
