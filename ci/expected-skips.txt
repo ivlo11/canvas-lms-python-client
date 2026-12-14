@@ -7,7 +7,6 @@
 # scripts/seed/canvas_seed.rb: seed the missing data, then delete the line.
 
 test_observees::test_observees_pagination | the seeded observer has fewer than the two observees multi-page results need
-test_paginated_models::test_account_rubrics_typed | the seed creates rubrics in a course, none in the root account
 test_paginated_models::test_appointment_groups_typed | the admin finds no manageable appointment group in the seed (cause not yet investigated)
 test_paginated_models::test_appointment_group_participants_typed | the admin finds no manageable appointment group in the seed (cause not yet investigated)
 test_paginated_models::test_account_calendars_pages_typed | the seed makes no account calendar visible to the admin
