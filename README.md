@@ -1,5 +1,7 @@
 # Canvas LMS Python Client
 
+[![ci](https://github.com/ivlo11/canvas-lms-python-client/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ivlo11/canvas-lms-python-client/actions/workflows/ci.yml)
+
 Async Python client library for Canvas LMS API with automatic Link header pagination support.
 
 **Generated from** [Canvas LMS OpenAPI specification](https://github.com/instructure/canvas-lms)
@@ -17,7 +19,7 @@ Async Python client library for Canvas LMS API with automatic Link header pagina
 ## Installation
 
 ```bash
-pdm add "git+https://github.com/ivlo11/canvas-lms-python-client"
+pdm add "git+https://github.com/ivlo11/canvas-lms-python-client@v0.1.0"
 ```
 
 ### Development Installation
@@ -280,6 +282,10 @@ export CANVAS_STUDENT_API_TOKEN="student-access-token"  # optional
 pdm run pytest --integration -m integration
 ```
 
+To run the integration suite the way CI does, against a fresh canvas-lms built from the
+pinned commit and seeded with a token for every role, follow
+[docs/ci/pipeline.md](docs/ci/pipeline.md#running-the-jobs-locally).
+
 `test_get_contract.py` calls every GET through the generated client as admin, teacher,
 observer and student, and fails on any response the client can't parse. For each role it
 writes `contract-<role>.json`, with every operation's outcome and the reason for any skip,
@@ -319,6 +325,33 @@ as evidence. Neither holds response values or tokens.
   tests and captured Canvas response fixtures in `unit/`, live-Canvas tests in `integration/`)
 - `src/canvas_lms_python_client/pagination.py`
 - `src/.openapi-generator-ignore`
+
+### Regenerating the Client
+
+The client is generated from the canvas-lms commit or tag and the generator image pinned
+in `generation.lock.yaml`. Check out canvas-lms at that ref, produce the spec there, then
+regenerate here:
+
+```bash
+# Print the pinned inputs (and check the ref is a full SHA or an existing tag)
+scripts/ci/read_lock.py
+
+# In canvas-lms, checked out at CANVAS_LMS_COMMIT
+docker compose run --rm web bundle exec rake doc:openapi
+
+# Back here: regenerate src/ with the pinned generator image
+scripts/ci/regenerate.sh ../canvas-lms/public/doc/openapi/canvas.openapi.yaml
+```
+
+Regenerating from the pinned inputs must leave `git status -- src/` clean; CI's
+`spec+drift` job checks exactly that. To move to a newer canvas-lms, see
+[Moving the lock file](docs/ci/pipeline.md#moving-the-lock-file).
+
+### CI and releases
+
+[docs/ci/pipeline.md](docs/ci/pipeline.md) describes the CI jobs, the weekly canary and how
+to run each job locally. [docs/ci/releasing.md](docs/ci/releasing.md) covers versioning,
+the release checklist and the PyPI gate.
 
 ## License
 

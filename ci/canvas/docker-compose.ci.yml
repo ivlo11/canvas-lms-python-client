@@ -1,0 +1,52 @@
+# A disposable canvas-lms for CI and local runs: Postgres, Redis and the
+# web image from scripts/ci/build_canvas.sh, served on localhost:3000.
+# Start it with scripts/ci/start_canvas.sh, which sets up the database
+# before the web app boots (see that script for why the order matters).
+#
+# Nothing here is secret: the instance is reachable only from this machine
+# and is thrown away with `docker compose -f ... down -v`.
+name: canvas-lms-ci
+services:
+  postgres:
+    image: ${CANVAS_POSTGRES_IMAGE:-canvas-lms-ci-postgres:local}
+    environment:
+      POSTGRES_PASSWORD: sekret
+    healthcheck:
+      # Over TCP, so the temporary server Postgres runs during init
+      # (Unix socket only) doesn't count as ready
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 3s
+      retries: 40
+
+  redis:
+    image: redis:alpine
+
+  web:
+    image: ${CANVAS_IMAGE:-canvas-lms-ci:local}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      POSTGRES_PASSWORD: sekret
+      RAILS_ENV: development
+      # A preloaded Spring process would keep state from before setup
+      DISABLE_SPRING: "1"
+      # Fixed and public: fine for a throwaway instance nobody else reaches
+      ENCRYPTION_KEY: canvas-lms-ci-disposable-instance-encryption-key-not-secret
+      # Read by db:initial_setup so it runs without prompting
+      CANVAS_LMS_ADMIN_EMAIL: admin@example.com
+      CANVAS_LMS_ADMIN_PASSWORD: canvas-lms-ci-password
+      CANVAS_LMS_ACCOUNT_NAME: Canvas CI
+      CANVAS_LMS_STATS_COLLECTION: opt_out
+    ports:
+      - "127.0.0.1:${CANVAS_PORT:-3000}:80"
+    healthcheck:
+      # /health_check renders a page that needs compiled assets, which this
+      # image doesn't have; /health_prognosis only needs the app to be up
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost/health_prognosis"]
+      interval: 5s
+      timeout: 10s
+      start_period: 30s
+      retries: 60
