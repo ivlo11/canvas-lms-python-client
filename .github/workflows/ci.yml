@@ -1,0 +1,63 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # Superseded PR runs are cancelled; every push to main runs to the end
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pdm-project/setup-pdm@v4
+        with:
+          python-version: "3.13"
+          cache: true
+
+      - name: Install
+        run: pdm sync -G dev
+
+      # Hand-written code only: the generated client is checked by the
+      # regeneration drift job instead
+      - name: Ruff
+        run: >-
+          pdm run ruff check --output-format=github
+          scripts
+          src/canvas_lms_python_client/pagination.py
+          src/canvas_lms_python_client/test/custom
+
+  unit:
+    needs: lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    name: unit (${{ matrix.python-version }})
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pdm-project/setup-pdm@v4
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: true
+
+      - name: Install
+        run: pdm sync -G dev
+
+      # Generated tests and custom/unit; integration tests skip themselves
+      # without --integration
+      - name: Pytest
+        run: pdm run pytest -q
