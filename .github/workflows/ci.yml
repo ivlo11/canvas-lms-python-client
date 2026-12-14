@@ -135,3 +135,62 @@ jobs:
       - name: canvas-lms logs on failure
         if: failure()
         run: docker compose -f ci/canvas/docker-compose.ci.yml logs --no-color --tail 200
+
+  # A fresh, seeded canvas-lms (its own job, so drift-check state never
+  # leaks in), then the integration suite as admin, teacher, observer and
+  # student. Any skip not listed in ci/expected-skips.txt fails the job.
+  integration:
+    needs: [unit, spec-drift]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      packages: read
+    env:
+      CANVAS_CONTRACT_OUTPUT: build/contract
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Read the lock file
+        run: python3 scripts/ci/read_lock.py --offline | tee -a "$GITHUB_ENV"
+
+      - name: Log in to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Pull canvas-lms
+        run: scripts/ci/canvas_image.sh
+
+      - name: Start canvas-lms
+        run: scripts/ci/start_canvas.sh
+
+      - name: Seed
+        run: scripts/ci/seed.sh
+
+      - uses: pdm-project/setup-pdm@v4
+        with:
+          python-version: "3.13"
+          cache: true
+
+      - name: Install
+        run: pdm sync -G dev
+
+      - name: Integration tests
+        id: pytest
+        run: pdm run pytest --integration -m integration -q -rs --junitxml=junit.xml
+
+      - name: Check skips against ci/expected-skips.txt
+        if: ${{ !cancelled() && steps.pytest.outcome != 'skipped' }}
+        run: python3 scripts/ci/check_skips.py junit.xml
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: integration-reports
+          path: |
+            build/contract/
+            junit.xml
+          if-no-files-found: warn
+
+      - name: canvas-lms logs on failure
+        if: failure()
+        run: docker compose -f ci/canvas/docker-compose.ci.yml logs --no-color --tail 200
