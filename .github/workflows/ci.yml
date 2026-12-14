@@ -61,3 +61,77 @@ jobs:
       # without --integration
       - name: Pytest
         run: pdm run pytest -q
+
+  # The long pole, so it runs alongside lint and unit. Pulls the canvas-lms
+  # image for the lock file's commit from GHCR, or builds it on a miss and
+  # pushes it so later jobs and runs can pull it. PRs from other
+  # repositories can't push, so they build again in each job on a miss.
+  build-canvas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      source: ${{ steps.image.outputs.source }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Read the lock file
+        run: python3 scripts/ci/read_lock.py | tee -a "$GITHUB_ENV"
+
+      - name: Log in to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Pull or build canvas-lms
+        id: image
+        env:
+          CANVAS_IMAGE_PUSH: ${{ github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository }}
+        run: scripts/ci/canvas_image.sh
+
+  # Boots canvas-lms, generates its OpenAPI spec, regenerates the client
+  # with the pinned generator and fails if the committed code differs
+  spec-drift:
+    name: spec+drift
+    needs: build-canvas
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Read the lock file
+        run: python3 scripts/ci/read_lock.py --offline | tee -a "$GITHUB_ENV"
+
+      - name: Log in to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Pull canvas-lms
+        run: scripts/ci/canvas_image.sh
+
+      - name: Start canvas-lms
+        run: scripts/ci/start_canvas.sh
+
+      - name: Generate the OpenAPI spec
+        run: scripts/ci/openapi_spec.sh canvas.openapi.yaml
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: canvas.openapi.yaml
+          path: canvas.openapi.yaml
+
+      - name: Check generated code for drift
+        run: scripts/ci/check_drift.sh canvas.openapi.yaml drift.diff
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: drift.diff
+          path: drift.diff
+          if-no-files-found: ignore
+
+      - name: canvas-lms logs on failure
+        if: failure()
+        run: docker compose -f ci/canvas/docker-compose.ci.yml logs --no-color --tail 200
