@@ -1,5 +1,7 @@
 # Canvas LMS Python Client
 
+[![ci](https://github.com/ivlo11/canvas-lms-python-client/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ivlo11/canvas-lms-python-client/actions/workflows/ci.yml)
+
 Async Python client library for Canvas LMS API with automatic Link header pagination support.
 
 **Generated from** [Canvas LMS OpenAPI specification](https://github.com/instructure/canvas-lms)
@@ -280,6 +282,10 @@ export CANVAS_STUDENT_API_TOKEN="student-access-token"  # optional
 pdm run pytest --integration -m integration
 ```
 
+To run the integration suite the way CI does, against a fresh canvas-lms built from the
+pinned commit and seeded with a token for every role, follow
+[docs/ci/pipeline.md](docs/ci/pipeline.md#running-the-jobs-locally).
+
 `test_get_contract.py` calls every GET through the generated client as admin, teacher,
 observer and student, and fails on any response the client can't parse. For each role it
 writes `contract-<role>.json`, with every operation's outcome and the reason for any skip,
@@ -337,9 +343,15 @@ docker compose run --rm web bundle exec rake doc:openapi
 scripts/ci/regenerate.sh ../canvas-lms/public/doc/openapi/canvas.openapi.yaml
 ```
 
-Regenerating from the pinned inputs must leave `git status -- src/` clean. To move to a
-newer canvas-lms, change `ref` in `generation.lock.yaml` to the new full SHA, regenerate,
-and commit both together.
+Regenerating from the pinned inputs must leave `git status -- src/` clean; CI's
+`spec+drift` job checks exactly that. To move to a newer canvas-lms, see
+[Moving the lock file](docs/ci/pipeline.md#moving-the-lock-file).
+
+### CI and releases
+
+[docs/ci/pipeline.md](docs/ci/pipeline.md) describes the CI jobs, the weekly canary and how
+to run each job locally. [docs/ci/releasing.md](docs/ci/releasing.md) covers versioning,
+the release checklist and the PyPI gate.
 
 ## License
 

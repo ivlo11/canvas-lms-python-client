@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Make the canvas-lms images for the lock file's commit available locally:
-# pull them from the registry, or build them on a miss (and push if asked).
+# use them if already present, else pull them from the registry, else build
+# them (and push if asked).
 #
 # Usage: scripts/ci/canvas_image.sh
 #
@@ -36,7 +37,9 @@ tag="$CANVAS_LMS_COMMIT-$recipe"
 web_image="$image_repo:$tag"
 postgres_image="$image_repo-postgres:$tag"
 
-if docker pull --quiet "$web_image" >&2 && docker pull --quiet "$postgres_image" >&2; then
+if docker image inspect "$web_image" "$postgres_image" >/dev/null 2>&1; then
+  source=local
+elif docker pull --quiet "$web_image" >&2 && docker pull --quiet "$postgres_image" >&2; then
   source=pulled
 else
   source=built

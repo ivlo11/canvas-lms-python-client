@@ -233,3 +233,10 @@ CLAUDE.local.md
 # Worktree directories (if using Claude worktrees)
 claude/worktrees/
 src/canvas_lms_python_client_README.md
+
+# Outputs of the scripts/ci helpers (docs/ci/pipeline.md)
+/canvas.openapi.yaml
+/drift.diff
+/junit.xml
+/lock.env
+/release-notes.md
