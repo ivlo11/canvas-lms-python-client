@@ -35,6 +35,7 @@ None.
 ### Modified Capabilities
 
 - `integration-testing`: on the fully seeded instance, an integration test fails, rather than skips, when its seeded data is missing.
+- `continuous-integration`: CI runs with the strict option, so missing seeded data fails the test instead of showing up as an unlisted skip.
 
 ## Impact
 

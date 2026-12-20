@@ -31,7 +31,7 @@ CI SHALL regenerate the client from the pinned inputs and fail when the result d
 - **THEN** no file under `test/custom/`, `pagination.py` or any other path listed in `.openapi-generator-ignore` is compared or changed
 
 ### Requirement: Integration tests run against a seeded instance
-After the offline checks and the drift check pass, CI SHALL build a seeded canvas-lms from the pinned inputs and run the integration suite with `--integration` and every role token set. An integration test reported as skipped SHALL fail the run unless an expected-skips file lists that test with a reason.
+After the offline checks and the drift check pass, CI SHALL build a seeded canvas-lms from the pinned inputs and run the integration suite with `--integration`, the strict seeded-data option and every role token set. A test whose seeded data is missing SHALL fail the run. An integration test reported as skipped SHALL fail the run unless an expected-skips file lists that test with a reason.
 
 #### Scenario: Listed skip
 - **GIVEN** the expected-skips file lists a test with a reason
@@ -44,8 +44,8 @@ After the offline checks and the drift check pass, CI SHALL build a seeded canva
 
 #### Scenario: Seed gap
 - **GIVEN** the seeded instance lacks data an integration test needs
-- **WHEN** that test is skipped with a reason naming the missing data
-- **THEN** the CI run fails and lists the skipped test and its reason
+- **WHEN** that test runs
+- **THEN** the test fails with a reason naming the missing data, and the CI run fails
 
 #### Scenario: Offline checks fail
 - **WHEN** lint or an offline test fails

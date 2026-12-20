@@ -17,3 +17,13 @@ When the integration tests run with the strict seeded-data option against an ins
 - **GIVEN** a Canvas instance that wasn't seeded
 - **WHEN** the integration tests run without the strict option
 - **THEN** tests whose data is missing are skipped, as before
+
+## MODIFIED Requirements
+
+### Requirement: Integration tests skip when seeded data is absent
+Unless the strict seeded-data option is set, an integration test whose precondition depends on seeded data SHALL be skipped, with a reason naming the missing data, when that data is not present. It SHALL NOT fail or pass vacuously.
+
+#### Scenario: No seeded rubric
+- **GIVEN** the strict seeded-data option is not set
+- **WHEN** an integration test needs an active rubric and the seeded instance has none in the target context
+- **THEN** the test is reported as skipped with a reason that says no rubric was found
