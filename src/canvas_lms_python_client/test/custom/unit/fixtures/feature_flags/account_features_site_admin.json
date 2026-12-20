@@ -1,0 +1,195 @@
+[
+  {
+    "feature": "ada_chatbot",
+    "applies_to": "RootAccount",
+    "root_opt_in": true,
+    "type": "setting",
+    "shadow": true,
+    "display_name": "Panda Bot Integration",
+    "description": "Enable Panda Bot virtual assistant in the help menu",
+    "feature_flag": {
+      "feature": "ada_chatbot",
+      "state": "hidden",
+      "transitions": {
+        "off": {
+          "locked": false
+        },
+        "on": {
+          "locked": false
+        },
+        "allowed": {
+          "locked": true
+        },
+        "allowed_on": {
+          "locked": true
+        }
+      },
+      "locked": false,
+      "hidden": true,
+      "parent_state": null
+    }
+  },
+  {
+    "feature": "allow_opt_out_of_inbox",
+    "applies_to": "RootAccount",
+    "root_opt_in": true,
+    "type": "setting",
+    "display_name": "Allow Users to Opt-out of the Inbox",
+    "description": "Allow users to opt out of the Conversation's Inbox. This will cause all conversation messages and notifications to be sent as ASAP notifications to the user's primary email, hide the Conversation's Inbox unread messages badge on the Inbox, and hide the Conversation's notification preferences.",
+    "feature_flag": {
+      "feature": "allow_opt_out_of_inbox",
+      "state": "hidden",
+      "transitions": {
+        "off": {
+          "locked": false
+        },
+        "on": {
+          "locked": false
+        },
+        "allowed": {
+          "locked": true
+        },
+        "allowed_on": {
+          "locked": true
+        }
+      },
+      "locked": false,
+      "hidden": true,
+      "parent_state": null
+    }
+  },
+  {
+    "feature": "anonymous_instructor_annotations",
+    "applies_to": "Course",
+    "root_opt_in": false,
+    "type": "setting",
+    "display_name": "Anonymous Instructor Annotations",
+    "description": "Anonymize all instructor comments and annotations within DocViewer",
+    "feature_flag": {
+      "feature": "anonymous_instructor_annotations",
+      "state": "allowed",
+      "transitions": {
+        "off": {
+          "locked": false
+        },
+        "on": {
+          "locked": false
+        },
+        "allowed_on": {
+          "locked": false
+        }
+      },
+      "locked": false,
+      "hidden": false,
+      "parent_state": "allowed"
+    }
+  },
+  {
+    "feature": "common_cartridge_page_conversion",
+    "applies_to": "Course",
+    "type": "setting",
+    "display_name": "Common Cartridge HTML File to Page Conversion",
+    "description": "If enabled, Common Cartridge importers will convert HTML files into Pages",
+    "feature_flag": {
+      "feature": "common_cartridge_page_conversion",
+      "state": "hidden",
+      "transitions": {
+        "off": {
+          "locked": false
+        },
+        "on": {
+          "locked": false
+        },
+        "allowed": {
+          "locked": false
+        },
+        "allowed_on": {
+          "locked": false
+        }
+      },
+      "locked": false,
+      "hidden": true,
+      "parent_state": null
+    }
+  },
+  {
+    "feature": "embedded_release_notes",
+    "applies_to": "Account",
+    "type": "setting",
+    "display_name": "Embedded Release Notes",
+    "description": "Show Instructure-provided release notes in the Help Menu.",
+    "feature_flag": {
+      "feature": "embedded_release_notes",
+      "state": "allowed_on",
+      "transitions": {
+        "off": {
+          "locked": false
+        },
+        "on": {
+          "locked": false
+        },
+        "allowed": {
+          "locked": false
+        }
+      },
+      "locked": false,
+      "hidden": false,
+      "parent_state": "allowed_on"
+    }
+  },
+  {
+    "feature": "encrypted_sourcedids",
+    "applies_to": "RootAccount",
+    "root_opt_in": true,
+    "type": "setting",
+    "display_name": "Encrypted Sourcedids for Basic Outcomes",
+    "description": "If enabled, Sourcedids used by Canvas for Basic Outcomes will be encrypted.",
+    "feature_flag": {
+      "feature": "encrypted_sourcedids",
+      "context_id": 1,
+      "context_type": "Account",
+      "state": "off",
+      "locking_account_id": null,
+      "transitions": {
+        "on": {
+          "locked": false
+        },
+        "allowed": {
+          "locked": true
+        },
+        "allowed_on": {
+          "locked": true
+        }
+      },
+      "locked": false,
+      "hidden": false,
+      "parent_state": "off"
+    }
+  },
+  {
+    "feature": "non_scoring_rubrics",
+    "applies_to": "RootAccount",
+    "root_opt_in": true,
+    "type": "feature_option",
+    "display_name": "Non-scoring Rubrics",
+    "description": "If enabled, the option will be presented to have non-scoring rubrics.",
+    "feature_flag": {
+      "feature": "non_scoring_rubrics",
+      "state": "on",
+      "transitions": {
+        "off": {
+          "locked": false
+        },
+        "allowed": {
+          "locked": true
+        },
+        "allowed_on": {
+          "locked": true
+        }
+      },
+      "locked": true,
+      "hidden": false,
+      "parent_state": "on"
+    }
+  }
+]

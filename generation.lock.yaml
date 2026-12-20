@@ -9,7 +9,7 @@
 
 canvas_lms:
   repository: https://github.com/ivlo11/canvas-lms.git
-  ref: bf3d7d8ff3e4879e1b702999287838fdf1a2db44
+  ref: 476facdbee2440199bfe788b970f7081287e9047
 
 generator:
   image: openapitools/openapi-generator-cli

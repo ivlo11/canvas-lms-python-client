@@ -30,7 +30,7 @@ class FeatureFlag(BaseModel):
     context_type: Optional[StrictStr] = Field(default=None, description="The type of object to which this flag applies (Account, Course, or User). (This field is not present if this FeatureFlag represents the global Canvas default)", json_schema_extra={"examples": ["Account"]})
     context_id: Optional[StrictInt] = Field(default=None, description="The id of the object to which this flag applies (This field is not present if this FeatureFlag represents the global Canvas default)", json_schema_extra={"examples": [1038]})
     feature: Optional[StrictStr] = Field(default=None, description="The feature this flag controls", json_schema_extra={"examples": ["fancy_wickets"]})
-    state: Optional[StrictStr] = Field(default=None, description="The policy for the feature at this context.  can be 'off', 'allowed', 'allowed_on', or 'on'.", json_schema_extra={"examples": ["allowed"]})
+    state: Optional[StrictStr] = Field(default=None, description="The policy for the feature at this context.  can be 'off', 'allowed', 'allowed_on', 'on', or 'hidden'. Only site admins see features in the 'hidden' state.", json_schema_extra={"examples": ["allowed"]})
     locked: Optional[StrictBool] = Field(default=None, description="If set, this feature flag cannot be changed in the caller's context because the flag is set 'off' or 'on' in a higher context")
     hidden: Optional[StrictBool] = None
     locking_account_id: Optional[Any] = None
@@ -59,8 +59,8 @@ class FeatureFlag(BaseModel):
         if value is None:
             return value
 
-        if value not in set(['off', 'allowed', 'allowed_on', 'on']):
-            raise ValueError("must be one of enum values ('off', 'allowed', 'allowed_on', 'on')")
+        if value not in set(['off', 'allowed', 'allowed_on', 'on', 'hidden']):
+            raise ValueError("must be one of enum values ('off', 'allowed', 'allowed_on', 'on', 'hidden')")
         return value
 
     model_config = ConfigDict(
