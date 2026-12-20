@@ -467,6 +467,56 @@ module CreateHelpers
     puts "rubric id: #{rubric.id}, course: #{course.id}, assignment: #{assignment.id}".green
   end
 
+  # A rubric in the root account itself; course rubrics aren't listed there.
+  # Found by title, so reruns add nothing
+  def self.create_account_rubric(account: ACCOUNT)
+    rubric = account.rubrics.active.find_by(title: "Seeded Account Rubric") ||
+             account.rubrics.create!(title: "Seeded Account Rubric",
+                                     user: account.account_users.active.order(:id).first.user,
+                                     data: [{ description: "Quality",
+                                              points: 10,
+                                              id: "crit1",
+                                              ratings: [{ description: "Full", points: 10, id: "rat1" },
+                                                        { description: "None", points: 0, id: "rat2" }] }],
+                                     points_possible: 10)
+    puts "account rubric id: #{rubric.id}, account: #{account.id}".green
+  end
+
+  # Account calendars are hidden by default, and hidden ones aren't listed
+  # even for an admin who may change their visibility
+  def self.show_account_calendar(account: ACCOUNT)
+    account.update!(account_calendar_visible: true) unless account.account_calendar_visible
+    puts "account calendar visible: account #{account.id}".green
+  end
+
+  # Links a second student in the course to the seeded student's observer, so
+  # the observer's lists have more than one observee. The link is newer than
+  # the seeded student's, so the role tokens keep picking the same pair. The
+  # fixed login is what makes the lookup idempotent
+  def self.create_second_observee(course:, observer:, account: ACCOUNT)
+    student = Pseudonym.active.find_by(account:, unique_id: "seeded_observee_2")&.user
+    unless student
+      student = User.create!(name: "Seeded Second Observee")
+      student.register!
+      student.pseudonyms.create!(unique_id: "seeded_observee_2",
+                                 account:,
+                                 password: "password123",
+                                 password_confirmation: "password123")
+    end
+    course.enroll_student(student, enrollment_state: "active")
+    link = UserObservationLink.create_or_restore(observer:, student:, root_account: account)
+    puts "second observee #{student.id}, observer #{observer.id}, link #{link.id}".green
+  end
+
+  # Canvas lists appointment groups as manageable only through a course
+  # enrollment, never through an account admin role, so the admin also
+  # teaches the course. The enrollment is newer than the course teacher's,
+  # so the teacher token keeps picking that teacher. Reruns reuse it
+  def self.enroll_admin_as_teacher(course:, admin:)
+    enrollment = course.enroll_teacher(admin, enrollment_state: "active")
+    puts "admin #{admin.id} teaches course #{course.id}, enrollment #{enrollment.id}".green
+  end
+
   # A published module with one assignment item that must be submitted, so
   # the course is module based and bulk user progress has data. Found by
   # name, so reruns add nothing
@@ -498,11 +548,11 @@ module CreateHelpers
     puts "course pace id: #{pace.id}, course: #{course.id}, pacing: #{course.enable_course_paces}".green
   end
 
-  # An in-progress conversation batch for the second admin. Its delivery job
-  # is skipped so it stays "created" and is listed as running. Found by
-  # subject, so reruns add nothing
-  def self.create_conversation_batch(course: Course.find(5))
-    admin = ensure_second_admin
+  # An in-progress conversation batch for one admin, by default the second;
+  # Canvas lists only the caller's own batches. Its delivery job is skipped
+  # so it stays "created" and is listed as running. Found by subject, so
+  # reruns add nothing
+  def self.create_conversation_batch(course: Course.find(5), admin: ensure_second_admin)
     batch = admin.conversation_batches.in_progress.find_by(subject: "Seeded Batch")
     unless batch
       recipients = course.students.order(:id).first(2)
@@ -896,11 +946,18 @@ module CreateHelpers
     all_step("rubric locations") { create_rubric_location(course:) }
     all_step("module progress") { create_module_progress(course:) }
     all_step("course pacing") { create_course_pacing(course:) }
-    all_step("conversation batch") { create_conversation_batch(course:) }
+    all_step("conversation batch") do
+      create_conversation_batch(course:)
+      create_conversation_batch(course:, admin: tokens.fetch("CANVAS_ADMIN_API_TOKEN")[:user])
+    end
     all_step("discussion entries") { create_discussion_entries(course:) }
     all_step("audit events") { create_audit_events(course:) }
     all_step("todo items") { create_todo_items(student_id:) }
     all_step("contract data", transaction: false) { create_contract_data(account:, courses: [course]) }
+    all_step("account rubric") { create_account_rubric(account:) }
+    all_step("account calendar") { show_account_calendar(account:) }
+    all_step("second observee") { create_second_observee(course:, observer: tokens.fetch("CANVAS_API_TOKEN")[:user], account:) }
+    all_step("admin teaches") { enroll_admin_as_teacher(course:, admin: tokens.fetch("CANVAS_ADMIN_API_TOKEN")[:user]) }
     tokens
   end
 

@@ -21,6 +21,8 @@ from canvas_lms_python_client.models.course import Course
 from canvas_lms_python_client.models.submission import Submission
 from canvas_lms_python_client.models.user import User
 
+from .seeded_data import missing_data, seeded_observees
+
 pytestmark = pytest.mark.integration
 
 WORKFLOW_STATES = {"graded", "submitted", "unsubmitted", "pending_review"}
@@ -58,7 +60,7 @@ async def test_observer_lists_observees(canvas_api_client):
 async def test_observees_pagination(canvas_api_client):
     default_ids = [o.id for o in await list_observees(canvas_api_client)]
     if len(default_ids) < 2:
-        pytest.skip("observer needs at least 2 observees to exercise multi-page results")
+        missing_data("observer needs at least 2 observees to exercise multi-page results")
 
     paged_ids = [o.id for o in await list_observees(canvas_api_client, per_page=1)]
 
@@ -66,9 +68,10 @@ async def test_observees_pagination(canvas_api_client):
     assert set(paged_ids) == set(default_ids)
 
 
-async def test_observee_courses(canvas_api_client):
+async def test_observee_courses(canvas_api_client, seeded_student_id):
     observees = await list_observees(canvas_api_client)
     assert observees, "observer has no observees"
+    observees = seeded_observees(observees, seeded_student_id)
 
     total_courses = 0
     for observee in observees:
@@ -81,9 +84,10 @@ async def test_observee_courses(canvas_api_client):
     assert total_courses > 0, "observer has observees but none have courses"
 
 
-async def test_observee_course_assignments(canvas_api_client):
+async def test_observee_course_assignments(canvas_api_client, seeded_student_id):
     observees = await list_observees(canvas_api_client)
     assert observees, "observer has no observees"
+    observees = seeded_observees(observees, seeded_student_id)
 
     assignments_api = AssignmentsApiApi(canvas_api_client)
     total_courses = 0
@@ -107,9 +111,10 @@ async def test_observee_course_assignments(canvas_api_client):
     assert total_assignments > 0, "observees have courses but none have assignments"
 
 
-async def test_observee_submission_workflow_states(canvas_api_client):
+async def test_observee_submission_workflow_states(canvas_api_client, seeded_student_id):
     observees = await list_observees(canvas_api_client)
     assert observees, "observer has no observees"
+    observees = seeded_observees(observees, seeded_student_id)
 
     submissions_api = SubmissionsApiApi(canvas_api_client)
     counts = {}
@@ -136,4 +141,4 @@ async def test_observee_submission_workflow_states(canvas_api_client):
     for observee_id, state_counts in counts.items():
         print(f"observee {observee_id}: {dict(state_counts)}")
     if not any(len(state_counts) >= 2 for state_counts in counts.values()):
-        pytest.skip("no observee has submissions in more than one state")
+        missing_data("no observee has submissions in more than one state")

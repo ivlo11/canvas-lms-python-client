@@ -268,7 +268,8 @@ the admin-scoped tests are skipped (with a reason naming it); the observer tests
 Student-scoped tests use `CANVAS_STUDENT_API_TOKEN`, printed by the seed script's `--tokens`
 option; they are skipped the same way when it is unset.
 Tests that need seeded data the instance does not have are skipped with a reason naming the
-missing data.
+missing data. On an instance seeded with the seed script's `--all`, add `--strict-seeded` to
+make those tests fail instead, as CI does. Tests without a token are still skipped.
 
 ```bash
 # Start the seeded canvas-lms (from the canvas-lms repo)
@@ -280,6 +281,9 @@ export CANVAS_API_TOKEN="observer-access-token"
 export CANVAS_ADMIN_API_TOKEN="admin-access-token"  # optional
 export CANVAS_STUDENT_API_TOKEN="student-access-token"  # optional
 pdm run pytest --integration -m integration
+
+# On a fully seeded instance: fail, instead of skip, when seeded data is missing
+pdm run pytest --integration --strict-seeded -m integration
 ```
 
 To run the integration suite the way CI does, against a fresh canvas-lms built from the
