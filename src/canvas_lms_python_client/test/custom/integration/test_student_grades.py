@@ -14,6 +14,8 @@ from canvas_lms_python_client.api.users_api import UsersApi
 from canvas_lms_python_client.models.course import Course
 from canvas_lms_python_client.models.course_enrollment import CourseEnrollment
 
+from .seeded_data import missing_data
+
 pytestmark = pytest.mark.integration
 
 # Canvas's default grading scheme
@@ -49,6 +51,6 @@ async def test_student_courses_computed_grades(canvas_student_api_client):
                 graded.append((course, grade, score))
 
     if not graded:
-        pytest.skip("no seeded course uses a grading scheme (run the seed script with --grading-scheme)")
+        missing_data("no seeded course uses a grading scheme (run the seed script with --grading-scheme)")
     assert any(grade in DEFAULT_SCHEME_LETTERS for _, grade, _ in graded)
     assert all(isinstance(score, float) for _, _, score in graded)

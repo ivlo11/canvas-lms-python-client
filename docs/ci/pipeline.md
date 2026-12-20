@@ -25,19 +25,21 @@ build-canvas ── spec+drift ─────────┘
 | `unit` | The offline suite (generated tests and `test/custom/unit`) passes on every Python version the package supports. Integration tests skip themselves without `--integration`. |
 | `build-canvas` | A canvas-lms image exists for the lock file's commit. It pulls `ghcr.io/ivlo11/canvas-lms-ci:<commit>-<recipe>` or, on a miss, builds and pushes it. `<recipe>` hashes `ci/canvas/Dockerfile` and `scripts/ci/build_canvas.sh`, so changing how the image is built builds a new one. Pull requests from other repositories can't push, so their later jobs build again on a miss. The job summary names the canvas-lms commit. |
 | `spec+drift` | The committed generated code is exactly what the pinned generator produces from that canvas-lms. It starts canvas-lms, generates `canvas.openapi.yaml` (uploaded as an artifact), regenerates `src/` in place and fails on any difference, listing the changed paths and attaching `drift.diff`. |
-| `integration` | The client works against a real, seeded canvas-lms as admin, teacher, observer and student. It starts a fresh instance, seeds it, runs `pytest --integration -m integration`, then fails on any skipped test that [`ci/expected-skips.txt`](../../ci/expected-skips.txt) doesn't list with a reason. The contract and probe reports for each role (`build/contract/`) and `junit.xml` are uploaded as `integration-reports`, pass or fail. |
+| `integration` | The client works against a real, seeded canvas-lms as admin, teacher, observer and student. It starts a fresh instance, seeds it, runs `pytest --integration --strict-seeded -m integration`, where missing seeded data fails a test, then fails on any skipped test that [`ci/expected-skips.txt`](../../ci/expected-skips.txt) doesn't list with a reason. The contract and probe reports for each role (`build/contract/`) and `junit.xml` are uploaded as `integration-reports`, pass or fail. |
 
 `integration` starts only when `unit` and `spec+drift` pass. A newer push to a pull request cancels its older run; runs on `main` always finish.
 
 ### Expected skips
 
-An integration test skips itself when the seeded instance lacks the data it needs. In CI that's a failure unless `ci/expected-skips.txt` lists the test:
+CI passes `--strict-seeded`, so an integration test whose seeded data is missing fails, naming the data. Listing it as an expected skip doesn't help: seed the data in [`scripts/seed/canvas_seed.rb`](../../scripts/seed/canvas_seed.rb).
+
+Any other skip, such as one for a missing token, also fails the job unless `ci/expected-skips.txt` lists the test:
 
 ```
 test_module::test_name[param] | why the seeded instance can't exercise it
 ```
 
-Every entry needs a reason; the job summary shows each expected skip with it. Each entry is a gap in [`scripts/seed/canvas_seed.rb`](../../scripts/seed/canvas_seed.rb): seed the missing data, then delete the line. A listed test that ran instead is reported but doesn't fail the run.
+Every entry needs a reason; the job summary shows each expected skip with it. The file lists none today. A listed test that ran instead is reported but doesn't fail the run.
 
 ## Running the jobs locally
 
@@ -88,7 +90,7 @@ eval "$(scripts/ci/seed.sh)"
 ```
 
 ```bash
-pdm run pytest --integration -m integration -q -rs --junitxml=junit.xml
+pdm run pytest --integration --strict-seeded -m integration -q -rs --junitxml=junit.xml
 ```
 
 ```bash

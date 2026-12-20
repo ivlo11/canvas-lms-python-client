@@ -161,7 +161,8 @@ jobs:
 
   # A fresh, seeded canvas-lms (its own job, so drift-check state never
   # leaks in), then the integration suite as admin, teacher, observer and
-  # student. Any skip not listed in ci/expected-skips.txt fails the job.
+  # student. Missing seeded data fails its test (--strict-seeded), and any
+  # other skip not listed in ci/expected-skips.txt fails the job.
   integration:
     needs: [build-canvas, unit, spec-drift]
     runs-on: ubuntu-24.04
@@ -201,7 +202,7 @@ jobs:
 
       - name: Integration tests
         id: pytest
-        run: pdm run pytest --integration -m integration -q -rs --junitxml=junit.xml
+        run: pdm run pytest --integration --strict-seeded -m integration -q -rs --junitxml=junit.xml
 
       - name: Check skips against ci/expected-skips.txt
         if: ${{ !cancelled() && steps.pytest.outcome != 'skipped' }}

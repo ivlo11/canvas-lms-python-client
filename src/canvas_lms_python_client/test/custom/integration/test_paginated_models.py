@@ -9,7 +9,8 @@ CANVAS_ADMIN_API_TOKEN against a seeded Canvas instance:
 Context recipients need an enrolled user, so that test runs with
 CANVAS_STUDENT_API_TOKEN.
 
-Tests skip, naming the missing data, when the instance has nothing to list.
+Tests skip, naming the missing data, when the instance has nothing to list; with
+--strict-seeded they fail instead.
 
 Wrapped list endpoints (e.g. polls) have no `_all`; their tests iterate
 `_paginated` and check each page is the wrapper model.
@@ -153,6 +154,8 @@ from canvas_lms_python_client.models.todo_item import TodoItem
 from canvas_lms_python_client.models.user import User
 from canvas_lms_python_client.models.user_progress import UserProgress
 
+from .seeded_data import missing_data, require, seeded_observees
+
 pytestmark = pytest.mark.integration
 
 T = TypeVar("T")
@@ -170,22 +173,6 @@ LAUNCH_PLACEMENTS = [
 async def collect(iterator: AsyncIterator[T]) -> List[T]:
     """Collect every item from an `_all` iterator into a list."""
     return [item async for item in iterator]
-
-
-def require(items: List[T], missing: str) -> List[T]:
-    """Skip the test, naming the missing data, when a listing is empty."""
-    if not items:
-        pytest.skip(f"no {missing} found in the seeded Canvas instance")
-    return items
-
-
-def require_seeded(items: List[T], missing: str, seed_option: str) -> List[T]:
-    """Skip, naming the missing data and the seed option that creates it."""
-    if not items:
-        pytest.skip(
-            f"no {missing} found in the seeded Canvas instance (run the seed script with {seed_option})"
-        )
-    return items
 
 
 def assert_typed(items: List[object], model: type, id_type: type = int) -> None:
@@ -621,7 +608,7 @@ async def test_grading_periods_span_pages(canvas_admin_api_client):
     )
     periods = wrapped_items(pages, GradingPeriodsIndexResponse, "grading_periods")
     if len(pages) < 2:
-        pytest.skip("the root account's grading periods fit on one page")
+        missing_data("the root account's grading periods fit on one page")
 
     assert_typed(periods, GradingPeriod, str)
     paged_ids = [period.id for period in periods]
@@ -689,7 +676,7 @@ async def test_course_media_objects_typed(canvas_admin_api_client):
         )
         if media_objects:
             break
-    require_seeded(media_objects, "course media object", "--media-objects")
+    require(media_objects, "course media object", "--media-objects")
 
     for media_object in media_objects:
         assert isinstance(media_object, MediaObject)
@@ -736,7 +723,7 @@ async def test_rubric_used_locations_typed(canvas_admin_api_client):
                 break
         if locations:
             break
-    require_seeded(locations, "rubric used in a course", "--rubric-locations")
+    require(locations, "rubric used in a course", "--rubric-locations")
 
     for location in locations:
         assert isinstance(location, RubricUsedLocation)
@@ -764,7 +751,7 @@ async def test_course_audit_pages_typed(canvas_admin_api_client):
     )
 
     assert isinstance(page, CourseAuditApiForAccountResponse)
-    events = require_seeded(page.events, "course audit event", "--audit-events")
+    events = require(page.events, "course audit event", "--audit-events")
     assert_typed(events, CourseEvent, id_type=str)
     for event in events:
         assert isinstance(event.links, CourseEventLink)
@@ -819,7 +806,7 @@ async def test_authentication_audit_pages_typed(canvas_admin_api_client):
     )
 
     assert isinstance(page, AuthenticationAuditApiForAccountResponse)
-    events = require_seeded(page.events, "authentication event", "--audit-events")
+    events = require(page.events, "authentication event", "--audit-events")
     assert_typed(events, AuthenticationEvent, id_type=str)
     for event in events:
         assert event.event_type in ("login", "logout")
@@ -861,11 +848,11 @@ async def test_logins_typed(canvas_admin_api_client):
 async def test_conversation_batches_typed(canvas_admin_api_client):
     """Get running batches had no @returns, so batch pages were untyped.
 
-    Canvas lists only the caller's batches. ``--conversation-batch`` seeds one
-    for Seeded Admin 2, so run this with that admin's token to exercise it.
+    Canvas lists only the caller's batches. ``--all`` seeds one for this admin;
+    ``--conversation-batch`` seeds one only for Seeded Admin 2.
     """
     batches = await collect(ConversationsApi(canvas_admin_api_client).conversations_batches_all())
-    require_seeded(batches, "running conversation batch for the caller", "--conversation-batch")
+    require(batches, "running conversation batch for the caller", "--all")
 
     for batch in batches:
         assert isinstance(batch, ConversationBatch)
@@ -891,7 +878,7 @@ async def test_bulk_user_progress_typed(canvas_admin_api_client):
             raise
         if progress:
             break
-    require_seeded(progress, "module progress", "--module-progress")
+    require(progress, "module progress", "--module-progress")
 
     for item in progress:
         assert isinstance(item, UserProgress)
@@ -952,7 +939,7 @@ async def test_pace_contexts_pages_typed(canvas_admin_api_client, context_type):
         contexts = wrapped_items(pages, PaceContextsApiIndexResponse, "pace_contexts")
         if contexts:
             break
-    require_seeded(contexts, f"{context_type} pace context", "--course-pacing")
+    require(contexts, f"{context_type} pace context", "--course-pacing")
 
     for page in pages:
         assert isinstance(page.total_entries, int)
@@ -987,7 +974,7 @@ async def seeded_topic_entries(api_client):
                     )
                 )
                 return course_id, topic_id, entries
-    pytest.skip(
+    missing_data(
         "no seeded discussion topic found in the seeded Canvas instance "
         "(run the seed script with --discussion-entries)"
     )
@@ -995,7 +982,7 @@ async def seeded_topic_entries(api_client):
 
 def replied_root(entries: List[DiscussionEntry]) -> DiscussionEntry:
     roots = [entry for entry in entries if entry.recent_replies]
-    return require_seeded(roots, "root entry with replies", "--discussion-entries")[0]
+    return require(roots, "root entry with replies", "--discussion-entries")[0]
 
 
 async def test_discussion_topic_entries_typed(canvas_admin_api_client):
@@ -1067,12 +1054,12 @@ async def test_context_recipients_typed(canvas_student_api_client):
 
 
 async def catalog_courses(api_client, **params) -> List[CatalogCourseEntry]:
-    """List the public course catalog, skipping when the catalog is off."""
+    """List the public course catalog, reporting missing data when the catalog is off."""
     try:
         return await collect(SearchApi(api_client).search_all_courses_all(**params))
     # Canvas answers 401 without a user and 403 with one
     except (UnauthorizedException, ForbiddenException):
-        pytest.skip(
+        missing_data(
             "the course catalog is off in the seeded Canvas instance "
             "(run the seed script with --contract-data)"
         )
@@ -1080,7 +1067,7 @@ async def catalog_courses(api_client, **params) -> List[CatalogCourseEntry]:
 
 async def test_course_catalog_typed(canvas_admin_api_client):
     """The catalog wraps raw course records in a course key; entries keep both."""
-    entries = require_seeded(
+    entries = require(
         await catalog_courses(canvas_admin_api_client), "indexed course", "--contract-data"
     )
 
@@ -1094,7 +1081,7 @@ async def test_course_catalog_typed(canvas_admin_api_client):
 
 
 async def test_course_catalog_search_filter_applies(canvas_admin_api_client):
-    entries = require_seeded(
+    entries = require(
         await catalog_courses(canvas_admin_api_client), "indexed course", "--contract-data"
     )
     course = entries[0].course
@@ -1127,7 +1114,7 @@ async def test_student_planner_items_typed(canvas_student_api_client):
     assert_planner_items(items)
     by_type = {item.plannable_type: item for item in items}
     if not {"assignment", "planner_note"} <= by_type.keys():
-        require_seeded([], "due-soon assignment and planner note for the student", "--todo-items")
+        require([], "due-soon assignment and planner note for the student", "--todo-items")
     assert by_type["assignment"].plannable["id"] == by_type["assignment"].plannable_id
 
 
@@ -1135,7 +1122,7 @@ async def test_student_todo_items_typed(canvas_student_api_client):
     """List the TODO items had no @returns, so items were untyped."""
     items = await collect(UsersApi(canvas_student_api_client).users_todo_items_all())
 
-    require_seeded(items, "todo item for the student", "--todo-items")
+    require(items, "todo item for the student", "--todo-items")
     for item in items:
         assert isinstance(item, TodoItem)
         assert item.type == "submitting"
@@ -1144,15 +1131,16 @@ async def test_student_todo_items_typed(canvas_student_api_client):
             assert isinstance(item.assignment.id, int)
 
 
-async def test_observer_planner_items_typed(canvas_api_client):
+async def test_observer_planner_items_typed(canvas_api_client, seeded_student_id):
     """An observer lists an observee's planner items through planner_index_for_users."""
     observees = require(
         await collect(UserObserveesApi(canvas_api_client).user_observees_index_all(user_id="self")),
         "observee for the observer",
     )
+    observee = seeded_observees(observees, seeded_student_id)[0]
 
     items = await collect(
-        PlannerApi(canvas_api_client).planner_index_for_users_all(user_id=str(observees[0].id))
+        PlannerApi(canvas_api_client).planner_index_for_users_all(user_id=str(observee.id))
     )
 
-    assert_planner_items(require(items, f"planner item for observee {observees[0].id}"))
+    assert_planner_items(require(items, f"planner item for observee {observee.id}"))
