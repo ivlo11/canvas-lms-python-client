@@ -27,7 +27,7 @@ class AssignmentExtension(BaseModel):
     """
     AssignmentExtension
     """ # noqa: E501
-    assignment_id: StrictInt = Field(description="The ID of the Assignment the extension belongs to.", json_schema_extra={"examples": [2]})
+    assignment_id: Optional[StrictInt] = Field(default=None, description="The ID of the Assignment the extension belongs to.", json_schema_extra={"examples": [2]})
     user_id: StrictInt = Field(description="The ID of the Student that needs the assignment extension.", json_schema_extra={"examples": [3]})
     extra_attempts: Optional[StrictInt] = Field(default=None, description="Number of times the student is allowed to re-submit the assignment", json_schema_extra={"examples": [2]})
     __properties: ClassVar[List[str]] = ["assignment_id", "user_id", "extra_attempts"]
