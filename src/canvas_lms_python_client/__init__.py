@@ -234,6 +234,10 @@ __all__ = [
     "AnonymousProvisionalGradesStatusResponse",
     "AnonymousUserDisplay",
     "Answer",
+    "AnswerAnswerWeight",
+    "AnswerId",
+    "AnswerVariablesInner",
+    "AnswerVariablesInnerValue",
     "ApiRegistration",
     "AppliedPace",
     "Appointment",
@@ -1307,6 +1311,10 @@ from canvas_lms_python_client.models.ai_experiences_update_request import AiExpe
 from canvas_lms_python_client.models.anonymous_provisional_grades_status_response import AnonymousProvisionalGradesStatusResponse as AnonymousProvisionalGradesStatusResponse
 from canvas_lms_python_client.models.anonymous_user_display import AnonymousUserDisplay as AnonymousUserDisplay
 from canvas_lms_python_client.models.answer import Answer as Answer
+from canvas_lms_python_client.models.answer_answer_weight import AnswerAnswerWeight as AnswerAnswerWeight
+from canvas_lms_python_client.models.answer_id import AnswerId as AnswerId
+from canvas_lms_python_client.models.answer_variables_inner import AnswerVariablesInner as AnswerVariablesInner
+from canvas_lms_python_client.models.answer_variables_inner_value import AnswerVariablesInnerValue as AnswerVariablesInnerValue
 from canvas_lms_python_client.models.api_registration import ApiRegistration as ApiRegistration
 from canvas_lms_python_client.models.applied_pace import AppliedPace as AppliedPace
 from canvas_lms_python_client.models.appointment import Appointment as Appointment

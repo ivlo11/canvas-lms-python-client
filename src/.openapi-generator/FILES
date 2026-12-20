@@ -214,6 +214,10 @@ canvas_lms_python_client/docs/AnonymousProvisionalGradesApi.md
 canvas_lms_python_client/docs/AnonymousProvisionalGradesStatusResponse.md
 canvas_lms_python_client/docs/AnonymousUserDisplay.md
 canvas_lms_python_client/docs/Answer.md
+canvas_lms_python_client/docs/AnswerAnswerWeight.md
+canvas_lms_python_client/docs/AnswerId.md
+canvas_lms_python_client/docs/AnswerVariablesInner.md
+canvas_lms_python_client/docs/AnswerVariablesInnerValue.md
 canvas_lms_python_client/docs/ApiRegistration.md
 canvas_lms_python_client/docs/AppliedPace.md
 canvas_lms_python_client/docs/Appointment.md
@@ -1255,6 +1259,10 @@ canvas_lms_python_client/models/ai_experiences_update_request.py
 canvas_lms_python_client/models/anonymous_provisional_grades_status_response.py
 canvas_lms_python_client/models/anonymous_user_display.py
 canvas_lms_python_client/models/answer.py
+canvas_lms_python_client/models/answer_answer_weight.py
+canvas_lms_python_client/models/answer_id.py
+canvas_lms_python_client/models/answer_variables_inner.py
+canvas_lms_python_client/models/answer_variables_inner_value.py
 canvas_lms_python_client/models/api_registration.py
 canvas_lms_python_client/models/applied_pace.py
 canvas_lms_python_client/models/appointment.py
@@ -2107,6 +2115,10 @@ canvas_lms_python_client/models/wiki_pages_api_update_request.py
 canvas_lms_python_client/models/wiki_pages_api_update_request_wiki_page.py
 canvas_lms_python_client/rest.py
 canvas_lms_python_client/test/__init__.py
+canvas_lms_python_client/test/test_answer_answer_weight.py
+canvas_lms_python_client/test/test_answer_id.py
+canvas_lms_python_client/test/test_answer_variables_inner.py
+canvas_lms_python_client/test/test_answer_variables_inner_value.py
 canvas_lms_python_client/test/test_assignment_rubric_rating.py
 canvas_lms_python_client/test/test_course_enrollment.py
 canvas_lms_python_client/test/test_course_pace_module.py
