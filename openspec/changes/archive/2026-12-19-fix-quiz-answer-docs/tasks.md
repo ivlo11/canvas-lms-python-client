@@ -27,6 +27,6 @@ Never commit `spec/manual_seeding/large_gradebook_seeds.rb` or `public/doc/opena
 
 ## Workflow follow-up
 
-- Open the fork PR into `master` and the client PR into `main` when asked.
-- Once the lock file holds the new commit and `integration` passes on client PR #6, tick task 4.4 of `add-client-ci-pipeline`.
-- Sync the delta specs and archive the change after review.
+- Done: fork PR #10 merged into `master` (`7463239`), and client PR #9 into `main` (`a91b62e`).
+- Still open, on client PR #6: merge `main` and move the lock (3.4). Once the lock file holds the new commit and `integration` passes on client PR #6, tick task 4.4 of `add-client-ci-pipeline`.
+- Done: delta specs synced and the change archived.
