@@ -1,0 +1,221 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # The canary and release workflows run the same jobs
+  workflow_call:
+    inputs:
+      canvas_lms_branch:
+        description: Build this canvas-lms branch's tip instead of the lock file's ref (canary only)
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  # github.workflow is the caller's name when called, so a canary or release
+  # never queues behind (or cancels) a CI run on the same ref
+  group: ${{ github.workflow }}-ci-${{ github.ref }}
+  # Superseded PR runs are cancelled; every push to main runs to the end
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pdm-project/setup-pdm@v4
+        with:
+          python-version: "3.13"
+          cache: true
+
+      - name: Install
+        run: pdm sync -G dev
+
+      # Hand-written code only: the generated client is checked by the
+      # regeneration drift job instead
+      - name: Ruff
+        run: >-
+          pdm run ruff check --output-format=github
+          scripts
+          src/canvas_lms_python_client/pagination.py
+          src/canvas_lms_python_client/test/custom
+
+  unit:
+    needs: lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    name: unit (${{ matrix.python-version }})
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pdm-project/setup-pdm@v4
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: true
+
+      - name: Install
+        run: pdm sync -G dev
+
+      # Generated tests and custom/unit; integration tests skip themselves
+      # without --integration
+      - name: Pytest
+        run: pdm run pytest -q
+
+  # The long pole, so it runs alongside lint and unit. Pulls the canvas-lms
+  # image for the lock file's commit from GHCR, or builds it on a miss and
+  # pushes it so later jobs and runs can pull it. PRs from other
+  # repositories can't push, so they build again in each job on a miss.
+  build-canvas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      source: ${{ steps.image.outputs.source }}
+      repository: ${{ steps.lock.outputs.repository }}
+      commit: ${{ steps.lock.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Read the lock file
+        id: lock
+        env:
+          BRANCH: ${{ inputs.canvas_lms_branch }}
+        run: |
+          python3 scripts/ci/read_lock.py ${BRANCH:+--branch "$BRANCH"} > lock.env
+          cat lock.env | tee -a "$GITHUB_ENV"
+          . ./lock.env
+          echo "repository=$CANVAS_LMS_REPOSITORY" >> "$GITHUB_OUTPUT"
+          echo "commit=$CANVAS_LMS_COMMIT" >> "$GITHUB_OUTPUT"
+          if [ -n "$BRANCH" ]; then what="tip of \`$BRANCH\`"; else what="lock file ref \`$CANVAS_LMS_REF\`"; fi
+          echo "canvas-lms: $CANVAS_LMS_REPOSITORY, $what, commit \`$CANVAS_LMS_COMMIT\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Log in to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Pull or build canvas-lms
+        id: image
+        env:
+          CANVAS_IMAGE_PUSH: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+        run: scripts/ci/canvas_image.sh
+
+  # Boots canvas-lms, generates its OpenAPI spec, regenerates the client
+  # with the pinned generator and fails if the committed code differs
+  spec-drift:
+    name: spec+drift
+    needs: build-canvas
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Use build-canvas's commit
+        run: |
+          echo "CANVAS_LMS_REPOSITORY=${{ needs.build-canvas.outputs.repository }}" >> "$GITHUB_ENV"
+          echo "CANVAS_LMS_COMMIT=${{ needs.build-canvas.outputs.commit }}" >> "$GITHUB_ENV"
+
+      - name: Log in to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Pull canvas-lms
+        run: scripts/ci/canvas_image.sh
+
+      - name: Start canvas-lms
+        run: scripts/ci/start_canvas.sh
+
+      - name: Generate the OpenAPI spec
+        run: scripts/ci/openapi_spec.sh canvas.openapi.yaml
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: canvas.openapi.yaml
+          path: canvas.openapi.yaml
+
+      - name: Check generated code for drift
+        run: scripts/ci/check_drift.sh canvas.openapi.yaml drift.diff
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: drift.diff
+          path: drift.diff
+          if-no-files-found: ignore
+
+      - name: canvas-lms logs on failure
+        if: failure()
+        run: docker compose -f ci/canvas/docker-compose.ci.yml logs --no-color --tail 200
+
+  # A fresh, seeded canvas-lms (its own job, so drift-check state never
+  # leaks in), then the integration suite as admin, teacher, observer and
+  # student. Any skip not listed in ci/expected-skips.txt fails the job.
+  integration:
+    needs: [build-canvas, unit, spec-drift]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      packages: read
+    env:
+      CANVAS_CONTRACT_OUTPUT: build/contract
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Use build-canvas's commit
+        run: |
+          echo "CANVAS_LMS_REPOSITORY=${{ needs.build-canvas.outputs.repository }}" >> "$GITHUB_ENV"
+          echo "CANVAS_LMS_COMMIT=${{ needs.build-canvas.outputs.commit }}" >> "$GITHUB_ENV"
+
+      - name: Log in to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Pull canvas-lms
+        run: scripts/ci/canvas_image.sh
+
+      - name: Start canvas-lms
+        run: scripts/ci/start_canvas.sh
+
+      - name: Seed
+        run: scripts/ci/seed.sh
+
+      - uses: pdm-project/setup-pdm@v4
+        with:
+          python-version: "3.13"
+          cache: true
+
+      - name: Install
+        run: pdm sync -G dev
+
+      - name: Integration tests
+        id: pytest
+        run: pdm run pytest --integration -m integration -q -rs --junitxml=junit.xml
+
+      - name: Check skips against ci/expected-skips.txt
+        if: ${{ !cancelled() && steps.pytest.outcome != 'skipped' }}
+        run: python3 scripts/ci/check_skips.py junit.xml
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: integration-reports
+          path: |
+            build/contract/
+            junit.xml
+          if-no-files-found: warn
+
+      - name: canvas-lms logs on failure
+        if: failure()
+        run: docker compose -f ci/canvas/docker-compose.ci.yml logs --no-color --tail 200

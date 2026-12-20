@@ -1,0 +1,164 @@
+# Pushing a vX.Y.Z tag runs every CI job against the tagged commit, then
+# builds the sdist and wheel and creates the GitHub Release with them and
+# the OpenAPI spec. PyPI upload is a separate, gated job. See
+# docs/ci/releasing.md.
+#
+# Any run that isn't on a tag (a manual dispatch from a branch) is a dry
+# run: it does everything except create the release, using the version in
+# pyproject.toml as the tag name.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Build and check everything but create no release (always on away from a tag)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # Fails before anything is built when the tag and the declared version
+  # disagree
+  version:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      dry_run: ${{ steps.tag.outputs.dry_run }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Work out the tag
+        id: tag
+        env:
+          DRY_RUN_INPUT: ${{ inputs.dry_run }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            tag="$GITHUB_REF_NAME"
+            dry_run="${DRY_RUN_INPUT:-false}"
+          else
+            tag="v$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
+            dry_run=true
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "dry_run=$dry_run" >> "$GITHUB_OUTPUT"
+          echo "release $tag (dry run: $dry_run)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check the tag against the declared version
+        run: python3 scripts/ci/check_version.py "${{ steps.tag.outputs.tag }}"
+
+  ci:
+    needs: version
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+      packages: write
+
+  build:
+    needs: [version, ci]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pdm-project/setup-pdm@v4
+        with:
+          python-version: "3.13"
+
+      - name: Build the sdist and wheel
+        run: pdm build
+
+      - name: Check the distributions
+        run: pipx run twine check --strict dist/*
+
+      # The spec spec+drift generated, and checked the client against
+      - uses: actions/download-artifact@v8
+        with:
+          name: canvas.openapi.yaml
+
+      - name: Write the release notes
+        run: python3 scripts/ci/release_notes.py "${{ needs.version.outputs.tag }}" > release-notes.md
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-assets
+          path: |
+            dist/
+            canvas.openapi.yaml
+            release-notes.md
+          if-no-files-found: error
+
+  github-release:
+    needs: [version, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.version.outputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-assets
+
+      - name: List the assets
+        run: |
+          {
+            echo "## Release $TAG"
+            echo
+            echo "Assets:"
+            for f in dist/* canvas.openapi.yaml; do echo "- \`$f\` ($(wc -c < "$f") bytes)"; done
+            echo
+            cat release-notes.md
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Create the GitHub Release
+        if: needs.version.outputs.dry_run != 'true'
+        run: >-
+          gh release create "$TAG" dist/* canvas.openapi.yaml
+          --repo "$GITHUB_REPOSITORY" --verify-tag --title "$TAG"
+          --notes-file release-notes.md
+
+      - name: Dry run
+        if: needs.version.outputs.dry_run == 'true'
+        run: echo "::notice title=Dry run::No release created; $TAG would have the assets listed in the summary."
+
+      - name: Report PyPI publishing
+        env:
+          PYPI_PUBLISH: ${{ vars.PYPI_PUBLISH }}
+        run: |
+          if [ "$PYPI_PUBLISH" = true ]; then
+            echo "PyPI publishing is enabled; publish-pypi uploads after approval."
+          else
+            echo "::notice title=PyPI skipped::PyPI publishing is disabled (repository variable PYPI_PUBLISH is not 'true'); nothing was sent to PyPI."
+          fi
+
+  # Off until PyPI publishing is enabled (docs/ci/releasing.md). Uploads the
+  # same files attached to the release, through trusted publishing from
+  # the protected pypi environment; no API token is stored anywhere.
+  publish-pypi:
+    needs: [version, github-release]
+    if: vars.PYPI_PUBLISH == 'true' && needs.version.outputs.dry_run != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-assets
+
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/
