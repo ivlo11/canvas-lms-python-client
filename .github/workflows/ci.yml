@@ -140,7 +140,7 @@ jobs:
       - name: Generate the OpenAPI spec
         run: scripts/ci/openapi_spec.sh canvas.openapi.yaml
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: canvas.openapi.yaml
           path: canvas.openapi.yaml
@@ -148,7 +148,7 @@ jobs:
       - name: Check generated code for drift
         run: scripts/ci/check_drift.sh canvas.openapi.yaml drift.diff
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: drift.diff
@@ -207,7 +207,7 @@ jobs:
         if: ${{ !cancelled() && steps.pytest.outcome != 'skipped' }}
         run: python3 scripts/ci/check_skips.py junit.xml
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: integration-reports

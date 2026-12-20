@@ -81,14 +81,14 @@ jobs:
         run: pipx run twine check --strict dist/*
 
       # The spec spec+drift generated, and checked the client against
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: canvas.openapi.yaml
 
       - name: Write the release notes
         run: python3 scripts/ci/release_notes.py "${{ needs.version.outputs.tag }}" > release-notes.md
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: release-assets
           path: |
@@ -107,7 +107,7 @@ jobs:
       TAG: ${{ needs.version.outputs.tag }}
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: release-assets
 
@@ -155,7 +155,7 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: release-assets
 
