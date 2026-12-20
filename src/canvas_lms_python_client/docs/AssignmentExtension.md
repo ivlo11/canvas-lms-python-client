@@ -5,7 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**assignment_id** | **int** | The ID of the Assignment the extension belongs to. | 
+**assignment_id** | **int** | The ID of the Assignment the extension belongs to. | [optional] 
 **user_id** | **int** | The ID of the Student that needs the assignment extension. | 
 **extra_attempts** | **int** | Number of times the student is allowed to re-submit the assignment | [optional] 
 

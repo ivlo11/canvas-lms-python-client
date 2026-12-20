@@ -19,6 +19,9 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
+from canvas_lms_python_client.models.answer_answer_weight import AnswerAnswerWeight
+from canvas_lms_python_client.models.answer_id import AnswerId
+from canvas_lms_python_client.models.answer_variables_inner import AnswerVariablesInner
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
@@ -27,13 +30,13 @@ class Answer(BaseModel):
     """
     Answer
     """ # noqa: E501
-    id: Optional[StrictInt] = Field(default=None, description="The unique identifier for the answer.  Do not supply if this answer is part of a new question", json_schema_extra={"examples": [6656]})
-    answer_text: StrictStr = Field(description="The text of the answer.", json_schema_extra={"examples": ["Constantinople"]})
-    answer_weight: StrictInt = Field(description="An integer to determine correctness of the answer. Incorrect answers should be 0, correct answers should be 100.", json_schema_extra={"examples": [100]})
-    answer_comments: Optional[StrictStr] = Field(default=None, description="Specific contextual comments for a particular answer.", json_schema_extra={"examples": ["Remember to check your spelling prior to submitting this answer."]})
+    id: Optional[AnswerId] = None
+    answer_text: Optional[StrictStr] = Field(default=None, description="Used when writing an answer. The text of the answer, or the correct result for a formula question. Returned only for question types whose answers are stored as sent, such as essay questions; otherwise read text, or answer for a formula question.", json_schema_extra={"examples": ["Constantinople"]})
+    answer_weight: Optional[AnswerAnswerWeight] = None
+    answer_comments: Optional[StrictStr] = Field(default=None, description="Used when writing an answer. Specific contextual comments for a particular answer. Returned only for question types whose answers are stored as sent, such as essay questions; otherwise read comments.", json_schema_extra={"examples": ["Remember to check your spelling prior to submitting this answer."]})
     text_after_answers: Optional[StrictStr] = Field(default=None, description="Used in missing word questions.  The text to follow the missing word", json_schema_extra={"examples": [" is the capital of Utah."]})
-    answer_match_left: Optional[StrictStr] = Field(default=None, description="Used in matching questions.  The static value of the answer that will be displayed on the left for students to match for.", json_schema_extra={"examples": ["Salt Lake City"]})
-    answer_match_right: Optional[StrictStr] = Field(default=None, description="Used in matching questions. The correct match for the value given in answer_match_left.  Will be displayed in a dropdown with the other answer_match_right values..", json_schema_extra={"examples": ["Utah"]})
+    answer_match_left: Optional[StrictStr] = Field(default=None, description="Used when writing an answer to a matching question.  The static value of the answer that will be displayed on the left for students to match for. Returned as left.", json_schema_extra={"examples": ["Salt Lake City"]})
+    answer_match_right: Optional[StrictStr] = Field(default=None, description="Used when writing an answer to a matching question. The correct match for the value given in answer_match_left.  Will be displayed in a dropdown with the other answer_match_right values. Returned as right.", json_schema_extra={"examples": ["Utah"]})
     matching_answer_incorrect_matches: Optional[StrictStr] = Field(default=None, description="Used in matching questions. A list of distractors, delimited by new lines ( ) that will be seeded with all the answer_match_right values.", json_schema_extra={"examples": ["Nevada\nCalifornia\nWashington"]})
     numerical_answer_type: Optional[StrictStr] = Field(default=None, description="Used in numerical questions.  Values can be 'exact_answer', 'range_answer', or 'precision_answer'.", json_schema_extra={"examples": ["exact_answer"]})
     exact: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="Used in numerical questions of type 'exact_answer'.  The value the answer should equal.", json_schema_extra={"examples": [42]})
@@ -41,14 +44,20 @@ class Answer(BaseModel):
     approximate: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="Used in numerical questions of type 'precision_answer'.  The value the answer should equal.", json_schema_extra={"examples": [1234600000]})
     precision: Optional[StrictInt] = Field(default=None, description="Used in numerical questions of type 'precision_answer'. The numerical precision that will be used when comparing the student's answer.", json_schema_extra={"examples": [4]})
     start: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="Used in numerical questions of type 'range_answer'. The start of the allowed range (inclusive).", json_schema_extra={"examples": [1]})
-    end: Optional[StrictInt] = Field(default=None, description="Used in numerical questions of type 'range_answer'. The end of the allowed range (inclusive).", json_schema_extra={"examples": [10]})
-    blank_id: Optional[StrictInt] = Field(default=None, description="Used in fill in multiple blank and multiple dropdowns questions.", json_schema_extra={"examples": [1170]})
-    html: Optional[StrictStr] = None
-    weight: Optional[Union[StrictFloat, StrictInt]] = None
-    comments: Optional[StrictStr] = None
-    comments_html: Optional[StrictStr] = None
-    text: Optional[StrictStr] = None
-    __properties: ClassVar[List[str]] = ["id", "answer_text", "answer_weight", "answer_comments", "text_after_answers", "answer_match_left", "answer_match_right", "matching_answer_incorrect_matches", "numerical_answer_type", "exact", "margin", "approximate", "precision", "start", "end", "blank_id", "html", "weight", "comments", "comments_html", "text"]
+    end: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="Used in numerical questions of type 'range_answer'. The end of the allowed range (inclusive).", json_schema_extra={"examples": [10]})
+    blank_id: Optional[StrictStr] = Field(default=None, description="Used in fill in multiple blank and multiple dropdowns questions. The name of the blank the answer belongs to, as written in brackets in the question text.", json_schema_extra={"examples": ["color"]})
+    left: Optional[StrictStr] = Field(default=None, description="Returned for matching questions. The value displayed on the left for students to match for.", json_schema_extra={"examples": ["Salt Lake City"]})
+    right: Optional[StrictStr] = Field(default=None, description="Returned for matching questions. The correct match for left.", json_schema_extra={"examples": ["Utah"]})
+    left_html: Optional[StrictStr] = Field(default=None, description="Returned for matching questions whose left value was written as HTML. The HTML of left.", json_schema_extra={"examples": ["<b>Salt Lake City</b>"]})
+    match_id: Optional[StrictInt] = Field(default=None, description="Returned for matching questions. The ID of the correct match in the question's matches.", json_schema_extra={"examples": [6061]})
+    answer: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="Returned for formula questions. The correct result for this set of variables.", json_schema_extra={"examples": [7.5]})
+    variables: Optional[List[AnswerVariablesInner]] = Field(default=None, description="Returned for formula questions. The value of each variable in this answer.")
+    html: Optional[StrictStr] = Field(default=None, description="The HTML of the answer, for multiple choice, multiple answers and matching questions.", json_schema_extra={"examples": ["<b>Constantinople</b>"]})
+    weight: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="The correctness of the answer: 100 for a correct answer and 0 for an incorrect one. Not returned for matching questions, or to students.", json_schema_extra={"examples": [100]})
+    comments: Optional[StrictStr] = Field(default=None, description="Contextual comments for this answer. Not returned for formula questions, or to students.", json_schema_extra={"examples": ["Remember to check your spelling prior to submitting this answer."]})
+    comments_html: Optional[StrictStr] = Field(default=None, description="The HTML of the comments. Not returned for formula questions, or to students.", json_schema_extra={"examples": ["<p>Remember to check your spelling.</p>"]})
+    text: Optional[StrictStr] = Field(default=None, description="The text of the answer. Not returned for formula questions.", json_schema_extra={"examples": ["Constantinople"]})
+    __properties: ClassVar[List[str]] = ["id", "answer_text", "answer_weight", "answer_comments", "text_after_answers", "answer_match_left", "answer_match_right", "matching_answer_incorrect_matches", "numerical_answer_type", "exact", "margin", "approximate", "precision", "start", "end", "blank_id", "left", "right", "left_html", "match_id", "answer", "variables", "html", "weight", "comments", "comments_html", "text"]
 
     model_config = ConfigDict(
         validate_by_name=True,
@@ -89,6 +98,18 @@ class Answer(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of id
+        if self.id:
+            _dict['id'] = self.id.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of answer_weight
+        if self.answer_weight:
+            _dict['answer_weight'] = self.answer_weight.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of each item in variables (list)
+        _items = []
+        if self.variables:
+            for _item_variables in self.variables:
+                _items.append(_item_variables.to_dict() if _item_variables is not None else None)
+            _dict['variables'] = _items
         # set to None if html (nullable) is None
         # and model_fields_set contains the field
         if self.html is None and "html" in self.model_fields_set:
@@ -106,9 +127,9 @@ class Answer(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "id": obj.get("id"),
+            "id": AnswerId.from_dict(obj["id"]) if obj.get("id") is not None else None,
             "answer_text": obj.get("answer_text"),
-            "answer_weight": obj.get("answer_weight"),
+            "answer_weight": AnswerAnswerWeight.from_dict(obj["answer_weight"]) if obj.get("answer_weight") is not None else None,
             "answer_comments": obj.get("answer_comments"),
             "text_after_answers": obj.get("text_after_answers"),
             "answer_match_left": obj.get("answer_match_left"),
@@ -122,6 +143,12 @@ class Answer(BaseModel):
             "start": obj.get("start"),
             "end": obj.get("end"),
             "blank_id": obj.get("blank_id"),
+            "left": obj.get("left"),
+            "right": obj.get("right"),
+            "left_html": obj.get("left_html"),
+            "match_id": obj.get("match_id"),
+            "answer": obj.get("answer"),
+            "variables": [AnswerVariablesInner.from_dict(_item) for _item in obj["variables"]] if obj.get("variables") is not None else None,
             "html": obj.get("html"),
             "weight": obj.get("weight"),
             "comments": obj.get("comments"),
